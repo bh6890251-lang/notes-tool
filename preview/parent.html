@@ -145,7 +145,7 @@ const AR="٠١٢٣٤٥٦٧٨٩";const nm=n=>String(n).replace(/\d/g,d=>AR[d]);
 const MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DAY=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const DAYS=["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
-const TOKEN=(()=>{const m=/(?:^#|&)k=([^&]+)/.exec(location.hash)||/(?:^\?|&)k=([^&]+)/.exec(location.search);let t=m?decodeURIComponent(m[1]).trim():"";if(!t){try{t=localStorage.getItem("hq_tok")||""}catch(e){}}return t})();
+let TOKEN=(()=>{const m=/(?:^#|&)k=([^&]+)/.exec(location.hash)||/(?:^\?|&)k=([^&]+)/.exec(location.search);let t=m?decodeURIComponent(m[1]).trim():"";if(!t){try{t=localStorage.getItem("hq_tok")||""}catch(e){}}return t})();
 let ST={parent:"",kids:[],sid:null,week:null,reps:[],busy:false,err:"",view:"rep",notes:[],newIds:{},unseen:0,honor:null,weeks:[],push:"",canInstall:false,open:{}};
 function pd(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)}
 function fd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -233,9 +233,38 @@ function drawNotes(){
  $("#main").innerHTML=h}
 
 function showApp(){try{if(window.AndroidBridge||!/android/i.test(navigator.userAgent)||standalone())return;const e=document.getElementById("apb");if(!e)return;const apk="https://github.com/bh6890251-lang/notes-tool/releases/latest/download/halaqa-parent.apk";const it="intent://"+location.host+location.pathname+"?k="+encodeURIComponent(TOKEN)+"#Intent;scheme=https;package=app.halaqa.parent;S.browser_fallback_url="+encodeURIComponent(apk)+";end";const st="text-decoration:none;display:inline-block;margin:4px";e.innerHTML='<b>📲 افتح تقريرك في التطبيق</b><div class="mu">لتصلك التنبيهات ويعمل بدون إنترنت.</div><a class="btn" style="'+st+'" href="'+it+'">افتح في التطبيق</a><a class="btn s" style="'+st+'" href="'+apk+'">تنزيل التطبيق</a><div class="mu">بعد التثبيت أدخل رمز الدعوة من رسالة المحفظ.</div>';e.classList.remove("hid")}catch(x){}}
-function relink(){const d=document.createElement("div");d.className="ctr";d.innerHTML='<button class="btn" id="rl">🔑 إدخال رمز أو رابط جديد</button>';$("#main").appendChild(d);$("#rl").onclick=async()=>{const v=(prompt("الصق الرابط الجديد أو اكتب رمز الدعوة")||"").trim();if(!v)return;let t="";const m=/[?#&]k=([A-Za-z0-9_\-]+)/.exec(v);if(m)t=m[1];else if(v.replace(/[^A-Za-z0-9]/g,"").length<=10){try{const j=await rpc("parent_resolve_code",{p_code:v});if(j&&j.ok)t=j.token;else{toast("الرمز غير صحيح");return}}catch(e){toast(fail(e));return}}else t=v.replace(/[^A-Za-z0-9_\-]/g,"");if(t.length<16){toast("الرابط غير صحيح");return}location.hash="k="+t;location.reload()}}
+let CSHOW=false,CBUSY=false;
+function codeScreen(msg){
+ CSHOW=true;CBUSY=false;const sb=$("#sub");if(sb)sb.textContent="";const kb=$("#kb");if(kb)kb.innerHTML="";
+ $("#main").innerHTML='<div class="sc" style="text-align:center;padding:26px 16px;margin-top:28px"><div style="font-size:42px;line-height:1">🔑</div><div style="font-size:21px;font-weight:700;margin:10px 0 4px">أدخل رمز الدخول</div><div class="mu" style="margin-bottom:14px">الرمز (٨ خانات) الذي أرسله لك المحفظ</div><input id="cin" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="300" placeholder="XXXXXXXX" aria-label="رمز الدخول" autofocus style="width:100%;max-width:300px;font-size:28px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:12px 8px;border:2px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--tx)"><div id="cer" role="alert" style="color:var(--rd);min-height:24px;margin:10px 0 4px;font-weight:600"></div><button class="btn" id="cgo" type="button" style="min-width:160px">دخول</button></div>';
+ const inp=$("#cin"),er=$("#cer"),go=$("#cgo");if(msg)er.textContent=msg;
+ const reset=m=>{CBUSY=false;go.disabled=false;go.textContent="دخول";inp.readOnly=false;er.textContent=m||"";try{inp.focus();inp.select()}catch(e){}};
+ const run=async()=>{
+  if(CBUSY)return;const v=inp.value.trim();er.textContent="";
+  if(!v){er.textContent="اكتب الرمز أولاً.";return}
+  const c=v.replace(/[^A-Za-z0-9]/g,""),m=/[?#&]k=([A-Za-z0-9_\-]+)/.exec(v);let t="";
+  CBUSY=true;go.disabled=true;inp.readOnly=true;go.textContent="جاري التحقق...";
+  if(m)t=m[1];
+  else if(c.length<=10){
+   if(c.length<4){reset("الرمز قصير، تأكد من كتابته كاملاً.");return}
+   try{const j=await rpc("parent_resolve_code",{p_code:c});if(j&&j.ok)t=j.token;else{reset("الرمز غير صحيح، تأكد منه وحاول مرة أخرى.");return}}
+   catch(e){reset(e&&e.code=="net"?"تعذّر الاتصال بالإنترنت. تأكد من الشبكة ثم أعد المحاولة.":fail(e));return}}
+  else t=v.replace(/[^A-Za-z0-9_\-]/g,"");
+  if(t.length<16){reset("الرمز أو الرابط غير صحيح.");return}
+  go.textContent="جاري الدخول...";
+  TOKEN=t;try{localStorage.setItem("hq_tok",t)}catch(e){}
+  let bad=null;
+  try{await Promise.race([Promise.all([rpc("parent_login",{p_token:t}),rpc("parent_weekly",{p_token:t,p_week_start:curWeek()}).catch(()=>0)]),new Promise(r=>setTimeout(r,4000))])}
+  catch(e){if(e&&["bad_token","revoked","expired","locked","rate_limited"].includes(e.code))bad=e}
+  if(bad){try{localStorage.removeItem("hq_tok")}catch(e){}TOKEN="";reset(fail(bad));return}
+  location.hash="k="+t;location.reload()};
+ inp.addEventListener("input",()=>{const c=inp.value.replace(/[^A-Za-z0-9]/g,"");if(inp.value.trim().length<=12&&c.length===8)run()});
+ inp.addEventListener("paste",()=>setTimeout(()=>{if(inp.value.trim().length>10)run()},0));
+ inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run()}});
+ go.onclick=run;
+ setTimeout(()=>{try{inp.focus()}catch(e){}},50)}
 async function init(){
- if(!TOKEN||TOKEN.length<16){showErr("افتح الرابط الخاص بك كما أرسله لك معلم الحلقة.");relink();return}
+ if(!TOKEN||TOKEN.length<16){if(!CSHOW)codeScreen("");return}
  try{const o=localStorage.getItem("hq_tok");if(o&&o!==TOKEN)cpurge()}catch(e){}
  try{const c1=cget("parent_login",{}),c2=c1&&cget("parent_weekly",{p_week_start:curWeek()});if(c1&&c1.v&&(c1.v.children||[]).length&&c2){ST.parent=c1.v.parent;ST.kids=c1.v.children;ST.sid=ST.kids[0].student_id;ST.week=curWeek();ST.reps=c2.v.reports||[];ST.err="";ST.busy=false;$("#sub").textContent="أهلاً "+ST.parent;showApp();draw()}}catch(e){}
  try{rpc("parent_weekly",{p_token:TOKEN,p_week_start:curWeek()}).catch(()=>{});rpc("parent_weeks",{p_token:TOKEN}).catch(()=>{});
@@ -248,7 +277,7 @@ async function init(){
   ST.sid=ST.kids[0].student_id;ST.week=curWeek();loadWeeks();
   setTimeout(()=>{obFlush();loadAl();probeGen();loadNotes();pushSync().then(()=>{if(ST.view=="rep")draw()})},1500);
   await load()}
- catch(e){showErr(fail(e),e.code=="net"||e.code=="other"?init:null);if(["bad_token","revoked","expired"].includes(e.code))relink()}}
+ catch(e){showErr(fail(e),e.code=="net"||e.code=="other"?init:null);if(["bad_token","revoked","expired"].includes(e.code))codeScreen(fail(e))}}
 async function loadWeeks(){try{const j=await rpc("parent_weeks",{p_token:TOKEN});ST.weeks=(j.weeks||[]).map(String);if(ST.kids.length)draw()}catch(e){}}
 function wlist(){const s={};(ST.weeks||[]).forEach(w=>s[w]=1);s[curWeek()]=1;s[ST.week]=1;return Object.keys(s).sort()}
 function prevW(){const l=wlist().filter(w=>w<ST.week);return l.length?l[l.length-1]:null}
@@ -526,7 +555,7 @@ document.addEventListener("click",async ev=>{
    addMine({kind:"comment",day_date:d,comment:v});toast("تم إرسال تعليقك");draw()}
   catch(e){if(e.code=="net")q();else{b.disabled=false;toast(fail(e))}}}
 });
-addEventListener("online",()=>{if(OFFT||!ST.kids.length)init();obFlush()});
-setInterval(()=>{if(navigator.onLine!==false&&(OFFT||!ST.kids.length)&&!ST.busy)init();obFlush()},60000);
+addEventListener("online",()=>{if(!CSHOW&&(OFFT||!ST.kids.length))init();obFlush()});
+setInterval(()=>{if(navigator.onLine!==false&&!CSHOW&&(OFFT||!ST.kids.length)&&!ST.busy)init();obFlush()},60000);
 init();
 </script></body></html>
