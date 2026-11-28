@@ -1,0 +1,19 @@
+{
+  "id": "/notes-tool/preview/parent.html",
+  "name": "تقرير الحلقة",
+  "short_name": "تقرير الحلقة",
+  "description": "تقارير الحلقة لأولياء الأمور",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/notes-tool/preview/parent.html",
+  "scope": "/notes-tool/preview/parent.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f1e8",
+  "theme_color": "#1f6b4a",
+  "icons": [
+    {"src": "/notes-tool/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/notes-tool/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/notes-tool/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
