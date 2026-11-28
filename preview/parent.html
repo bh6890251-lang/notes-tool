@@ -206,7 +206,8 @@ async function enablePush(){
   else toast("لم يتم السماح بالتنبيهات")}catch(e){toast("تعذّر تفعيل التنبيهات")}
  draw()}
 function pushCard(){
- const inst=(!standalone()&&deferredInstall)?'<button class="btn s" data-a="install">📲 ثبّت التطبيق</button>':"";
+ if(window.AndroidBridge)return'<div class="pbar"><span class="t mu">🔔 تطبيق الجوال يفحص التقارير الجديدة تلقائياً كل ١٥ دقيقة تقريباً (وقد يتأخر عند توفير البطارية) ثم يُظهر إشعاراً. إن لم يصلك إشعار: افتح إعدادات الهاتف ← التطبيقات ← تقرير الحلقة ← الإشعارات ← السماح، ثم من البطارية اختر «غير مقيّد». التقارير الجديدة تظهر هنا دائماً عند فتح التطبيق.</span></div>';
+  const inst=(!standalone()&&deferredInstall)?'<button class="btn s" data-a="install">📲 ثبّت التطبيق</button>':"";
  if(!pushOK()){
   if(isIOS&&!standalone())return'<details class="pbar"><summary>🔔 لتصلك التنبيهات على الآيفون</summary><div class="mu">١) افتح هذا الرابط من متصفح Safari. ٢) اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». ٣) افتح التطبيق من الشاشة الرئيسية ثم اضغط «فعّل التنبيهات». (يلزم iOS 16.4 أو أحدث)</div></details>';
   return inst?'<div class="pbar">'+inst+'</div>':""}
