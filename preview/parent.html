@@ -328,7 +328,7 @@ function draw(){
  const kid=ST.kids.find(k=>k.student_id==ST.sid)||{};
  const we=shift(ST.week,5),pw=prevW(),nw=nextW();
  h+='<div class="nav"><button class="btn s" data-a="prev"'+(pw?"":" disabled")+' aria-label="الأسبوع السابق">السابق ›</button><div class="mid">'+(ST.week==curWeek()?"هذا الأسبوع":ST.week==lastWeek()?"الأسبوع الماضي":"أسبوع")+'<small>'+dl(ST.week)+" – "+dl(we)+'</small></div><button class="btn s" data-a="next"'+(nw?"":" disabled")+' aria-label="الأسبوع التالي">‹ التالي</button></div>';
- if(ST.busy){M.innerHTML=h+'<div class="ctr mu">جاري التحميل...</div>';return}
+ if(ST.busy){M.innerHTML=h+'<div class="ctr mu" id="ldm">جاري التحميل...</div>';clearTimeout(draw.lt);draw.lt=setTimeout(()=>{const e=document.getElementById("ldm");if(e&&ST.busy)e.textContent="الاتصال بالإنترنت بطيء حالياً، انتظر قليلاً أو تأكد من الشبكة. لن يضيع شيء."},8000);return}
  if(ST.err){M.innerHTML=h+'<div class="err">'+esc(ST.err)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>';return}
  const r=(ST.reps||[]).find(x=>x.student_id==ST.sid);
  if(!r){M.innerHTML=h+'<div class="sc empty"><div class="nm">'+esc(kid.first_name||"")+'</div><div class="mu">لا يوجد تقرير منشور لهذا الأسبوع بعد.'+(pw?' يمكنك الرجوع لأسبوع سابق بزر «السابق».':"")+'</div></div>'+top3Card();return}
