@@ -302,6 +302,8 @@ function codeScreen(msg){
  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run()}});
  go.onclick=run;
  setTimeout(()=>{try{inp.focus()}catch(e){}},50)}
+function navTo(kd,ws,sid){try{if(!ST.kids.length)return;let w=ws||"";if(kd=="daily_report"&&w)w=fd(satOf(pd(w)));if(kd=="monthly_report"&&w)w=String(w).slice(0,7)+"-01";const b=document.createElement("button");b.dataset.a="note";b.dataset.k=kd||"";b.dataset.w=w;if(sid)b.dataset.sid=sid;document.body.appendChild(b);b.click();b.remove()}catch(e){}}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="nav")navTo(d.kind,d.ws,d.sid)});
 async function init(){
  if(!TOKEN||TOKEN.length<16){if(!CSHOW)codeScreen("");return}
  try{const o=localStorage.getItem("hq_tok");if(o&&o!==TOKEN)cpurge()}catch(e){}
@@ -314,6 +316,7 @@ async function init(){
   swReg();
   if(!ST.kids.length){$("#main").innerHTML='<div class="card">لا يوجد أبناء مرتبطون بهذا الرابط بعد. تواصل مع معلم الحلقة.</div>';return}
   ST.sid=ST.kids[0].student_id;ST.week=curWeek();loadWeeks();
+  try{const q=/[?&]n=([^&#]+)/.exec(location.search);if(q){const p=decodeURIComponent(q[1]).split("|");history.replaceState(null,"",location.pathname+location.hash);setTimeout(()=>navTo(p[0],p[1],p[2]),300)}}catch(e){}
   setTimeout(()=>{obFlush();loadAl();probeGen();loadNotes();pushSync().then(()=>{if(ST.view=="rep")draw()})},1500);
   await load()}
  catch(e){showErr(fail(e),e.code=="net"||e.code=="other"?init:null);if(["bad_token","revoked","expired"].includes(e.code))codeScreen(fail(e))}}
@@ -392,7 +395,7 @@ function draw(){
  const M=$("#main"),KB=$("#kb");bell();
  if(ST.view=="notes"&&ST.kids.length){KB.innerHTML="";drawNotes();return}
  KB.innerHTML=ST.kids.length>1?'<div class="chips" role="tablist">'+ST.kids.map(k=>'<button class="chip'+(k.student_id==ST.sid?" on":"")+'" role="tab" aria-selected="'+(k.student_id==ST.sid)+'" data-a="kid" data-id="'+esc(k.student_id)+'"><span class="av">'+esc(String(k.first_name||"").trim().charAt(0))+'</span>'+esc(k.first_name)+'</button>').join("")+'</div>':"";KB.innerHTML+=tabsBar();if(ST.tab&&ST.tab!="wk"){drawX();return}
- let h=pushCard();
+ let h=pushCard()+qCard();
  const kid=ST.kids.find(k=>k.student_id==ST.sid)||{};
  const we=shift(ST.week,5),pw=prevW(),nw=nextW();
  h+='<div class="nav"><button class="btn s" data-a="prev"'+(pw?"":" disabled")+' aria-label="الأسبوع السابق">السابق ›</button><div class="mid">'+(ST.week==curWeek()?"هذا الأسبوع":ST.week==lastWeek()?"الأسبوع الماضي":"أسبوع")+'<small>'+dl(ST.week)+" – "+dl(we)+'</small></div><button class="btn s" data-a="next"'+(nw?"":" disabled")+' aria-label="الأسبوع التالي">‹ التالي</button></div>';
@@ -415,7 +418,6 @@ function draw(){
  else h+='<div class="dl">'+ds.map(dayRow).join("")+'</div>';
  h+=top3Card();
  h+=honorCard();
- h+=qCard();
  M.innerHTML=h}
 function autoOpen(){
  ST.open={};const r=(ST.reps||[]).find(x=>x.student_id==ST.sid);if(!r)return;
@@ -497,7 +499,7 @@ function drawGen(){const M=$("#main");let h=monNav();
   st4([[nm(Math.round(G.total_pages||0)),"📖 صفحات الحلقة"],[G.avg_attendance==null?"—":nm(Math.round(G.avg_attendance))+"٪","✅ متوسط الحضور"],[G.juz_completed==null?"—":nm(G.juz_completed),"🎓 أجزاء مكتملة"],[nm(G.students||0),"👥 الطلاب"]])+'</div>';
  const hf=(G.honor&&G.honor.hifz)||[],cm=(G.honor&&G.honor.commit)||[],col=["#d9a21b","#9aa5a8","#b87333","#ddd","#ddd"];
  const lst=(L,f)=>L.map((r,i)=>'<div class="hb"><span class="rank" style="background:'+col[i]+'">'+nm(i+1)+'</span><b style="flex:1">'+esc(r.n)+'</b><small class="mu">'+f(r)+'</small></div>').join("");
- h+='<details class="sc" open><summary style="font-weight:700;font-size:17px;cursor:pointer;min-height:32px">🏆 لوحة الشرف لهذا الشهر</summary>'+
+ if(G.honor)h+='<details class="sc" open><summary style="font-weight:700;font-size:17px;cursor:pointer;min-height:32px">🏆 لوحة الشرف لهذا الشهر</summary>'+
   (hf.length?'<div class="mgh">🥇 الأكثر حفظاً</div>'+lst(hf,r=>esc(pgf(r.h))):"")+(cm.length?'<div class="mgh">🌟 الأكثر التزاماً</div>'+lst(cm,r=>nm(Math.round(r.rate))+"٪ حضور"):"")+(!hf.length&&!cm.length?'<div class="mu">لا توجد بيانات كافية.</div>':"")+'</details>';
  if(G.level=="full"&&(G.table||[]).length)h+='<div class="sec">📋 جدول الطلاب (الأسماء الأولى)</div><div class="dl">'+G.table.map(r=>'<div class="hb" style="padding:10px 12px"><b style="flex:1">'+esc(r.n)+'</b><small class="mu">'+esc(pgf(Math.round(r.pages||0)))+' · '+(r.att==null?"—":nm(Math.round(r.att))+"٪ حضور")+'</small></div>').join("")+'</div>';
  h+='<div class="rule">هذا التقرير عام لجميع أولياء الأمور ويعرض الإيجابيات فقط: لا غياب ولا ترتيب لبقية الطلاب ولا ملاحظات.</div>';
