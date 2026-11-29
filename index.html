@@ -1244,8 +1244,8 @@ function parNewCard(){const n=ui.par.nw;if(!n)return"";
 function parCard(){const P=ui.par,c=pubCfg(),ok=pubReady(c);
  if(!ok)return'<div class="card"><b>👨‍👩‍👧 روابط أولياء الأمور</b><div class="mu">أكمل إعدادات النشر أدناه (الرابط والمفتاح العام وكلمة السر) لتفعيل هذه الميزة.</div></div>';
  if(P.list===null&&!P.busy)setTimeout(parLoad,0);
- let h='<div class="card"><b>👨‍👩‍👧 روابط أولياء الأمور</b><div class="mu">لكل ولي أمر رابط خاص يرى فيه أبناءه فقط. الرابط دائم حتى تلغيه أنت.</div>';
- h+='<label>اسم ولي الأمر (كما تكتبه، مثل: أبو أحمد)</label><input data-c="parnn" value="'+esc(P.nn)+'" maxlength="60"><label>أبناؤه</label>'+stuPick(P.ns,"parns")+'<button type="button" class="btn w" style="margin-top:8px" data-a="parAdd"'+(P.busy?" disabled":"")+">➕ إنشاء ولي أمر ورابطه</button></div>";
+ let h='';const addF='<details class="card"'+((P.nn||(P.list&&!P.list.length&&!P.busy))?" open":"")+'><summary><b>➕ إضافة ولي أمر جديد</b></summary><div class="mu">لكل ولي أمر رابط خاص يرى فيه أبناءه فقط. الرابط دائم حتى تلغيه أنت.</div>';
+ let af='<label>اسم ولي الأمر (كما تكتبه، مثل: أبو أحمد)</label><input data-c="parnn" value="'+esc(P.nn)+'" maxlength="60"><label>أبناؤه</label>'+stuPick(P.ns,"parns")+'<button type="button" class="btn w" style="margin-top:8px" data-a="parAdd"'+(P.busy?" disabled":"")+">➕ إنشاء ولي أمر ورابطه</button></details>";
  h+=parNewCard();
  h+='<div class="card"><div class="flex" style="justify-content:space-between"><b>القائمة</b><button type="button" class="btn s" data-a="parRef"'+(P.busy?" disabled":"")+">"+(P.busy?"جاري التحميل...":"🔄 تحديث")+"</button></div>";
  if(P.err)h+='<div class="bar err">'+esc(P.err)+"</div>";
@@ -1256,7 +1256,7 @@ function parCard(){const P=ui.par,c=pubCfg(),ok=pubReady(c);
   if(P.edit===p.id){h+='<label>الأبناء المرتبطون</label>'+stuPick(P.sel,"parsel")+'<div class="flex" style="margin-top:8px"><button type="button" class="btn" data-a="parSave" data-id="'+p.id+'">حفظ</button><button type="button" class="btn s" data-a="parEditX">إلغاء</button></div>'}
   else h+='<div class="flex" style="margin-top:8px">'+(p.revoked?"":(p.has_link?'<button type="button" class="btn" data-a="parCp" data-id="'+p.id+'">📋 نسخ الدعوة (رمز + رابط)</button>':"<div class='mu' style='width:100%'>⚠️ لتفعيل نسخ الرابط الدائم اضغط «رابط جديد» مرة واحدة (سيتوقف الرابط القديم).</div>"))+'<button type="button" class="btn s" data-a="parNew" data-id="'+p.id+'">🔗 رابط جديد</button><button type="button" class="btn s" data-a="parEdit" data-id="'+p.id+'">👶 الأبناء</button>'+(p.revoked?"":'<button type="button" class="btn rd" data-a="parRev" data-id="'+p.id+'">إلغاء الرابط</button>')+'<button type="button" class="btn gh" data-a="parDel" data-id="'+p.id+'">🗑️ حذف</button></div>';
   h+="</div>"});
- return h+"</div>"}
+ return h+"</div>"+addF+af}
 C.parnn=el=>{ui.par.nn=el.value};
 C.parns=el=>{ui.par.ns[el.dataset.id]=el.checked};
 C.parsel=el=>{ui.par.sel[el.dataset.id]=el.checked};
@@ -1355,7 +1355,7 @@ A.dashDone=el=>{const d=dashDone();d[el.dataset.id]=Date.now();try{localStorage.
 A.dashInbox=()=>{const e=$("#intcard");if(e&&e.scrollIntoView)e.scrollIntoView({behavior:"smooth",block:"start"})};
 A.dashCopy=async el=>{const p=(ui.par.list||[]).find(x=>x.id==el.dataset.id);if(!p)return;const m=dashMsg(p);try{await navigator.clipboard.writeText(m);toast("تم نسخ الرسالة")}catch(e){const t=document.createElement("textarea");t.value=m;document.body.appendChild(t);t.select();try{document.execCommand("copy");toast("تم نسخ الرسالة")}catch(e2){toast("تعذّر النسخ")}t.remove()}};
 const SUBS_PT=[["pub",'<span class="pti">📤</span>النشر'],["par",'<span class="pti">👨‍👩‍👧</span>الأولياء'],["act",'<span class="pti">💬</span>المتابعة'],["acc",'<span class="pti">⚙️</span>الحساب']];
-function ptCur(){const c=ui.sub.portal;if(c&&SUBS_PT.some(x=>x[0]===c))return c;return pubReady(pubCfg())?"pub":"acc"}
+function ptCur(){const c=ui.sub.portal;if(c&&SUBS_PT.some(x=>x[0]===c))return c;return pubReady(pubCfg())?"par":"acc"}
 function vPortal(){if(!S.students.length)return'<div class="card empty">أضف الطلاب أولاً.</div>'+pubSetCard();const ok=pubReady(pubCfg()),c=ptCur();
  let b;if(c==="acc")b=pubSetCard();else if(!ok)b='<div class="card"><b>⚙️ أكمل إعداد الحساب أولاً</b><div class="mu">لتفعيل النشر والروابط والمتابعة، سجّل حسابك من تبويب «الحساب».</div><button type="button" class="btn w" style="margin-top:8px" data-a="sub" data-tab="portal" data-v="acc">فتح تبويب الحساب</button></div>';
  else if(c==="pub")b=weekNav()+pubCard()+mpCard();else if(c==="par")b=parCard();else b=weekNav()+dashCard()+intCard();
@@ -1377,7 +1377,7 @@ function pubPayload(){const[a,b]=wrange(),ks=pubDays(a,b);
 const honOn=wk=>!!((S.hon||{})[wk]);
 C.pubh=el=>{const[a]=wrange();S.hon=S.hon||{};if(el.checked)S.hon[a]=1;else delete S.hon[a];sv()};
 function pubCard(){const c=pubCfg(),[a]=wrange(),l=(c.last||{})[a];
- return'<div class="card"><b>☁️ نشر للأولياء</b><div class="mu">«نشر تسميع اليوم» يرسل لولي الأمر ما سمّعه طالبه اليوم (السورة والآيات والصفحات) مساءً. يرفع ملخصاً أسبوعياً لكل طالب فقط (الأيام، ما سمّعه، الصفحات، الحضور والغياب، الهدف والمنجز، التقييم، ملاحظتك). لا يحذف شيئاً من بياناتك.'+(l?"<br>آخر نشر لهذا الأسبوع: "+esc((d=>d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"))(new Date(l.t)))+" ("+l.n+" طالب). عدّلت شيئاً بعده؟ انشر مرة أخرى فيتحدّث.":"")+'</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-c="pubh"'+(honOn(a)?" checked":"")+'> أوافق على نشر لوحة الشرف وأفضل ٣ طلاب لهذا الأسبوع لأولياء الأمور (مخفية افتراضياً)</label><button type="button" class="btn w" style="margin-top:8px" data-a="pubToday"'+(ui.pubBusy?" disabled":"")+">"+(ui.pubBusy?"جاري النشر...":"📤 نشر تسميع اليوم")+'</button><button type="button" class="btn s w" style="margin-top:8px" data-a="pubGo"'+(ui.pubBusy?" disabled":"")+">☁️ نشر الأسبوع كاملاً</button></div>"}
+ return'<div class="card"><b>☁️ نشر للأولياء</b><details><summary class="mu">ماذا يُنشر؟</summary><div class="mu">«نشر تسميع اليوم» يرسل لولي الأمر ما سمّعه طالبه اليوم (السورة والآيات والصفحات) مساءً. يرفع ملخصاً أسبوعياً لكل طالب فقط (الأيام، ما سمّعه، الصفحات، الحضور والغياب، الهدف والمنجز، التقييم، ملاحظتك). لا يحذف شيئاً من بياناتك.</div></details><div class="mu">'+(l?"<br>آخر نشر لهذا الأسبوع: "+esc((d=>d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"))(new Date(l.t)))+" ("+l.n+" طالب). عدّلت شيئاً بعده؟ انشر مرة أخرى فيتحدّث.":"")+'</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-c="pubh"'+(honOn(a)?" checked":"")+'> أوافق على نشر لوحة الشرف وأفضل ٣ طلاب لهذا الأسبوع لأولياء الأمور (مخفية افتراضياً)</label><button type="button" class="btn w" style="margin-top:8px" data-a="pubToday"'+(ui.pubBusy?" disabled":"")+">"+(ui.pubBusy?"جاري النشر...":"📤 نشر تسميع اليوم")+'</button><button type="button" class="btn s w" style="margin-top:8px" data-a="pubGo"'+(ui.pubBusy?" disabled":"")+">☁️ نشر الأسبوع كاملاً</button></div>"}
 function pubErr(r,j){const m=((j&&(j.message||j.error||j.msg))||"")+"";
  if(/forbidden/.test(m))return"كلمة سر النشر غير صحيحة";
  if(r.status==401||r.status==403||/api key|JWT|apikey/i.test(m))return"المفتاح العام غير صحيح أو غير مسموح";
