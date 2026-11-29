@@ -351,6 +351,7 @@ const mname=mk=>MN[+mk.slice(5,7)-1]+" "+mk.slice(0,4);
 const debounce=(f,ms)=>{let t;return function(){const a=arguments;clearTimeout(t);t=setTimeout(()=>f.apply(null,a),ms)}};
 const absT=n=>!n?"لا يوجد":n==1?"يوم واحد":n==2?"يومان":n<=10?n+" أيام":n+" يوماً";
 const pgf=(x,zero)=>{x=Math.round(+x*100)/100;if(!(x>0))return zero!=null?zero:"0 صفحة";return x+(Number.isInteger(x)&&x>=3&&x<=10?" صفحات":" صفحة")};
+const pgq=x=>pgf(x);
 const rmP=pr=>pr<0.25?"أقل من ربع صفحة":"≈ "+pgf(Math.round(pr*4)/4);
 
 /* ================= Storage (state + persistence) ================= */
