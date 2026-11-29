@@ -819,17 +819,18 @@ A.alSaveD=async el=>{const id=el.dataset.id,v=($("#ald-"+id)||{}).value;try{awai
 A.alSend=async el=>{const id=el.dataset.id,v=($("#ald-"+id)||{}).value;const ok=await confirmReal("إرسال الرسالة","ستظهر هذه الرسالة لولي أمر هذا الطالب فقط داخل تطبيق الأولياء. متابعة؟","إرسال",false);if(!ok)return;
  try{await tRpc("teacher_alert_save",{p_student_app_id:"",p_kind:"",p_message:v,p_id:id});await tRpc("teacher_alert_send",{p_id:id});toast("أُرسلت الرسالة ✅");await alLoad()}catch(e){toast(tErr(e),null,5000)}};
 A.alDis=async el=>{try{await tRpc("teacher_alert_dismiss",{p_id:el.dataset.id});await alLoad()}catch(e){toast(tErr(e),null,5000)}};
-ui.mp=ui.mp||{m:"",st:null,busy:false,err:"",cons:false,rev:false,key:""};
+ui.mp=ui.mp||{m:"",st:null,busy:false,err:"",cons:false,rev:false,hon:false,key:""};
 async function mpLoad(){const M=ui.mp;if(M.busy)return;M.busy=true;M.err="";M.key=M.m;render(true);try{const j=await tRpc("teacher_month_status",{p_month:M.m});M.st=j;M.cons=!!j.consent_full;M.rev=!!j.show_review}catch(e){M.err=tErr(e);M.st=null}M.busy=false;render(true)}
 function mpCard(){const c=pubCfg();if(!pubReady(c))return"";const M=ui.mp;if(!M.m)M.m=todayK().slice(0,7);if(M.key!==M.m&&!M.busy)setTimeout(mpLoad,0);
- return'<div class="card"><b>📅 نشر التقرير الشهري</b><div class="mu">يظهر لأولياء الأمور تبويب «الحلقة» (لوحة الشرف، مجموع الصفحات، متوسط الحضور) بالإيجابيات فقط. التقرير الخاص بكل طالب يُحسب من الأسابيع المنشورة.</div><label>الشهر</label><input type="month" value="'+M.m+'" data-c="mpm">'+
+ return'<div class="card"><b>📅 نشر التقرير الشهري</b><div class="mu">يظهر لأولياء الأمور تبويب «الحلقة» (مجموع الصفحات، متوسط الحضور، ولوحة الشرف إن وافقت عليها) بالإيجابيات فقط. التقرير الخاص بكل طالب يُحسب من الأسابيع المنشورة.</div><label>الشهر</label><input type="month" value="'+M.m+'" data-c="mpm">'+
  '<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-c="mpc"'+(M.cons?" checked":"")+'> أؤكد وجود موافقة خطية من أولياء الأمور لعرض جدول الأسماء الأولى</label>'+
  '<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-c="mpr"'+(M.rev?" checked":"")+'> أوافق على إظهار بطاقة «المراجعة» لأولياء الأمور (مخفية افتراضياً)</label>'+
+ '<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-c="mph"'+(M.hon?" checked":"")+'> أوافق على نشر لوحة الشرف الشهرية لأولياء الأمور (مخفية افتراضياً)</label>'+
  (M.st?'<div class="mu" style="margin-top:6px">'+(M.st.published?"✅ منشور"+(M.st.consent_full?" (مع جدول الأسماء الأولى)":" (إيجابيات فقط)"):"غير منشور بعد")+'</div>':"")+(M.err?'<div class="bar err">'+esc(M.err)+'</div>':"")+
  '<div class="flex" style="margin-top:8px"><button type="button" class="btn" data-a="mpPub"'+(M.busy?" disabled":"")+'>📤 نشر الشهر</button>'+(M.st&&M.st.published?'<button type="button" class="btn s" data-a="mpUn">إلغاء النشر</button>':"")+'</div></div>'}
-C.mpm=el=>{ui.mp.m=el.value||ui.mp.m;ui.mp.key="";render(true)};C.mpc=el=>{ui.mp.cons=el.checked};C.mpr=el=>{ui.mp.rev=el.checked};
-A.mpPub=async()=>{const M=ui.mp;if(!M.m)return;const ok=await confirmReal("نشر تقرير الشهر","سيظهر تقرير الحلقة العام لشهر "+M.m+" لأولياء الأمور"+(M.cons?" مع جدول الأسماء الأولى (بعد تأكيدك لموافقتهم الخطية)":" بالإيجابيات فقط")+(M.rev?"، مع بطاقة المراجعة":"، بدون بطاقة المراجعة")+". متابعة؟","نشر",false);if(!ok)return;
- try{await tRpc("teacher_publish_month",{p_month:M.m,p_consent_full:!!M.cons,p_show_review:!!M.rev});toast("تم نشر تقرير الشهر ✅");await mpLoad()}catch(e){toast(tErr(e),null,5000)}};
+C.mpm=el=>{ui.mp.m=el.value||ui.mp.m;ui.mp.key="";render(true)};C.mpc=el=>{ui.mp.cons=el.checked};C.mpr=el=>{ui.mp.rev=el.checked};C.mph=el=>{ui.mp.hon=el.checked};
+A.mpPub=async()=>{const M=ui.mp;if(!M.m)return;const ok=await confirmReal("نشر تقرير الشهر","سيظهر تقرير الحلقة العام لشهر "+M.m+" لأولياء الأمور"+(M.cons?" مع جدول الأسماء الأولى (بعد تأكيدك لموافقتهم الخطية)":" بالإيجابيات فقط")+(M.rev?"، مع بطاقة المراجعة":"، بدون بطاقة المراجعة")+(M.hon?"، مع لوحة الشرف":"، بدون لوحة الشرف")+". متابعة؟","نشر",false);if(!ok)return;
+ try{await tRpc("teacher_publish_month",{p_month:M.m,p_consent_full:!!M.cons,p_show_review:!!M.rev,p_show_honor:!!M.hon});toast("تم نشر تقرير الشهر ✅");await mpLoad()}catch(e){toast(tErr(e),null,5000)}};
 A.mpUn=async()=>{const M=ui.mp;try{await tRpc("teacher_unpublish_month",{p_month:M.m});toast("أُلغي النشر");await mpLoad()}catch(e){toast(tErr(e),null,5000)}};
 C.alc=el=>{const v=Math.max(1,Math.round(+el.value)||1);cfgA()[el.dataset.f]=v;sv();render()};
 
@@ -1355,14 +1356,16 @@ function pubHonor(a){try{const d=dOf(a);d.setHours(12,0,0,0);const off=Math.roun
  return{hf:H.hf.map(r=>({n:String(r.n||""),h:+r.s.h||0})),cm:H.cm.map(r=>({n:String(r.n||""),rate:+r.s.rate||0,t:+r.s.t||0})),top3}}catch(e){return null}}
 function pubPayload(){const[a,b]=wrange(),ks=pubDays(a,b);
  const stm={"سمّع":"heard","لم يسمّع":"not_heard","لم يسمّع (معذور)":"excused","غائب":"absent","إجازة":"off"};
- return{week_start:a,week_end:b,honor:pubHonor(a),students:weekRoster().map(s=>{const D=pwData(s.id),G=goalOf(s.id);let pr=0,ab=0,ex=0;
+ return{week_start:a,week_end:b,honor:honOn(a)?pubHonor(a):null,honor_ok:honOn(a),students:weekRoster().map(s=>{const D=pwData(s.id),G=goalOf(s.id);let pr=0,ab=0,ex=0;
   const days=[];D.days.forEach((y,i)=>{if(y.none)return;const st=stm[y.st];if(!st)return;if(st=="heard")pr++;else if(st=="absent")ab++;else if(st=="excused")ex++;
    days.push({day_date:ks[i],status:st,items:y.it.filter(x=>!x.ex).map(x=>({name:x.nm,ay:x.ay||null,pages:x.pg||0,type:x.ty=="مراجعة"?"review":x.ty=="حفظ جديد"?"hifz":null})),note:y.nt||null})});
   return{app_id:String(s.id),first_name:firstName(s),group_name:s.grp||null,
    goal_pages:G.pg>0?G.pg:null,goal_type:G.pg>0?G.type:null,achieved_pages:G.pg>0?D.ac:null,hifz_pages:D.hp,review_pages:D.rp,
    present_days:pr,absent_days:ab,excused_days:ex,rating:D.sc!=null?D.sc:null,teacher_note:D.tn||null,juz_done:Object.keys((S.jz||{})[s.id]||{}).filter(j=>S.jz[s.id][j]).map(Number).sort((x,y)=>x-y),days}})}}
+const honOn=wk=>!!((S.hon||{})[wk]);
+C.pubh=el=>{const[a]=wrange();S.hon=S.hon||{};if(el.checked)S.hon[a]=1;else delete S.hon[a];sv()};
 function pubCard(){const c=pubCfg(),[a]=wrange(),l=(c.last||{})[a];
- return'<div class="card"><b>☁️ نشر للأولياء</b><div class="mu">«نشر تسميع اليوم» يرسل لولي الأمر ما سمّعه طالبه اليوم (السورة والآيات والصفحات) مساءً. يرفع ملخصاً أسبوعياً لكل طالب فقط (الأيام، ما سمّعه، الصفحات، الحضور والغياب، الهدف والمنجز، التقييم، ملاحظتك). لا يحذف شيئاً من بياناتك.'+(l?"<br>آخر نشر لهذا الأسبوع: "+esc((d=>d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"))(new Date(l.t)))+" ("+l.n+" طالب). عدّلت شيئاً بعده؟ انشر مرة أخرى فيتحدّث.":"")+'</div><button type="button" class="btn w" style="margin-top:8px" data-a="pubToday"'+(ui.pubBusy?" disabled":"")+">"+(ui.pubBusy?"جاري النشر...":"📤 نشر تسميع اليوم")+'</button><button type="button" class="btn s w" style="margin-top:8px" data-a="pubGo"'+(ui.pubBusy?" disabled":"")+">☁️ نشر الأسبوع كاملاً</button></div>"}
+ return'<div class="card"><b>☁️ نشر للأولياء</b><div class="mu">«نشر تسميع اليوم» يرسل لولي الأمر ما سمّعه طالبه اليوم (السورة والآيات والصفحات) مساءً. يرفع ملخصاً أسبوعياً لكل طالب فقط (الأيام، ما سمّعه، الصفحات، الحضور والغياب، الهدف والمنجز، التقييم، ملاحظتك). لا يحذف شيئاً من بياناتك.'+(l?"<br>آخر نشر لهذا الأسبوع: "+esc((d=>d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"))(new Date(l.t)))+" ("+l.n+" طالب). عدّلت شيئاً بعده؟ انشر مرة أخرى فيتحدّث.":"")+'</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-c="pubh"'+(honOn(a)?" checked":"")+'> أوافق على نشر لوحة الشرف وأفضل ٣ طلاب لهذا الأسبوع لأولياء الأمور (مخفية افتراضياً)</label><button type="button" class="btn w" style="margin-top:8px" data-a="pubToday"'+(ui.pubBusy?" disabled":"")+">"+(ui.pubBusy?"جاري النشر...":"📤 نشر تسميع اليوم")+'</button><button type="button" class="btn s w" style="margin-top:8px" data-a="pubGo"'+(ui.pubBusy?" disabled":"")+">☁️ نشر الأسبوع كاملاً</button></div>"}
 function pubErr(r,j){const m=((j&&(j.message||j.error||j.msg))||"")+"";
  if(/forbidden/.test(m))return"كلمة سر النشر غير صحيحة";
  if(r.status==401||r.status==403||/api key|JWT|apikey/i.test(m))return"المفتاح العام غير صحيح أو غير مسموح";
@@ -1373,7 +1376,7 @@ A.pubGo=async()=>{if(ui.pubBusy)return;const c=pubCfg();const pd=ui.pubDay;ui.pu
  if(!pubReady(c)){toast("أكمل إعدادات النشر من تبويب الإعدادات أولاً",null,4500);return}
  if(navigator.onLine===false){toast("لا يوجد إنترنت الآن. لم يُنشر شيء، وتطبيقك يعمل كالمعتاد. انشر لاحقاً",null,5000);return}
  const P=pubPayload();if(pd)P.notify_day=pd;if(!P.students.length){toast("لا يوجد طلاب في هذا الأسبوع");return}
- if(!confirm((pd?"نشر تسميع اليوم "+dlab(pd)+" لـ "+P.students.length+" طالب. يصل لأولياء الأمور ما سمّعه الطالب اليوم، ويُرفع معه بقية الأسبوع حتى اليوم (كما في النشر الأسبوعي). الأسماء:\n":"نشر أسبوع "+dlab(P.week_start)+" – "+dlab(P.week_end)+" لـ "+P.students.length+" طالب. تظهر الأسماء كاملة كما يلي:\n")+P.students.map(x=>"• "+x.first_name).join("\n")+"\n\nيُرفع الملخص الأسبوعي فقط إلى مشروع Supabase الخاص بك. متابعة؟"))return;
+ if(!confirm((pd?"نشر تسميع اليوم "+dlab(pd)+" لـ "+P.students.length+" طالب. يصل لأولياء الأمور ما سمّعه الطالب اليوم، ويُرفع معه بقية الأسبوع حتى اليوم (كما في النشر الأسبوعي). الأسماء:\n":"نشر أسبوع "+dlab(P.week_start)+" – "+dlab(P.week_end)+" لـ "+P.students.length+" طالب. تظهر الأسماء كاملة كما يلي:\n")+P.students.map(x=>"• "+x.first_name).join("\n")+"\n\n"+(honOn(P.week_start)?"✅ ستظهر لوحة الشرف وأفضل ٣ طلاب لأولياء الأمور.":"🔒 لن تُنشر لوحة الشرف وأفضل ٣ طلاب (لم توافق عليها).")+"\n\nيُرفع الملخص الأسبوعي فقط إلى مشروع Supabase الخاص بك. متابعة؟"))return;
  ui.pubBusy=true;render(true);
  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
   const h={"Content-Type":"application/json",apikey:c.key};if(c.key.split(".").length==3)h.Authorization="Bearer "+c.key;
