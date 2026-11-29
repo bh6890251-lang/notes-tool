@@ -633,10 +633,11 @@ function entryHtml(id,j,e,scSel){const a='data-id="'+id+'" data-j="'+j+'"',on=e.
  /* right to left: surah + type (small), then from-ayah, to-ayah, pages, rating */
  return'<div class="row2"><div><label>السورة</label><button type="button" class="surbtn" data-a="surPick" '+a+' aria-label="السورة" aria-haspopup="dialog"><span>'+(e.sur>=0?(e.sur+1)+". "+esc(SUR[e.sur]):"— اختر السورة —")+'</span><span aria-hidden="true">▾</span></button></div><div><label>النوع</label><select data-c="hfs" '+a+' aria-label="النوع (حفظ أو مراجعة)">'+["—","حفظ","مراجعة"].map((t,v)=>'<option value="'+v+'"'+((e.hf||0)==v?" selected":"")+">"+t+"</option>").join("")+"</select></div></div>"+
  '<div class="row4'+(scSel?"":" c3")+'"><div><label>من آية</label>'+(on?'<select data-c="fa" '+a+' aria-label="من آية">'+ayOpts(e,"fa")+"</select>":'<select disabled aria-label="من آية"><option>—</option></select>')+"</div><div><label>إلى آية</label>"+(on?'<select data-c="ta" '+a+' aria-label="إلى آية">'+ayOpts(e,"ta")+"</select>":'<select disabled aria-label="إلى آية"><option>—</option></select>')+"</div><div><label>الصفحات</label>"+pgSel(id,j,e)+"</div>"+(scSel?"<div><label>التقييم/10</label>"+scSel+"</div>":"")+"</div>"+(e.sur>=0?qaHtml(a,e):"")+(e.sur>=0&&!e.pg&&!(+e.fa>0||+e.ta>0)?'<div class="mu" style="color:var(--aud);margin-top:2px">⚠️ لم تُحدَّد الآيات ولا الصفحات؛ لن يُحتسب هذا الإدخال في المجاميع حتى تُدخل الآيات أو عدد الصفحات.</div>':"")+(e.sur>=0&&!e.pg&&+e.fa>0&&!(+e.ta>0)?'<div class="hint2">⚠️ لم تحدّد «إلى آية»: تُحسب الصفحات إلى نهاية السورة.</div>':"")}
+function lastRecNote(id){const ks=allKeys().filter(k=>k<S.dt).reverse();for(const k of ks){const d=rd(k,id);if(!d||d.att!=0)continue;const E=ents(d).filter(e=>e&&(e.jz||e.sur>=0));if(!E.length)continue;const n=Math.round((dOf(S.dt)-dOf(k))/864e5),ago=n==1?"أمس":n==2?"قبل يومين":n<=10?"قبل "+n+" أيام":"قبل "+n+" يوماً";const tx=E.map(e=>(e.jz?"":e.hf==2?"مراجعة: ":"حفظ: ")+(e.jz?ent(e):SUR[e.sur]+ayTxt(e))).join(" + ");return'<div class="lastnote" style="background:#fff8e1;border:1px solid #f0d58a;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:14px">🕘 <b>آخر تسميع:</b> '+esc(tx)+' <span class="mu">('+ago+" - "+dlab(k)+")</span></div>"}return""}
 function cardBody(s,m){const id=s.id,d=dget(id),a='data-id="'+id+'"';
  if(m.t){return'<div class="seg" role="group" aria-label="الحضور"><button type="button" class="'+(d.att!=3?"on":"")+'" data-a="att" '+a+' data-v="0">حاضر</button><button type="button" class="'+(d.att==3?"on ab":"")+'" data-a="att" '+a+' data-v="3">غائب</button></div>'}
  const scSel='<select data-c="sc" '+a+' aria-label="التقييم من 10">'+scOpts(d.sc)+"</select>";
- let h='<label>الحالة</label><div class="seg" role="group" aria-label="الحالة"><button type="button" class="'+(d.att==0&&d.ok?"on":"")+'" data-a="att" '+a+' data-v="0">سمّع</button><button type="button" class="'+(d.att==1||d.att==2?"on ns":"")+'" data-a="att" '+a+' data-v="1">لم يسمّع</button><button type="button" class="'+(d.att==3?"on ab":"")+'" data-a="att" '+a+' data-v="3">غائب</button></div>';
+ let h=lastRecNote(id)+'<label>الحالة</label><div class="seg" role="group" aria-label="الحالة"><button type="button" class="'+(d.att==0&&d.ok?"on":"")+'" data-a="att" '+a+' data-v="0">سمّع</button><button type="button" class="'+(d.att==1||d.att==2?"on ns":"")+'" data-a="att" '+a+' data-v="1">لم يسمّع</button><button type="button" class="'+(d.att==3?"on ab":"")+'" data-a="att" '+a+' data-v="3">غائب</button></div>';
  if(d.att==3)return h+'<div class="row"><div><label>التقييم /10</label>'+scSel+"</div></div>"+'<label>ملاحظة</label><input data-c="nt" data-on="input" '+a+' value="'+esc(d.nt||"")+'" placeholder="سبب الغياب أو ملاحظة" aria-label="ملاحظة">';
  if(d.att==1||d.att==2)return h+'<div class="hint2">🔒 الحالة «لم يسمّع»'+(d.att==2?" (سُجّل سابقاً بعذر)":"")+': خيارات السورة والآيات مقفلة. اختر «سمّع» لتفعيلها.</div><fieldset disabled class="lk"><div class="en">'+entryHtml(id,-1,d)+'</div></fieldset><div class="row"><div><label>التقييم /10</label>'+scSel+"</div></div>"+'<label>ملاحظة</label><input data-c="nt" data-on="input" '+a+' value="'+esc(d.nt||"")+'" placeholder="سبب أو ملاحظة" aria-label="ملاحظة">';
  const g=drOf(id);
@@ -995,7 +996,9 @@ const DEF_TPL=()=>({
  ws:["> *الطالب  ||  {الطالب}*","","{الأيام}","",T("wSum")+"{مجموع_التسميع}",T("goalLine")+"{تهنئة_الهدف}",T("sepA"),""].join("\n"),
  wd:["• {اليوم} 》 {نص_اليوم}",T("sepB")].join("\n"),
  wf:""});
-const TP=k=>(S.tpl&&S.tpl[k]!=null)?S.tpl[k]:DEF_TPL()[k];
+const TBLANKDEF={wh:1,ws:1,wd:1};/* a saved weekly template that is empty/whitespace would hide the days or the header: use the default instead (stored value is not touched) */
+const tplOn=k=>!!(S.tpl&&S.tpl[k]!=null&&!(TBLANKDEF[k]&&!String(S.tpl[k]).trim()));
+const TP=k=>tplOn(k)?S.tpl[k]:DEF_TPL()[k];
 const TOPT={"الاختبار_القادم":1,"الهدف":1,"الطلاب":1,"الأيام":1};
 /* replace {var}; a line whose optional variable is empty is dropped (e.g. no exam, no goal); unknown {names} stay as typed */
 function tfill(t,V){return String(t).split("\n").map(line=>{let drop=false;const out=line.replace(/\{([^{}\n]+)\}/g,(m,k)=>{k=k.trim();if(!Object.prototype.hasOwnProperty.call(V,k))return m;const v=V[k];if((v===""||v==null)&&TOPT[k])drop=true;return v==null?"":v});return drop?null:out}).filter(l=>l!==null).join("\n")}
@@ -1322,9 +1325,13 @@ function kids(sel){return S.students.filter(s=>sel[s.id]).map(s=>({app_id:String
 async function parLoad(){const P=ui.par;if(P.busy)return;P.busy=true;P.err="";render(true);
  try{const j=await tRpc("parent_list");P.list=j.parents||[]}catch(e){P.err=tErr(e);P.list=P.list||[]}
  P.busy=false;render(true)}
+const PARAPK="https://github.com/bh6890251-lang/notes-tool/releases/latest/download/halaqa-parent.apk";
+function parFmt(c){return c?c.slice(0,4)+"-"+c.slice(4):""}
+function parMsg(n){return "السلام عليكم ورحمة الله وبركاته.\nهذا رمزكم الخاص لمتابعة تقرير الحلقة.\n\n1) حمّلوا التطبيق:\n"+PARAPK+"\n\n2) افتحوه وأدخلوا الرمز:\n"+parFmt(n.code)+"\n\nأو افتحوا رابطكم الخاص مباشرة:\n"+n.url+"\n\nالرمز والرابط خاصان بكم فقط، فضلاً لا تشاركوهما."}
+async function parClip(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){const i=$("#parurl");if(i){i.focus();i.select()}toast("تعذّر النسخ تلقائياً، استخدم زر واتساب أو انسخ الرابط يدوياً")}}
 function parNewCard(){const n=ui.par.nw;if(!n)return"";
- const msg="السلام عليكم ورحمة الله وبركاته. هذا رابطكم الخاص لمتابعة تقرير الحلقة: "+n.url+"\nالرابط خاص بكم فقط، فضلاً لا تشاركوه.";
- return'<div class="card" style="border-color:var(--g);border-width:2px"><b>🔗 رابط '+esc(n.name)+'</b><div class="mu">يظهر هذا الرابط الآن فقط ولا يمكن عرضه لاحقاً (يُحفظ مشفّراً). انسخه أو أرسله الآن. إن ضاع اضغط «رابط جديد» وسيُلغى القديم.</div><input dir="ltr" readonly id="parurl" value="'+esc(n.url)+'" style="margin-top:8px"><div class="flex" style="margin-top:8px"><button type="button" class="btn" data-a="parCopy">📋 نسخ الرابط</button><a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">واتساب</a><button type="button" class="btn s" data-a="parNwX">تم</button></div></div>'}
+ const msg=parMsg(n);
+ return'<div class="card" style="border-color:var(--g);border-width:2px"><b>🔗 رابط '+esc(n.name)+'</b><div class="mu">هذا رمز ورابط دائمان. يمكنك نسخ الدعوة في أي وقت من زر «نسخ الدعوة» في القائمة. أرسل الرسالة لولي الأمر: يحمّل التطبيق ويكتب الرمز مرة واحدة. لا تضغط «رابط جديد» إلا إذا أردت إيقاف الرابط القديم.</div>'+(n.code?'<div style="font-size:26px;font-weight:700;letter-spacing:3px;text-align:center;direction:ltr;margin:8px 0">'+esc(parFmt(n.code))+'</div>':"")+'<input dir="ltr" readonly id="parurl" value="'+esc(n.url)+'" style="margin-top:8px"><div class="flex" style="margin-top:8px"><button type="button" class="btn" data-a="parCopyMsg">📋 نسخ رسالة الدعوة</button><button type="button" class="btn s" data-a="parCopyCode">📋 نسخ الرمز</button><button type="button" class="btn s" data-a="parCopy">📋 نسخ الرابط</button><a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msg)+'">واتساب</a><button type="button" class="btn s" data-a="parNwX">تم</button></div></div>'}
 function parCard(){const P=ui.par,c=pubCfg(),ok=pubReady(c);
  if(!ok)return'<div class="card"><b>👨‍👩‍👧 روابط أولياء الأمور</b><div class="mu">أكمل إعدادات النشر أدناه (الرابط والمفتاح العام وكلمة السر) لتفعيل هذه الميزة.</div></div>';
  if(P.list===null&&!P.busy)setTimeout(parLoad,0);
@@ -1338,25 +1345,33 @@ function parCard(){const P=ui.par,c=pubCfg(),ok=pubReady(c);
   const lv=p.last_viewed_at?(d=>d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"))(new Date(p.last_viewed_at)):null;
   h+='<div class="card" style="margin:8px 0;'+(p.revoked?"opacity:.75":"")+'"><div class="flex" style="justify-content:space-between"><b>'+esc(p.display_name)+"</b><span class='mu'>"+(p.revoked?"⛔ الرابط ملغى":"✅ فعّال")+"</span></div><div class='mu'>الأبناء: "+ch+"</div><div class='mu'>"+(lv?"آخر فتح: "+lv+" ("+p.views+" مرة)":"لم يفتح الرابط بعد")+"</div>";
   if(P.edit===p.id){h+='<label>الأبناء المرتبطون</label>'+stuPick(P.sel,"parsel")+'<div class="flex" style="margin-top:8px"><button type="button" class="btn" data-a="parSave" data-id="'+p.id+'">حفظ</button><button type="button" class="btn s" data-a="parEditX">إلغاء</button></div>'}
-  else h+='<div class="flex" style="margin-top:8px"><button type="button" class="btn s" data-a="parNew" data-id="'+p.id+'">🔗 رابط جديد</button><button type="button" class="btn s" data-a="parEdit" data-id="'+p.id+'">👶 الأبناء</button>'+(p.revoked?"":'<button type="button" class="btn rd" data-a="parRev" data-id="'+p.id+'">إلغاء الرابط</button>')+'<button type="button" class="btn gh" data-a="parDel" data-id="'+p.id+'">🗑️ حذف</button></div>';
+  else h+='<div class="flex" style="margin-top:8px">'+(p.revoked?"":(p.has_link?'<button type="button" class="btn" data-a="parCp" data-id="'+p.id+'">📋 نسخ الدعوة (رمز + رابط)</button>':"<div class='mu' style='width:100%'>⚠️ لتفعيل نسخ الرابط الدائم اضغط «رابط جديد» مرة واحدة (سيتوقف الرابط القديم).</div>"))+'<button type="button" class="btn s" data-a="parNew" data-id="'+p.id+'">🔗 رابط جديد</button><button type="button" class="btn s" data-a="parEdit" data-id="'+p.id+'">👶 الأبناء</button>'+(p.revoked?"":'<button type="button" class="btn rd" data-a="parRev" data-id="'+p.id+'">إلغاء الرابط</button>')+'<button type="button" class="btn gh" data-a="parDel" data-id="'+p.id+'">🗑️ حذف</button></div>';
   h+="</div>"});
  return h+"</div>"}
 C.parnn=el=>{ui.par.nn=el.value};
 C.parns=el=>{ui.par.ns[el.dataset.id]=el.checked};
 C.parsel=el=>{ui.par.sel[el.dataset.id]=el.checked};
 A.parRef=()=>parLoad();
+A.parCp=async el=>{const P=ui.par,p=(P.list||[]).find(x=>x.id==el.dataset.id);if(!p||P.busy)return;
+ try{const j=await tRpc("parent_get_link",{p_parent_id:p.id});if(!j||!j.ok||!j.token){toast("لا يوجد رابط محفوظ. اضغط «رابط جديد» مرة واحدة.",null,5000);return}
+  const url=parLink(j.token);P.nw={name:p.display_name,url:url,code:j.code};render(true);
+  parClip(parMsg(P.nw),"تم نسخ دعوة "+p.display_name+" (الرمز + الرابط) ✅");
+  setTimeout(()=>{const i=$("#parurl");if(i&&i.scrollIntoView)i.scrollIntoView({block:"center"})},50)}
+ catch(e){toast(tErr(e),null,5000)}};
+A.parCopyMsg=()=>{const n=ui.par.nw;if(n)parClip(parMsg(n),"تم نسخ رسالة الدعوة ✅")};
+A.parCopyCode=()=>{const n=ui.par.nw;if(n&&n.code)parClip(parFmt(n.code),"تم نسخ الرمز ✅")};
 A.parNwX=()=>{ui.par.nw=null;render(true)};
 A.parCopy=async()=>{const n=ui.par.nw;if(!n)return;try{await navigator.clipboard.writeText(n.url);toast("تم نسخ الرابط")}catch(e){const i=$("#parurl");if(i){i.focus();i.select()}toast("حدّد الرابط وانسخه يدوياً")}};
 A.parAdd=async()=>{const P=ui.par,ni=$('[data-c="parnn"]');if(ni)P.nn=ni.value;const nm=(P.nn||"").trim();if(!nm){toast("اكتب اسم ولي الأمر");return}if(P.busy)return;P.busy=true;render(true);
  try{const j=await tRpc("parent_create",{p_display_name:nm,p_note:null});const k=kids(P.ns);if(k.length)await tRpc("parent_set_children",{p_parent_id:j.parent_id,p_children:k});
-  P.nw={name:nm,url:parLink(j.token)};P.nn="";P.ns={};P.busy=false;const l=await tRpc("parent_list");P.list=l.parents||[];toast("تم إنشاء الرابط ✅",null,4000)}
+  P.nw={name:nm,url:parLink(j.token),code:j.code};P.nn="";P.ns={};P.busy=false;const l=await tRpc("parent_list");P.list=l.parents||[];toast("تم إنشاء الرابط ✅",null,4000)}
  catch(e){P.busy=false;toast(tErr(e),null,5000)}render(true);setTimeout(()=>{const i=$("#parurl");if(i&&i.scrollIntoView)i.scrollIntoView({block:"center"})},50)};
 A.parNew=async el=>{const P=ui.par,p=(P.list||[]).find(x=>x.id==el.dataset.id);if(!p||P.busy)return;
- if(!confirm("إنشاء رابط جديد لـ "+p.display_name+"؟ الرابط القديم يتوقف فوراً."))return;P.busy=true;render(true);
- try{const j=await tRpc("parent_renew_token",{p_parent_id:p.id});P.nw={name:p.display_name,url:parLink(j.token)};P.busy=false;const l=await tRpc("parent_list");P.list=l.parents||[]}
+ if(!confirm("⚠️ إنشاء رابط جديد لـ "+p.display_name+"؟\nالرابط القديم سيتوقف فوراً، وتطبيق ولي الأمر المرتبط به لن يعمل حتى يفتح ولي الأمر الرابط الجديد. هل تريد المتابعة؟"))return;P.busy=true;render(true);
+ try{const j=await tRpc("parent_renew_token",{p_parent_id:p.id});P.nw={name:p.display_name,url:parLink(j.token),code:j.code};P.busy=false;const l=await tRpc("parent_list");P.list=l.parents||[]}
  catch(e){P.busy=false;toast(tErr(e),null,5000)}render(true)};
 A.parRev=async el=>{const P=ui.par,p=(P.list||[]).find(x=>x.id==el.dataset.id);if(!p||P.busy)return;
- if(!confirm("إلغاء رابط "+p.display_name+"؟ يتوقف فوراً ولا يستطيع فتح التقارير. يمكنك إنشاء رابط جديد لاحقاً."))return;P.busy=true;render(true);
+ if(!confirm("⚠️ إلغاء رابط "+p.display_name+"؟\nيتوقف فوراً ولن يستطيع ولي الأمر ولا تطبيقه فتح التقارير. لن تتمكن من نسخ هذا الرابط بعد الآن، وتحتاج رابطاً جديداً لاحقاً."))return;P.busy=true;render(true);
  try{await tRpc("parent_revoke",{p_parent_id:p.id});P.busy=false;const l=await tRpc("parent_list");P.list=l.parents||[];toast("تم إلغاء الرابط")}
  catch(e){P.busy=false;toast(tErr(e),null,5000)}render(true)};
 A.parDel=async el=>{const P=ui.par,p=(P.list||[]).find(x=>x.id==el.dataset.id);if(!p||P.busy)return;
@@ -1587,7 +1602,7 @@ A.swDl=()=>saveBlob(new Blob([SWSRC],{type:"text/javascript"}),"sw.js");
 
 /* ================= Settings: text templates ================= */
 function tplWarn(k,v){const ok=new Set(TVARS[k]);["يوم","الفاصل_الأيام","الفاصل_الرئيسي","التذييل"].forEach(x=>ok.add(x));const bad=[];String(v).replace(/\{([^{}\n]+)\}/g,(m,x)=>{x=x.trim();if(!ok.has(x)&&bad.indexOf(x)<0)bad.push(x)});return bad.length?"⚠️ متغيرات غير معروفة (ستظهر كما هي): "+bad.map(x=>"{"+x+"}").join(" "):""}
-function tplCard(){const col=k=>{const v=TP(k),cu=S.tpl&&S.tpl[k]!=null;return'<div style="margin-top:12px"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap"><label style="margin:0" for="tp_'+k+'"><b>'+TNAME[k]+'</b>'+(cu?' <span class="badge">معدّل</span>':"")+'</label><button type="button" class="btn s" style="min-height:40px" data-a="tplRst" data-k="'+k+'">↺ استرجاع الافتراضي</button></div><textarea id="tp_'+k+'" class="tpl-t" data-c="tpl" data-on="input" data-k="'+k+'" spellcheck="false">'+esc(v)+'</textarea><div class="mu" style="margin:2px 0">اضغط متغيراً لإدراجه:</div><div>'+TVARS[k].map(x=>'<button type="button" class="vch" data-a="tvar" data-k="'+k+'" data-v="'+esc(x)+'">{'+esc(x)+'}</button>').join("")+'</div><div class="mu" id="tw_'+k+'" style="color:var(--rd)">'+esc(tplWarn(k,v))+"</div></div>"};
+function tplCard(){const col=k=>{const v=TP(k),cu=tplOn(k);return'<div style="margin-top:12px"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap"><label style="margin:0" for="tp_'+k+'"><b>'+TNAME[k]+'</b>'+(cu?' <span class="badge">معدّل</span>':"")+'</label><button type="button" class="btn s" style="min-height:40px" data-a="tplRst" data-k="'+k+'">↺ استرجاع الافتراضي</button></div><textarea id="tp_'+k+'" class="tpl-t" data-c="tpl" data-on="input" data-k="'+k+'" spellcheck="false">'+esc(v)+'</textarea><div class="mu" style="margin:2px 0">اضغط متغيراً لإدراجه:</div><div>'+TVARS[k].map(x=>'<button type="button" class="vch" data-a="tvar" data-k="'+k+'" data-v="'+esc(x)+'">{'+esc(x)+'}</button>').join("")+'</div><div class="mu" id="tw_'+k+'" style="color:var(--rd)">'+esc(tplWarn(k,v))+"</div></div>"};
  return'<div class="mu">عدّل شكل نص الواتساب الأسبوعي. اكتب المتغيرات بين أقواس مثل {الطالب}. السطر الذي يحتوي {الهدف} يُحذف تلقائياً عندما يكون فارغاً. الافتراضي يعطي النص الحالي حرفياً.</div>'+["wh","ws","wd","wf"].map(col).join("")+
  '<button type="button" class="btn s w" style="margin-top:10px" data-a="tplRstAll">↺ استرجاع كل القوالب الافتراضية</button><label>معاينة التقرير الأسبوعي (ببيانات الأسبوع المفتوح)</label><div class="text-out" id="tprevW" dir="rtl">'+esc(S.students.length?wText():"أضف طلاباً لترى المعاينة")+"</div>"}
 function tplPrev(){const a=$("#tprevD"),b=$("#tprevW");if(S.students.length){if(a)a.textContent=dText();if(b)b.textContent=wText()}}
