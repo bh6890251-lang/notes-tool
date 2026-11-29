@@ -18,14 +18,21 @@ self.addEventListener("push", e => {
   e.waitUntil(self.registration.showNotification(d.title || "تقرير الحلقة", {
     body: d.body || "", tag: d.tag || undefined, icon: icon, badge: icon,
     dir: "rtl", lang: "ar", requireInteraction: false,
-    data: { url: self.registration.scope }
+    data: { url: self.registration.scope, kind: d.kind || "", ws: d.ws || "", sid: d.sid || "" }
   }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  const dt = e.notification.data || {};
+  const base = dt.url || self.registration.scope;
+  const kind = dt.kind || "", ws = dt.ws || "", sid = dt.sid || "";
+  const q = kind ? (base + (base.indexOf("?") < 0 ? "?" : "&") + "n=" + encodeURIComponent(kind + "|" + ws + "|" + sid)) : base;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
-    for (const c of list) { if (c.url.indexOf("parent.html") >= 0 && "focus" in c) return c.focus(); }
-    return self.clients.openWindow(url);
+    for (const c of list) {
+      if (c.url.indexOf("parent.html") >= 0 && "focus" in c) {
+        return c.focus().then(() => { try { c.postMessage({ t: "nav", kind: kind, ws: ws, sid: sid }); } catch (x) {} });
+      }
+    }
+    return self.clients.openWindow(q);
   }));
 });
