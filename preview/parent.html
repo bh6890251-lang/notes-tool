@@ -201,6 +201,18 @@ details.sc>summary{font-weight:800;font-size:var(--t1);cursor:pointer;min-height
 .sc .chb.th{background:var(--veil2)}
 .dl .chb.th,.card .chb.th{background:var(--wash);color:var(--ink)}
 .gld{color:var(--gold-lt);font-size:var(--t3);text-align:center}
+/* ===== round 2: bottom tab bar, low-progress gold, caption, compact notice ===== */
+#kb .chips[role=tablist]:last-of-type{position:fixed;left:0;right:0;bottom:0;z-index:7;width:100%;max-width:640px;margin:0 auto;padding:var(--sp) calc(var(--sp)*1.5) calc(var(--sp) + env(safe-area-inset-bottom));gap:var(--sp);background:var(--navy);border-radius:var(--r) var(--r) 0 0;box-shadow:0 -4px 16px var(--shade)}
+#kb .chips[role=tablist]:last-of-type .chip{min-height:48px;padding:var(--sp);font-size:var(--t3);background:var(--veil);color:var(--white);border-color:transparent;box-shadow:none}
+#kb .chips[role=tablist]:last-of-type .chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold);box-shadow:none}
+body{padding-bottom:calc(var(--sp)*12)}
+.toast{bottom:calc(var(--sp)*11)}
+.bar i.lo{background:var(--gold-lt)}
+.bar i.hi{background:var(--teal-lt)}
+.wkc{text-align:center;color:var(--on-navy2);font-size:var(--t3);margin-top:var(--sp)}
+.sc .wkc{margin-top:var(--sp)}
+.pmin{padding:var(--sp) calc(var(--sp)*2);margin-top:var(--sp)}
+.pmin .btn{min-height:44px}
 </style></head><body><div id="app"><div class="top" id="top"><header><img src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
 <script>
 "use strict";
@@ -225,7 +237,7 @@ function toast(t){const e=$("#tt");e.textContent=t;e.classList.remove("hid");cle
 const pgf=x=>{x=Math.round(+x*100)/100;if(!(x>0))return"٠ صفحة";return nm(x)+(Number.isInteger(x)&&x>=3&&x<=10?" صفحات":" صفحة")};
 const ovS=(g,a,m)=>"تجاوز "+(m?"خطة الشهر":"الخطة")+": سمّع "+pgf(a)+" من أصل "+pgf(g)+" مطلوبة (+"+pgf(a-g)+")";
 const ovB=t=>'<div class="ovx">✨ '+esc(t)+"</div>";
-const ERR={bad_token:"هذا الرابط غير صحيح. تأكد أنك فتحته كاملاً كما وصلك.",revoked:"تم إيقاف هذا الرابط. تواصل مع معلم الحلقة للحصول على رابط جديد.",expired:"انتهت صلاحية هذا الرابط. تواصل مع معلم الحلقة للحصول على رابط جديد.",locked:"الرابط موقوف مؤقتاً. حاول بعد قليل.",rate_limited:"محاولات كثيرة. حاول بعد عدة دقائق.",not_your_child:"هذا الطالب غير مرتبط برابطك.",comment_rate_limited:"أرسلت تعليقات كثيرة. حاول بعد ساعة.",bad_comment:"التعليق فارغ أو أطول من ٢٠٠ حرف.",already_reacted:"أرسلت ما شاء الله من قبل ❤️"};
+const ERR={bad_token:"هذا الرابط غير صحيح. تأكد أنك فتحته كاملاً كما وصلك، أو افتح الرابط الذي أرسله لك المحفظ من جديد.",revoked:"تم إيقاف هذا الرابط. تواصل مع معلم الحلقة للحصول على رابط جديد، ثم افتحه من جديد.",expired:"انتهت صلاحية هذا الرابط. تواصل مع معلم الحلقة للحصول على رابط جديد، ثم افتحه من جديد.",locked:"الرابط موقوف مؤقتاً. حاول بعد قليل.",rate_limited:"محاولات كثيرة. حاول بعد عدة دقائق.",not_your_child:"هذا الطالب غير مرتبط برابطك.",comment_rate_limited:"أرسلت تعليقات كثيرة. حاول بعد ساعة.",bad_comment:"التعليق فارغ أو أطول من ٢٠٠ حرف.",already_reacted:"أرسلت ما شاء الله من قبل ❤️"};
 const CF={parent_login:1,parent_weeks:1,parent_weekly:1,parent_honor:1,parent_mine:1,parent_notifications:1};
 function th(){let h=5381,s=TOKEN||"";for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
 function ck(fn,b){const o=Object.assign({},b);delete o.p_token;return"hq_c:"+th()+":"+fn+":"+JSON.stringify(o)}
@@ -246,7 +258,7 @@ async function rpc0(fn,body){
  clearTimeout(tm);j=await r.json().catch(()=>null);
  if(!r.ok){const m=(j&&(j.message||""))+"";const k=Object.keys(ERR).find(k=>m.indexOf(k)>=0);if(k=="bad_token"||k=="revoked"||k=="expired")cpurge();throw{code:k||"other",status:r.status}}
  cput(fn,body,j);if(CF[fn])offOff();return j}
-function fail(e){return e&&ERR[e.code]?ERR[e.code]:e&&e.code=="net"?"تعذّر الاتصال بالإنترنت. تأكد من الشبكة ثم أعد المحاولة.":"حدث خطأ غير متوقع. حاول مرة أخرى لاحقاً."}
+function fail(e){return e&&ERR[e.code]?ERR[e.code]:e&&e.code=="net"?"تعذّر الاتصال بالإنترنت. تأكد من الشبكة ثم أعد المحاولة.":"حدث خطأ غير متوقع. حاول مرة أخرى لاحقاً، أو افتح الرابط الذي أرسله لك المحفظ من جديد."}
 function showErr(m,retry){$("#main").innerHTML='<div class="err">'+esc(m)+'</div>'+(retry?'<div class="ctr"><button class="btn" id="rt">إعادة المحاولة</button></div>':"");if(retry)$("#rt").onclick=retry}
 
 /* ---------- PWA + push (everything here is optional: the page works without it) ---------- */
@@ -274,6 +286,7 @@ async function enablePush(){
   if(p==="granted"){const ok=await pushSync();toast(ok?"تم تفعيل التنبيهات ✅":"تعذّر تفعيل التنبيهات الآن، حاول لاحقاً")}
   else toast("لم يتم السماح بالتنبيهات")}catch(e){toast("تعذّر تفعيل التنبيهات")}
  draw()}
+function pdis(){try{return localStorage.getItem("hq_pd")=="1"}catch(e){return false}}
 function pushCard(){
  if(window.AndroidBridge)return'<div class="pbar"><span class="t mu">🔔 تطبيق الجوال يفحص التقارير الجديدة تلقائياً كل ١٥ دقيقة تقريباً (وقد يتأخر عند توفير البطارية) ثم يُظهر إشعاراً. إن لم يصلك إشعار: افتح إعدادات الهاتف ← التطبيقات ← تقرير الحلقة ← الإشعارات ← السماح، ثم من البطارية اختر «غير مقيّد». التقارير الجديدة تظهر هنا دائماً عند فتح التطبيق.</span></div>';
   const inst=(!standalone()&&deferredInstall)?'<button class="btn s" data-a="install">📲 ثبّت التطبيق</button>':"";
@@ -283,7 +296,8 @@ function pushCard(){
  const p=Notification.permission;
  if(p==="granted")return inst?'<div class="pbar"><span class="t mu">التنبيهات مفعّلة ✅</span>'+inst+'</div>':"";
  if(p==="denied")return'<details class="pbar"><summary>🔕 التنبيهات محظورة</summary><div class="mu">لتفعيلها: من إعدادات المتصفح ← إعدادات الموقع ← الإشعارات ← السماح.</div></details>';
- return'<div class="pbar"><span class="t"><b>🔔 فعّل التنبيهات</b><br><small class="mu">يصلك إشعار فور نشر المعلم تقرير ابنك (اليومي أو الأسبوعي أو الشهري) أو رسالة متابعة. اضغط الزر ثم اختر «السماح» في النافذة التي تظهر.</small></span><button class="btn" data-a="enable">السماح بالتنبيهات</button>'+inst+'</div>'}
+ if(pdis())return'<div class="pbar pmin"><span class="t"><b>🔔 التنبيهات غير مفعّلة</b></span><button class="btn s" data-a="enable">تفعيل</button>'+inst+'</div>';
+ return'<div class="pbar"><span class="t"><b>🔔 فعّل التنبيهات</b><br><small class="mu">يصلك إشعار فور نشر المعلم تقرير ابنك (اليومي أو الأسبوعي أو الشهري) أو رسالة متابعة. اضغط الزر ثم اختر «السماح» في النافذة التي تظهر.</small></span><button class="btn" data-a="enable">السماح بالتنبيهات</button>'+inst+'<button class="btn s" data-a="pdis">لاحقاً</button></div>'}
 
 async function loadNotes(){
  try{const j=await rpc("parent_notifications",{p_token:TOKEN});
@@ -327,7 +341,7 @@ function qFill(){const e=document.getElementById("qbd");if(e)e.innerHTML=qBody()
 let CSHOW=false,CBUSY=false;
 function codeScreen(msg){
  CSHOW=true;CBUSY=false;const sb=$("#sub");if(sb)sb.textContent="";const kb=$("#kb");if(kb)kb.innerHTML="";
- $("#main").innerHTML='<div class="sc" style="text-align:center;padding:26px 16px;margin-top:28px"><div style="font-size:42px;line-height:1">🔑</div><div style="font-size:21px;font-weight:700;margin:10px 0 4px">أدخل رمز الدخول</div><div class="mu" style="margin-bottom:14px">الرمز (٨ خانات) الذي أرسله لك المحفظ</div><input id="cin" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="300" placeholder="XXXXXXXX" aria-label="رمز الدخول" autofocus style="width:100%;max-width:300px;font-size:28px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:12px 8px;border:2px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--tx)"><div id="cer" role="alert" style="color:var(--rd);min-height:24px;margin:10px 0 4px;font-weight:600"></div><button class="btn" id="cgo" type="button" style="min-width:160px">دخول</button></div>';
+ $("#main").innerHTML='<div class="sc" style="text-align:center;padding:26px 16px;margin-top:28px"><div style="font-size:42px;line-height:1">🔑</div><div style="font-size:21px;font-weight:700;margin:10px 0 4px">أدخل رمز الدخول</div><div class="mu" style="margin-bottom:14px">الرمز (٨ خانات) الذي أرسله لك المحفظ. يمكنك أيضاً فتح الرابط الذي أرسله لك من جديد.</div><input id="cin" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="300" placeholder="XXXXXXXX" aria-label="رمز الدخول" autofocus style="width:100%;max-width:300px;font-size:28px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:12px 8px;border:2px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--tx)"><div id="cer" role="alert" style="color:var(--rd);min-height:24px;margin:10px 0 4px;font-weight:600"></div><button class="btn" id="cgo" type="button" style="min-width:160px">دخول</button></div>';
  const inp=$("#cin"),er=$("#cer"),go=$("#cgo");if(msg)er.textContent=msg;
  const reset=m=>{CBUSY=false;go.disabled=false;go.textContent="دخول";inp.readOnly=false;er.textContent=m||"";try{inp.focus();inp.select()}catch(e){}};
  const run=async()=>{
@@ -447,25 +461,25 @@ function draw(){
  const M=$("#main"),KB=$("#kb");bell();
  if(ST.view=="notes"&&ST.kids.length){KB.innerHTML="";drawNotes();return}
  KB.innerHTML=ST.kids.length>1?'<div class="chips" role="tablist">'+ST.kids.map(k=>'<button class="chip'+(k.student_id==ST.sid?" on":"")+'" role="tab" aria-selected="'+(k.student_id==ST.sid)+'" data-a="kid" data-id="'+esc(k.student_id)+'"><span class="av">'+esc(String(k.first_name||"").trim().charAt(0))+'</span>'+esc(k.first_name)+'</button>').join("")+'</div>':"";KB.innerHTML+=tabsBar();if(ST.tab&&ST.tab!="wk"){drawX();return}
- let h=pushCard()+qCard();
+ let h=pushCard();const QC=qCard();
  const kid=ST.kids.find(k=>k.student_id==ST.sid)||{};
  const we=shift(ST.week,5),pw=prevW(),nw=nextW();
  h+='<div class="nav"><button class="btn s" data-a="prev"'+(pw?"":" disabled")+' aria-label="الأسبوع السابق">السابق ›</button><div class="mid">'+(ST.week==curWeek()?"هذا الأسبوع":ST.week==lastWeek()?"الأسبوع الماضي":"أسبوع")+'<small>'+dl(ST.week)+" – "+dl(we)+'</small></div><button class="btn s" data-a="next"'+(nw?"":" disabled")+' aria-label="الأسبوع التالي">‹ التالي</button></div>';
- if(ST.busy){M.innerHTML=h+'<div class="ctr mu" id="ldm">جاري التحميل...</div>';clearTimeout(draw.lt);draw.lt=setTimeout(()=>{const e=document.getElementById("ldm");if(e&&ST.busy)e.textContent="الاتصال بالإنترنت بطيء حالياً، انتظر قليلاً أو تأكد من الشبكة. لن يضيع شيء."},8000);return}
- if(ST.err){M.innerHTML=h+'<div class="err">'+esc(ST.err)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>';return}
+ if(ST.busy){M.innerHTML=h+QC+'<div class="ctr mu" id="ldm">جاري التحميل...</div>';clearTimeout(draw.lt);draw.lt=setTimeout(()=>{const e=document.getElementById("ldm");if(e&&ST.busy)e.textContent="الاتصال بالإنترنت بطيء حالياً، انتظر قليلاً أو تأكد من الشبكة. لن يضيع شيء."},8000);return}
+ if(ST.err){M.innerHTML=h+'<div class="err">'+esc(ST.err)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>'+QC;return}
  const r=(ST.reps||[]).find(x=>x.student_id==ST.sid);
- if(!r){M.innerHTML=h+'<div class="sc empty"><div class="nm">'+esc(kid.first_name||"")+'</div><div class="mu">لا يوجد تقرير منشور لهذا الأسبوع بعد.'+(pw?' يمكنك الرجوع لأسبوع سابق بزر «السابق».':"")+'</div></div>'+top3Card();return}
+ if(!r){M.innerHTML=h+'<div class="sc empty"><div class="nm">'+esc(kid.first_name||"")+'</div><div class="mu">لا يوجد تقرير منشور لهذا الأسبوع بعد.'+(pw?' يمكنك الرجوع لأسبوع سابق بزر «السابق».':"")+'</div></div>'+QC+top3Card();return}
  const g=r.goal_pages,a=r.achieved_pages,pct=g>0&&a!=null?Math.min(100,Math.round(a/g*100)):null;
  h+='<div class="sc"><div class="nm">'+esc(r.first_name)+'</div><div class="mu">'+esc([r.center_name,r.halaqa_name].filter(Boolean).join(" · "))+'</div>';
- if(g>0)h+='<div class="plan"><b>الخطة: '+nm(g)+' صفحة'+(r.goal_type?" ("+(r.goal_type=="hifz"?"حفظ":r.goal_type=="review"?"مراجعة":esc(r.goal_type))+")":"")+'</b> · <b>المنجز: '+nm(a==null?0:a)+'</b>'+(g>0&&a!=null&&Math.round(a/g*100)>100?"":(pct!=null?' ('+nm(pct)+'٪)':""))+'<div class="bar"><i style="width:'+(pct||0)+'%"></i></div>'+(g>0&&a!=null&&Math.round(a/g*100)>100?ovB(ovS(g,a)):"")+'</div>';
+ if(g>0)h+='<div class="plan"><b>الخطة: '+nm(g)+' صفحة'+(r.goal_type?" ("+(r.goal_type=="hifz"?"حفظ":r.goal_type=="review"?"مراجعة":esc(r.goal_type))+")":"")+'</b> · <b>المنجز: '+nm(a==null?0:a)+'</b>'+(g>0&&a!=null&&Math.round(a/g*100)>100?"":(pct!=null?' ('+nm(pct)+'٪)':""))+'<div class="bar"><i class="'+((pct||0)<70?"lo":"hi")+'" style="width:'+(pct||0)+'%"></i></div>'+(g>0&&a!=null&&Math.round(a/g*100)>100?ovB(ovS(g,a)):"")+'</div>';
  h+='<div class="st4"><div><b>'+nm(r.hifz_pages||0)+'</b><span>📖 حفظ</span></div><div><b>'+nm(r.review_pages||0)+'</b><span>🔁 مراجعة</span></div><div><b>'+nm(r.present_days||0)+'</b><span>✅ حضور</span></div><div><b>'+nm((r.absent_days||0)+(r.excused_days||0))+'</b><span>❌ غياب'+((r.excused_days||0)>0?' ('+nm(r.excused_days)+' بعذر)':"")+'</span></div></div>';
  const ds=(r.days||[]).slice().sort((x,y)=>x.day_date<y.day_date?1:-1),dsa=ds.slice().reverse();
- if(dsa.length)h+='<div class="wk">'+dsa.map(d=>{const s=STT[d.status]||["","neu","📌"];return'<button data-a="goto" data-d="'+esc(d.day_date)+'" aria-label="'+DAY[pd(d.day_date).getDay()]+'"><i>'+s[2]+'</i>'+DAYS[pd(d.day_date).getDay()]+'</button>'}).join("")+'</div>';
+ if(dsa.length)h+='<div class="wk">'+dsa.map(d=>{const s=STT[d.status]||["","neu","📌"];return'<button data-a="goto" data-d="'+esc(d.day_date)+'" aria-label="'+DAY[pd(d.day_date).getDay()]+'"><i>'+s[2]+'</i>'+DAYS[pd(d.day_date).getDay()]+'</button>'}).join("")+'</div><div class="wkc">اضغط على اليوم لعرضه</div>';
  if(r.rating!=null)h+='<div style="margin-top:10px">⭐ التقييم: <b>'+nm(r.rating)+' / ١٠</b></div>';
  if(r.upcoming_exam)h+='<div style="margin-top:6px">📝 الاختبار القادم: <b>'+esc(r.upcoming_exam)+'</b></div>';
  if(r.teacher_note)h+='<div class="note">'+esc(r.teacher_note)+'</div>';
- h+=reactBox("")+'</div>';
- h+='<div class="sec">📅 التسميع اليومي <span class="mu" style="font-weight:400;font-size:14px">(الأحدث أولاً)</span></div>';
+ h+='</div>';
+ h+=QC;h+='<div class="sec">📅 التسميع اليومي <span class="mu" style="font-weight:400;font-size:14px">(الأحدث أولاً)</span></div>';
  if(!ds.length)h+='<div class="sc mu">لا توجد أيام مسجلة.</div>';
  else h+='<div class="dl">'+ds.map(dayRow).join("")+'</div>';
  h+=top3Card();
@@ -485,7 +499,7 @@ function curMon(){return fd(new Date()).slice(0,7)}
 function mShift(m,n){const[a,b]=m.split("-").map(Number),d=new Date(a,b-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
 function mName(m){const[a,b]=m.split("-").map(Number);return MON[b-1]+" "+nm(a)}
 function tabsBar(){const n=(ST.al&&ST.al.items?ST.al.items.filter(x=>ST.kids.some(k=>k.student_id==x.student_id)).length:0);
- const T=[["wk","الأسبوع"],["mo","الشهر"]].concat(ST.genOk===true?[["gen","الحلقة"]]:[],FU_ON?[["fu","المتابعة"]]:[]);
+ const T=[["wk","الأسبوع"],["mo","الشهر"]].concat(ST.genOk===true?[["gen","تقرير الحلقة"]]:[],FU_ON?[["fu","مستوى ابني"]]:[]);
  return'<div class="chips" role="tablist" style="margin-top:2px">'+T.map(t=>'<button class="chip'+(ST.tab==t[0]?" on":"")+'" role="tab" aria-selected="'+(ST.tab==t[0])+'" data-a="tab" data-t="'+t[0]+'" style="min-height:46px;font-size:16px;padding:6px 8px;position:relative">'+t[1]+(t[0]=="fu"&&n>0?'<i class="tdot"></i>':"")+'</button>').join("")+'</div>'}
 function sum(a,f){return a.reduce((s,x)=>s+(+f(x)||0),0)}
 function moStats(D){const T=D.totals||{};const hp=+T.hifz||0,rp=+T.review||0,pr=+T.present||0,ab=+T.absent||0,ex=+T.excused||0;
@@ -529,7 +543,7 @@ function nfSet(f){try{localStorage.setItem("hq_nf2:"+f,Date.now())}catch(e){}}
 async function loadAl(){if(nf("parent_alerts")){ST.alOk=false;ST.al=ST.al||{items:[]};return}try{ST.al=await rpc("parent_alerts",{p_token:TOKEN});ST.alOk=true}catch(e){ST.alOk=(e&&e.code=="other"&&e.status==404)?false:ST.alOk;if(e&&e.status==404)nfSet("parent_alerts");ST.al=ST.al||{items:[]}}if(ST.tab=="fu")draw();else if(!ST.busy)draw()}
 function monNav(){const cm=curMon();return'<div class="nav"><button class="btn s" data-a="mprev" aria-label="الشهر السابق">السابق ›</button><div class="mid">'+mName(ST.mon)+(ST.mon==cm?'<small>الشهر الحالي</small>':"")+'</div><button class="btn s" data-a="mnext"'+(ST.mon>=cm?" disabled":"")+' aria-label="الشهر التالي">‹ التالي</button></div>'}
 function st4(a){return'<div class="st4">'+a.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("")+'</div>'}
-function planBlock(S,lab){if(!(S.g>0))return"";const p=Math.min(100,S.pct||0);return'<div class="plan"><b>الخطة: '+nm(S.g)+' صفحة</b> · <b>المنجز: '+nm(S.a)+'</b>'+(S.pct>100?"":' ('+nm(S.pct)+'٪)')+'<div class="bar"><i style="width:'+p+'%"></i></div>'+(S.pct>100?ovB(ovS(S.g,S.a,1)):"")+'</div>'}
+function planBlock(S,lab){if(!(S.g>0))return"";const p=Math.min(100,S.pct||0);return'<div class="plan"><b>الخطة: '+nm(S.g)+' صفحة</b> · <b>المنجز: '+nm(S.a)+'</b>'+(S.pct>100?"":' ('+nm(S.pct)+'٪)')+'<div class="bar"><i class="'+(p<70?"lo":"hi")+'" style="width:'+p+'%"></i></div>'+(S.pct>100?ovB(ovS(S.g,S.a,1)):"")+'</div>'}
 function drawMo(){const M=$("#main"),kid=ST.kids.find(k=>k.student_id==ST.sid)||{};let h=monNav();
  if(ST.moBusy){M.innerHTML=h+'<div class="ctr mu">جاري التحميل...</div>';return}
  if(ST.moErr){M.innerHTML=h+'<div class="err">'+esc(ST.moErr)+'</div>';return}
@@ -652,6 +666,7 @@ document.addEventListener("click",async ev=>{
   else{ST.tab="wk";if(w)ST.week=w;load()}
   window.scrollTo(0,0)}
  else if(a=="enable"){enablePush()}
+ else if(a=="pdis"){try{localStorage.setItem("hq_pd","1")}catch(e){}draw()}
  else if(a=="qtg"){ST.qOpen=!ST.qOpen;const c=document.getElementById("qc");if(c){if(ST.qOpen){qFill();requestAnimationFrame(()=>c.classList.add("open"))}else c.classList.remove("open")}}
  else if(a=="qtab"){ST.qTab=+b.dataset.v;qFill()}
  else if(a=="adk"){const k=+b.dataset.v;ST.adk=ST.adk===k?null:k;if(ST.adk!==null)ST.cnt={};qFill()}
