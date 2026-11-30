@@ -12,8 +12,8 @@
   "background_color": "#f4f1e8",
   "theme_color": "#1f6b4a",
   "icons": [
-    {"src": "/notes-tool/preview/parent-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/notes-tool/preview/parent-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/notes-tool/preview/parent-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "/notes-tool/preview/parent-icon2-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/notes-tool/preview/parent-icon2-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/notes-tool/preview/parent-icon2-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
