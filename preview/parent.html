@@ -470,7 +470,7 @@ function curMon(){return fd(new Date()).slice(0,7)}
 function mShift(m,n){const[a,b]=m.split("-").map(Number),d=new Date(a,b-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
 function mName(m){const[a,b]=m.split("-").map(Number);return MON[b-1]+" "+nm(a)}
 function tabsBar(){const n=(ST.al&&ST.al.items?ST.al.items.filter(x=>ST.kids.some(k=>k.student_id==x.student_id)).length:0);
- const T=[["wk","الأسبوع"],["mo","الشهر"]].concat(ST.genOk===true?[["gen","تقرير الحلقة"]]:[],FU_ON?[["fu","مستوى ابني"]]:[]);
+ const T=[["wk","الأسبوع"],["mo","الشهر"]].concat(ST.genOk===true?[["gen","تقرير الحلقة"]]:[],FU_ON?[["fu","متابعة"]]:[]);
  return'<div class="chips" role="tablist" style="margin-top:2px">'+T.map(t=>'<button class="chip'+(ST.tab==t[0]?" on":"")+'" role="tab" aria-selected="'+(ST.tab==t[0])+'" data-a="tab" data-t="'+t[0]+'" style="min-height:46px;font-size:16px;padding:6px 8px;position:relative">'+t[1]+(t[0]=="fu"&&n>0?'<i class="tdot"></i>':"")+'</button>').join("")+'</div>'}
 function sum(a,f){return a.reduce((s,x)=>s+(+f(x)||0),0)}
 function moStats(D){const T=D.totals||{};const hp=+T.hifz||0,rp=+T.review||0,pr=+T.present||0,ab=+T.absent||0,ex=+T.excused||0;
