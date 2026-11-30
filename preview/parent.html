@@ -509,11 +509,11 @@ function dayRow(d){
  let hp=0,rp=0;its.forEach(i=>{const p=+i.pages||0;if(i.type=="review")rp+=p;else hp+=p});
  const dt=pd(d.day_date),isT=d.day_date==fd(new Date()),op=!!ST.open[d.day_date];
  const sub=[];if(hp>0)sub.push("📖 "+pgf(hp));if(rp>0)sub.push("🔁 "+pgf(rp));
- const rec=its.filter(i=>i.name).map(i=>(i.type=="review"?"🔁 ":"📖 ")+esc(i.name)+(i.ay?" ("+esc(nm(i.ay))+")":"")).join("، ");
+ const rec=its.filter(i=>i.name).map(i=>(i.type=="review"?"🔁 ":(i.ex||/^قدّم اختبار /.test(i.name||""))?"📝 ":"📖 ")+esc(i.name)+(i.ay?" ("+esc(nm(i.ay))+")":"")).join("، ");
  let h='<div class="dr'+(op?" open":"")+(isT?" cur":"")+'" id="d-'+esc(d.day_date)+'"><button class="dsum" data-a="tgl" data-d="'+esc(d.day_date)+'" aria-expanded="'+op+'"><span class="dic">'+s[2]+'</span><span class="mid"><b>'+DAY[dt.getDay()]+(isT?'<span class="tg">اليوم</span>':"")+'</b><small>'+dl(d.day_date)+(sub.length?" · "+sub.join(" · "):"")+'</small>'+(rec&&!op?'<small class="rec">'+rec+'</small>':"")+'</span><span class="tag '+s[1]+'">'+esc(s[0])+'</span><span class="chev">⌄</span></button>';
  if(op){h+='<div class="dbody">';
   its.forEach(i=>{const rv=i.type=="review";
-   h+='<div class="itm'+(rv?" review":"")+'"><span class="ii">'+(rv?"🔁":i.type=="hifz"?"📖":"📌")+'</span><div class="ib"><b>'+esc(i.name||"")+'</b><small>'+(rv?"مراجعة":i.type=="hifz"?"حفظ جديد":"تسميع")+(i.ay?" · الآيات: "+esc(nm(i.ay)):"")+'</small></div>'+(i.pages?'<span class="pg">'+esc(pgf(i.pages))+'</span>':"")+'</div>'});
+   var xm=i.ex||/^قدّم اختبار /.test(i.name||"");h+='<div class="itm'+(rv?" review":"")+'"><span class="ii">'+(rv?"🔁":xm?"📝":i.type=="hifz"?"📖":"📌")+'</span><div class="ib"><b>'+esc(i.name||"")+'</b><small>'+(rv?"مراجعة":xm?"اختبار":i.type=="hifz"?"حفظ جديد":"تسميع")+(i.ay?" · الآيات: "+esc(nm(i.ay)):"")+'</small></div>'+(i.pages?'<span class="pg">'+esc(pgf(i.pages))+'</span>':"")+'</div>'});
   if(!its.length&&d.status=="heard")h+='<div class="mu">لا توجد تفاصيل لهذا اليوم.</div>';
   if(!its.length&&d.status!="heard")h+='<div class="mu">لا يوجد تسميع في هذا اليوم.</div>';
   if(d.note)h+='<div class="note">📝 '+esc(d.note)+'</div>';
