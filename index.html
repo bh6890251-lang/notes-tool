@@ -547,9 +547,18 @@ function cpCard(id,a){if(!cpOn(id))return"";const t=cpStep(id);let h='<div class
  if(t.k=="r")h+='<span class="sp">🎓 أتمّ الطالب جزء '+t.j+': راجع بالعكس قبل المتابعة:<br><small class="mu">'+esc(t.list.map(s=>SUR[s]).join(" ← "))+'</small></span><button type="button" class="btn" data-a="cpRev" '+a+' data-j="'+t.j+'">إضافة مراجعة الجزء '+t.j+'</button>';
  else if(t.k=="p")h+='<span class="sp">🔁 راجع سورة <b>'+esc(SUR[t.sur])+'</b> كاملة قبل الانتقال إلى '+esc(SUR[t.next])+"</span>";
  return h+"</div>"}
+/* SMART-TRACKING (2026-11-30): progress bar + suggested next range + last-days trail for the opt-in memorization plan. Read-only: never writes data. Plan order = CPS (editable list above); ayah counts verified against the plan PDF. */
+function cpProg(id){const t=cpStep(id);if(t.k!="m")return"";const Tt=AYC[t.sur],o=sugAy0(id),dn=(o&&o.sur==t.sur&&o.fa)?Math.min(o.fa-1,Tt):0,pc=Math.round(dn*100/Tt),n=t.i,ph=n<CPP1?CPP1:114-CPP1,pi=n<CPP1?n:n-CPP1;
+ const bar=(a,b,c)=>'<div style="height:12px;background:#dcebe2;border-radius:99px;overflow:hidden;margin:4px 0"><div style="height:100%;width:'+Math.max(0,Math.min(100,Math.round(a*100/b)))+'%;background:'+(c||"#1f6b4a")+'"></div></div>';
+ let h='<div style="margin-top:10px"><b>'+esc(SUR[t.sur])+"</b>: "+dn+" من "+Tt+" آية ("+pc+"٪)"+(dn<Tt?" · باقي "+(Tt-dn):"")+bar(dn,Tt)+'<div class="mu">'+(n<CPP1?"المرحلة الأولى":"المرحلة الثانية")+": سورة "+(pi+1)+" من "+ph+" · الخطة كاملة: "+(n+1)+" من 114"+bar(n,114,"#c9a227")+"</div></div>";
+ const st=dn+1,amt=avgAmt(id,1),rest=wsum(t.sur,st,Tt);let ta=Tt;if(amt>0&&rest>amt+Math.max(0.5,amt*0.2))ta=endByPages(t.sur,st,amt);
+ if(dn<Tt)h+='<div style="margin-top:8px">↪ المقترح التالي: <b>'+esc(SUR[t.sur])+"</b> من آية "+st+" إلى "+ta+(ta>=Tt?" (إتمام السورة)":"")+"</div>";else h+='<div style="margin-top:8px">↪ المقترح التالي: سورة جديدة</div>';
+ const ds=Object.keys(S.days||{}).filter(k=>k<=S.dt).sort().reverse(),tr=[];for(const k of ds){if(tr.length>=5)break;const d=rd(k,id);if(!d||d.att!=0)continue;ents(d).filter(e=>e&&e.hf==1&&e.sur>=0&&!(e.na&&!e.pg)).forEach(e=>{if(tr.length<5)tr.push(dlab(k)+" · "+SUR[e.sur]+((+e.fa>0||+e.ta>0)?" "+(e.fa||1)+"–"+(e.ta||AYC[e.sur]):" (كاملة)"))})}
+ if(tr.length)h+='<div class="mu" style="margin-top:8px"><b>آخر أيام الحفظ:</b><br>'+tr.map(esc).join("<br>")+"</div>";
+ return h}
 function cpProf(s){const id=s.id,on=cpOn(id),c=(S.cp||{})[id]||{};let h='<div class="card"><h3>📋 خطة الحفظ (الفاتحة ثم الناس فما قبلها)</h3>';
  if(!on)h+='<div class="mu">غير مفعّلة لهذا الطالب. التفعيل لا يغيّر أي سجل قديم؛ تُحسب الخطوة التالية من السجلات الموجودة.</div><button type="button" class="btn w" data-a="cpTog" data-id="'+id+'">تفعيل الخطة لهذا الطالب</button>';
- else{h+='<div><b>'+esc(cpHead(id))+'</b></div>';const t=cpStep(id);if(t.k=="m")h+='<div class="mu">التالي: احفظ '+esc(SUR[t.sur])+"</div>";
+ else{h+='<div><b>'+esc(cpHead(id))+'</b></div>';const t=cpStep(id);if(t.k=="m")h+='<div class="mu">التالي: احفظ '+esc(SUR[t.sur])+"</div>"+cpProg(id);
   h+='<label>ابدأ الخطة من</label><select data-c="cpst" data-id="'+id+'" aria-label="نقطة بداية الخطة">'+CPS.map((x,i)=>'<option value="'+i+'"'+((c.st||0)==i?" selected":"")+">"+(i+1)+". "+esc(SUR[x])+"</option>").join("")+'</select><button type="button" class="btn s w" data-a="cpTog" data-id="'+id+'">إيقاف الخطة لهذا الطالب</button>'}
  if(s.grp)h+='<button type="button" class="btn s w" data-a="cpGrp" data-id="'+id+'">تفعيل الخطة لكل مجموعة «'+esc(s.grp)+'»</button>';
  return h+"</div>"}
