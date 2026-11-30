@@ -1507,7 +1507,7 @@ const pubReady=c=>!!(pubUrl(c.url)&&c.key&&!pubKeyErr(c.key)&&c.pw);
 function pubSetCard(){const c=pubCfg(),ok=pubReady(c);
  const nm=c.name&&c.pw&&c.pw!==undefined;
  return'<div class="card"><b>☁️ نشر الأسبوع لأولياء الأمور</b>'+
- (nm?'<div style="margin:10px 0">✅ مسجّل باسم: <b>'+esc(c.name)+'</b></div><div class="mu">طلابك وأولياء أمرك ظاهرين لك فقط. لتسجيل الدخول على جهاز آخر اكتب نفس الاسم وكلمة السر.</div><div style="margin-top:8px"><button type="button" class="btn s" data-a="pubLogout">تسجيل الخروج من هذا الجهاز</button></div>':
+ (nm?'<div style="margin:10px 0">✅ مسجّل باسم: <b>'+esc(c.name)+'</b></div><div class="mu">طلابك وأولياء أمرك ظاهرين لك فقط. لتسجيل الدخول على جهاز آخر اكتب نفس الاسم وكلمة السر.</div><div style="margin-top:8px"><button type="button" class="btn s" data-a="pubLogout">تسجيل الخروج من هذا الجهاز</button></div>'+tpushBox():
  '<div class="mu">اكتب اسمك وكلمة سرك. أول مرة ينشأ حسابك، وبعدها بنفس الاسم وكلمة السر تدخل من أي جهاز. طلابك لا يراهم محفظ آخر.</div>'+
  '<label>الاسم</label><input id="pr_nm" autocomplete="username">'+
  '<label>كلمة السر (6 أحرف أو أكثر)</label><input id="pr_pw" type="password" dir="ltr" autocomplete="current-password">'+
@@ -1662,6 +1662,29 @@ function chTick(){if(document.hidden||ui.tab!=="portal"||ptCur()!=="chat")return
 A.chRef=()=>chLoadList();
 A.chOpen=async el=>{const C=CH();C.open=el.dataset.id;C.name=el.dataset.n||"";C.msgs=[];C.draft="";C.err="";render(true);
  await chPull(false);chScroll();try{await tRpc("teacher_chat_mark_read",{p_parent_id:C.open});const x=(C.list||[]).find(r=>r.parent_id==C.open);if(x)x.unread=0}catch(e){}};
+
+/* ===== Teacher push for chat messages (2026-11-30). Additive: uses only teacher_push_subscribe/unsubscribe. Works in Chrome / installed PWA, not in an APK WebView. ===== */
+const TP_VAPID="BDU-kIEKTJRtegO0eeF0dVbIFH_n8TlVg9RTNzp3KYGqN-KqzTP_H2KWhAkZrSsozyS8yXQAnVL6-iCeLTMSniQ";
+function tpU8(b){const p="=".repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function tpOK(){return !window.AndroidBridge&&"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&location.protocol.startsWith("http")}
+function tpOn(){try{return localStorage.getItem("tpush_on")==="1"&&Notification.permission==="granted"}catch(e){return false}}
+function tpushBox(){if(!tpOK())return'<div class="mu" style="margin-top:12px">🔔 تنبيهات المحادثات تعمل من متصفح Chrome أو من الموقع المثبّت على الشاشة الرئيسية، ولا تعمل داخل هذا التطبيق. افتح الموقع في Chrome لتفعيلها.</div>';
+ if(tpOn())return'<div style="margin-top:12px">🔔 تنبيهات المحادثات <b>مفعّلة</b> على هذا الجهاز.</div><div style="margin-top:6px"><button type="button" class="btn s" data-a="tpushOff">إيقاف التنبيهات</button></div>';
+ return'<div style="margin-top:12px"><div class="mu">فعّل التنبيهات ليصلك إشعار عند وصول رسالة من ولي أمر.</div><button type="button" class="btn" style="margin-top:6px" data-a="tpushOn">🔔 تفعيل تنبيهات المحادثات</button></div>'}
+async function tpSync(){const rg=await navigator.serviceWorker.ready;let sub=await rg.pushManager.getSubscription();
+ if(!sub){try{sub=await rg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tpU8(TP_VAPID)})}catch(e){const o=await rg.pushManager.getSubscription();if(o)await o.unsubscribe();sub=await rg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:tpU8(TP_VAPID)})}}
+ const j=sub.toJSON();await tRpc("teacher_push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});return true}
+A.tpushOn=async()=>{if(!tpOK()){toast("هذا المتصفح لا يدعم التنبيهات");return}
+ try{const pm=await Notification.requestPermission();if(pm!=="granted"){toast("لم يتم السماح بالتنبيهات");return}
+  await tpSync();try{localStorage.setItem("tpush_on","1")}catch(e){}toast("تم تفعيل التنبيهات ✅")}
+ catch(e){toast(e&&e.message=="nofn"?"دالة ناقصة في قاعدة البيانات":tErr(e)||"تعذّر تفعيل التنبيهات")}render(true)};
+A.tpushOff=async()=>{try{const rg=await navigator.serviceWorker.ready,sub=await rg.pushManager.getSubscription();if(sub){try{await tRpc("teacher_push_unsubscribe",{p_endpoint:sub.endpoint})}catch(e){}await sub.unsubscribe()}}catch(e){}
+ try{localStorage.removeItem("tpush_on")}catch(e){}toast("تم إيقاف التنبيهات");render(true)};
+function chDeep(){const m=/^#chat=([0-9a-f-]{36})/.exec(location.hash||"");if(!m)return;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+ if(!pubReady(pubCfg()))return;ui.tab="portal";ui.sub.portal="chat";render(true);setTimeout(()=>{try{A.chOpen({dataset:{id:m[1],n:""}})}catch(e){}},300)}
+window.addEventListener("hashchange",chDeep);
+try{if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.t=="chat"){location.hash="#chat="+e.data.pid}})}catch(e){}
+setTimeout(()=>{try{chDeep();if(tpOK()&&tpOn()&&pubReady(pubCfg()))tpSync().catch(()=>{})}catch(e){}},2500);
 A.chBack=()=>{const C=CH();C.open=null;C.msgs=[];render(true);chLoadList(true)};
 C.chd=el=>{CH().draft=el.value};
 A.chSend=async()=>{const C=CH(),t=(C.draft||"").trim();if(!t||C.sending||!C.open)return;C.sending=true;C.err="";render(true);
