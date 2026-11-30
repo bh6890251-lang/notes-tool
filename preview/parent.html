@@ -278,6 +278,7 @@ input[type=checkbox]:focus-visible{box-shadow:0 0 0 4px rgba(27,107,80,.25)}
 @media(min-width:600px){#modal .mb{border-radius:24px}#modal .mb::before{display:none}}
 .bar:not(:has(i)){border-radius:18px}
 .pbar:not(:has(i)){border-radius:18px}
+.chm{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;padding:2px}.chb{max-width:82%;padding:8px 12px;border-radius:14px;line-height:1.6;font-size:15px;word-break:break-word}.chb small{display:block;font-size:11px;opacity:.7;margin-top:2px}.chb.me{align-self:flex-start;background:var(--g);color:#fff;border-bottom-right-radius:4px}.chb.th{align-self:flex-end;background:var(--gl);color:var(--tx);border-bottom-left-radius:4px}
 </style></head><body><div id="app"><div class="top" id="top"><header><img src="../icon-192.png" alt=""><div><b id="ttl">تقرير الحلقة</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid" style="background:#fff3cd;color:#664d03;border:1px solid #ffe69c;padding:8px 12px;margin:6px 10px;border-radius:10px;font-size:14px;text-align:center"></div><div id="apb" class="hid" style="background:#e8f3ec;border:1px solid #b9d9c5;padding:10px 12px;margin:6px 10px;border-radius:10px;text-align:center"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
 <script>
 "use strict";
@@ -644,11 +645,33 @@ function drawFu(){const M=$("#main"),kid=ST.kids.find(k=>k.student_id==ST.sid)||
   h+=row("📖","الحفظ",L.mem,S.pct==null?"لا توجد خطة محددة لهذا الشهر":(S.pct>100?esc(ovS(S.g,S.a,1)):(S.pct>=100?"حقق خطة الشهر وزاد (":"أنجز "+nm(S.pct)+"٪ من خطة الشهر (")+nm(S.a)+" من "+esc(pgf(S.g))+")"))+
    (D.show_review===true?row("🔁","المراجعة",L.rev,S.rp>0?"راجع "+esc(pgf(S.rp))+" مقابل حفظ "+esc(pgf(S.hp)):"لم تُسجَّل مراجعة هذا الشهر"):"")+
    row("📅","الانتظام",L.reg,S.att==null?"لا توجد أيام مسجلة":"حضر "+nm(S.pr)+" يوم ("+nm(S.att)+"٪ من أيام التسميع)")}
- h+='</div>';if(ST.alOk===false){M.innerHTML=h;return}h+='<div class="sec">💬 رسائل المعلم لك</div>';
+ h+='</div>';const AL=ST.alOk!==false;if(AL)h+='<div class="sec">💬 رسائل المعلم لك</div>';
  const it=((ST.al&&ST.al.items)||[]).filter(x=>x.student_id==ST.sid);
- if(!it.length)h+='<div class="sc mu" style="text-align:center">لا توجد رسائل متابعة. ما شاء الله.</div>';
- else it.forEach(x=>{h+='<div class="sc"><div class="nm">🔔 '+esc(x.first_name||kid.first_name||"")+'</div><div class="mu">'+esc(ago(x.sent_at))+'</div><div class="note">'+esc(x.text)+'</div></div>'});
- M.innerHTML=h}
+ if(AL){if(!it.length)h+='<div class="sc mu" style="text-align:center">لا توجد رسائل متابعة. ما شاء الله.</div>';
+ else it.forEach(x=>{h+='<div class="sc"><div class="nm">🔔 '+esc(x.first_name||kid.first_name||"")+'</div><div class="mu">'+esc(ago(x.sent_at))+'</div><div class="note">'+esc(x.text)+'</div></div>'})}
+ h+=chatH();M.innerHTML=h;chInit()}
+
+/* ===== CHAT with the teacher (parent side, preview, 2026-11-30). Uses ONLY the new parent_chat_* functions. ===== */
+const CHP={items:[],loaded:false,busy:false,draft:"",sending:false,blocked:false,teacher:"",err:"",timer:0,n:0};
+function chWhen(s){const x=new Date(s),t=new Date(),hm=String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0");return x.toDateString()==t.toDateString()?hm:x.getDate()+"/"+(x.getMonth()+1)+" "+hm}
+function chMsgsH(){if(!CHP.loaded)return'<div class="mu" style="text-align:center">'+(CHP.err?esc(CHP.err):"جاري التحميل...")+'</div>';
+ if(!CHP.items.length)return'<div class="mu" style="text-align:center">لا توجد رسائل بعد. اكتب رسالتك للمعلم.</div>';
+ return CHP.items.map(m=>'<div class="chb '+(m.from=="parent"?"me":"th")+'">'+esc(m.body).replace(/\n/g,"<br>")+'<small>'+(m.pending?"جاري الإرسال...":chWhen(m.created_at))+'</small></div>').join("")}
+function chatH(){return'<div class="sec">✉️ محادثة مع المعلم'+(CHP.teacher?" · "+esc(CHP.teacher):"")+'</div><div class="sc" id="chp"><div class="chm" id="chm">'+chMsgsH()+'</div>'+
+ (CHP.blocked?'<div class="mu" style="text-align:center;margin-top:8px">أوقف المعلم المحادثة مؤقتاً.</div>':'<textarea class="cm" id="chd" maxlength="2000" placeholder="اكتب رسالتك للمعلم..." rows="2">'+esc(CHP.draft)+'</textarea><button class="btn" data-a="chSend" id="chs"'+(CHP.sending?" disabled":"")+' style="width:100%;margin-top:8px">إرسال</button>')+'</div>'}
+function chPaint(stick){const e=document.getElementById("chm");if(!e)return;const near=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.innerHTML=chMsgsH();if(stick||near)e.scrollTop=e.scrollHeight}
+async function chLoad(quiet){if(CHP.busy||!TOKEN)return;CHP.busy=true;try{const j=await rpc0("parent_chat_list",{p_token:TOKEN,p_after:null,p_limit:60});CHP.err="";CHP.teacher=j.teacher||"";const wb=CHP.blocked;CHP.blocked=!!j.blocked;if(wb!==CHP.blocked&&ST.tab=="fu"&&CHP.loaded){draw();return}const pend=CHP.items.filter(x=>x.pending);CHP.items=(j.items||[]).concat(pend.filter(x=>!(j.items||[]).some(y=>y.body==x.body&&y.from=="parent"&&Math.abs(new Date(y.created_at)-x.t)<120000)));const first=!CHP.loaded;CHP.loaded=true;chPaint(first);
+  if(j.unread>0&&document.visibilityState!="hidden"){rpc0("parent_chat_mark_read",{p_token:TOKEN}).catch(()=>{})}}
+ catch(e){if(!CHP.loaded){CHP.err=fail(e);chPaint()}}CHP.busy=false}
+function chInit(){clearInterval(CHP.timer);const t=document.getElementById("chd");if(t){t.oninput=()=>{CHP.draft=t.value}}
+ const e=document.getElementById("chm");if(e&&CHP.loaded)e.scrollTop=e.scrollHeight;chLoad();
+ CHP.timer=setInterval(()=>{if(ST.tab!="fu"||ST.view!="rep"||!document.getElementById("chm")||document.visibilityState=="hidden"){clearInterval(CHP.timer);return}chLoad(true)},10000)}
+async function chSend(){const t=document.getElementById("chd"),b=(t?t.value:CHP.draft).trim();if(!b||CHP.sending)return;CHP.sending=true;const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ CHP.items.push({from:"parent",body:b,pending:true,t:Date.now(),created_at:new Date().toISOString()});CHP.draft="";if(t)t.value="";const s=document.getElementById("chs");if(s)s.disabled=true;chPaint(true);
+ try{await rpc0("parent_chat_send",{p_token:TOKEN,p_body:b,p_student_id:ST.sid||null,p_client_id:cid});CHP.sending=false;CHP.items=CHP.items.filter(x=>!x.pending);await chLoad(true)}
+ catch(e){CHP.sending=false;CHP.items=CHP.items.filter(x=>!x.pending);CHP.draft=b;if(t)t.value=b;chPaint();toast(e&&e.code=="net"?"تعذّر الإرسال: لا يوجد اتصال":"تعذّر إرسال الرسالة، حاول مرة أخرى")}
+ const s2=document.getElementById("chs");if(s2)s2.disabled=false}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a=chSend]");if(b){ev.preventDefault();chSend()}});
 function drawX(){if(ST.tab=="mo")drawMo();else if(ST.tab=="gen")drawGen();else drawFu()}
 /* ---- image + PDF download ---- */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -702,6 +725,7 @@ document.addEventListener("click",async ev=>{
  else if(a=="back"){ST.view="rep";draw()}
  else if(a=="note"){const sid=b.dataset.sid,w=b.dataset.w,kd=b.dataset.k;if(sid&&ST.kids.some(k=>k.student_id==sid))ST.sid=sid;ST.view="rep";
   if(kd=="monthly_report"&&w){ST.tab="mo";ST.mon=String(w).slice(0,7);ST.moErr="";loadMo()}
+  else if(kd=="chat"){ST.tab="fu";ST.mon=ST.mon||curMon();if(!ST.al)loadAl();draw();setTimeout(()=>{const c=document.getElementById("chp");c&&c.scrollIntoView({block:"center"})},400)}
   else if(kd=="follow_alert"){ST.tab="fu";ST.mon=ST.mon||curMon();if(!ST.al)loadAl();draw()}
   else{ST.tab="wk";if(w)ST.week=w;load()}
   window.scrollTo(0,0)}
