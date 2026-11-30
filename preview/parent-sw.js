@@ -1,11 +1,11 @@
 /* service worker for the parent page only (scope: parent.html). Handles push notifications. */
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(self.clients.claim()); });
-const CN="hq-shell-v1",SH=["parent.html","parent-icon-192.png","../favicon.ico"];
+const CN="hq-shell-v1",SH=["parent.html","parent-icon2-192.png","../favicon.ico"];
 self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url); if (u.origin !== location.origin) return;
-  if (!/parent\.html$|parent-icon-192\.png$|favicon\.ico$/.test(u.pathname)) return;
+  if (!/parent\.html$|parent-icon2-192\.png$|favicon\.ico$/.test(u.pathname)) return;
   e.respondWith(caches.open(CN).then(c => c.match(r, {ignoreSearch: true}).then(hit => {
     const net = fetch(r).then(x => { if (x && x.ok) c.put(u.origin + u.pathname, x.clone()); return x; }).catch(() => hit);
     return hit || net;
@@ -14,7 +14,7 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
-  const icon = new URL("parent-icon-192.png", self.location.href).href;
+  const icon = new URL("parent-icon2-192.png", self.location.href).href;
   e.waitUntil(self.registration.showNotification(d.title || "تقرير الحلقة", {
     body: d.body || "", tag: d.tag || undefined, icon: icon, badge: icon,
     dir: "rtl", lang: "ar", requireInteraction: false,
