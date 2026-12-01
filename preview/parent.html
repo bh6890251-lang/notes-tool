@@ -179,6 +179,16 @@ details.pbar summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 .chm{display:flex;flex-direction:column;gap:var(--sp);max-height:320px;overflow-y:auto;padding:2px}
 .chb{max-width:82%;padding:var(--sp) calc(var(--sp)*1.5);border-radius:16px;line-height:1.6;font-size:var(--t3);word-break:break-word}
 .chb small{display:block;font-size:var(--t3);opacity:.85;margin-top:2px}
+.chb[data-mid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rxs{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:12px;background:rgba(0,0,0,.2);font-size:15px;letter-spacing:2px}
+.cmx{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:flex-end;justify-content:center}
+.cmb{background:#fff;color:#1d2b24;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;direction:rtl}
+.cmr{display:flex;gap:12px;justify-content:center;padding:4px 0}
+.cme{font-size:28px;width:58px;height:58px;border-radius:50%;border:2px solid transparent;background:#f1f1ec;cursor:pointer}
+.cme.on{border-color:#1f6b4a;background:#e4f1ea}
+.cmi{min-height:48px;border-radius:12px;border:1px solid #d8d2bf;background:#fff;color:#1d2b24;font-size:16px;font-family:inherit;cursor:pointer}
+.cmi.bad{color:#b3261e;border-color:#b3261e}
+.cmq{text-align:center;font-size:16px;padding:6px}
 .chb.me{align-self:flex-start;background:var(--primary);color:var(--white);border-end-end-radius:4px}
 .chb.th{align-self:flex-end;background:var(--card-soft);color:var(--text);border:1px solid var(--border);border-end-start-radius:4px}
 #kb .chips[role=tablist]:last-of-type{gap:6px}
@@ -574,7 +584,7 @@ const CHP={items:[],loaded:false,busy:false,draft:"",sending:false,blocked:false
 function chWhen(s){const x=new Date(s),t=new Date(),hm=String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0");return x.toDateString()==t.toDateString()?hm:x.getDate()+"/"+(x.getMonth()+1)+" "+hm}
 function chMsgsH(){if(!CHP.loaded)return'<div class="mu" style="text-align:center">'+(CHP.err?esc(CHP.err):"جاري التحميل...")+'</div>';
  if(!CHP.items.length)return'<div class="mu" style="text-align:center">لا توجد رسائل بعد. اكتب رسالتك للمعلم.</div>';
- return CHP.items.map(m=>'<div class="chb '+(m.from=="parent"?"me":"th")+'">'+esc(m.body).replace(/\n/g,"<br>")+'<small>'+(m.pending?"جاري الإرسال...":chWhen(m.created_at))+'</small></div>').join("")}
+ return CHP.items.map(m=>'<div class="chb '+(m.from=="parent"?"me":"th")+'"'+(m.id&&!m.pending?' data-mid="'+esc(m.id)+'"':"")+'>'+esc(m.body).replace(/\n/g,"<br>")+'<small>'+(m.pending?"جاري الإرسال...":chWhen(m.created_at))+'</small>'+(m.pending?"":rxH(m))+'</div>').join("")}
 function chatH(){return'<div class="sec">✉️ محادثة مع محفظ الحلقة</div><div class="sc" id="chp"><div class="chm" id="chm">'+chMsgsH()+'</div>'+
  (CHP.blocked?'<div class="mu" style="text-align:center;margin-top:8px">أوقف المعلم المحادثة مؤقتاً.</div>':'<textarea class="cm" id="chd" maxlength="2000" placeholder="اكتب رسالتك للمعلم..." rows="2">'+esc(CHP.draft)+'</textarea><button class="btn" data-a="chSend" id="chs"'+(CHP.sending?" disabled":"")+' style="width:100%;margin-top:8px">إرسال</button>')+'</div>'}
 function chPaint(stick){const e=document.getElementById("chm");if(!e)return;const near=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.innerHTML=chMsgsH();if(stick||near)e.scrollTop=e.scrollHeight}
@@ -590,6 +600,34 @@ async function chSend(){const t=document.getElementById("chd"),b=(t?t.value:CHP.
  catch(e){CHP.sending=false;CHP.items=CHP.items.filter(x=>!x.pending);CHP.draft=b;if(t)t.value=b;chPaint();toast(e&&e.code=="net"?"تعذّر الإرسال: لا يوجد اتصال":"تعذّر إرسال الرسالة، حاول مرة أخرى")}
  const s2=document.getElementById("chs");if(s2)s2.disabled=false}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a=chSend]");if(b){ev.preventDefault();chSend()}});
+/* ===== chat long-press menu: reactions + delete own message (2026-12-01). Needs internet; uses only parent_chat_react / parent_chat_delete. ===== */
+const CMX_E=["\u2764\uFE0F","\uD83D\uDC4D","\u2705"];let CMX_T=0,CMX_P=null;
+function cmxClose(){const e=document.getElementById("cmx");if(e)e.remove()}
+function cmxMsgs(){return CHP.items}
+function cmxPaint(){chPaint()}
+function cmxErr(x){return x&&(x.code=="net"||x.message=="net")?"يلزم اتصال بالإنترنت لهذا الإجراء":"تعذّر تنفيذ الطلب. حدّث المحادثة وحاول مرة أخرى"}
+function cmxOpen(id){const m=cmxMsgs().find(x=>x.id==id);if(!m)return;cmxClose();
+ const mine=m.from=="parent",my=((m.reactions||[]).find(r=>r.role=="parent")||{}).emoji||"";
+ const d=document.createElement("div");d.id="cmx";d.className="cmx";
+ d.innerHTML='<div class="cmb" role="dialog" aria-label="خيارات الرسالة"><div class="cmr">'+CMX_E.map(e=>'<button type="button" class="cme'+(my==e?" on":"")+'" data-e="'+e+'" aria-label="تفاعل">'+e+'</button>').join("")+'</div><button type="button" class="cmi" data-x="copy">📋 نسخ النص</button>'+(mine?'<button type="button" class="cmi bad" data-x="del">🗑 حذف الرسالة</button>':"")+'<button type="button" class="cmi" data-x="close">إغلاق</button></div>';
+ d.addEventListener("click",ev=>{const b=ev.target.closest("button");
+  if(!b){if(ev.target===d&&Date.now()-d._t>700)cmxClose();return}
+  if(b.dataset.e){cmxClose();cmxReact(id,b.dataset.e==my?"":b.dataset.e);return}
+  const x=b.dataset.x;
+  if(x=="close")cmxClose();
+  else if(x=="copy"){try{navigator.clipboard.writeText(m.body)}catch(e){}cmxClose();toast("تم النسخ")}
+  else if(x=="del"){d.querySelector(".cmb").innerHTML='<div class="cmq">حذف هذه الرسالة؟ ستختفي عند الطرفين.</div><button type="button" class="cmi bad" data-x="ok">نعم، احذف</button><button type="button" class="cmi" data-x="close">إلغاء</button>'}
+  else if(x=="ok"){cmxClose();cmxDel(id)}});
+ d._t=Date.now();document.body.appendChild(d)}
+async function cmxReact(id,e){if(navigator.onLine===false){toast("يلزم اتصال بالإنترنت لهذا الإجراء");return}
+ try{const j=await rpc0("parent_chat_react",{p_token:TOKEN,p_message_id:id,p_emoji:e});const m=cmxMsgs().find(x=>x.id==id);if(m){m.reactions=(j&&j.reactions)||[];cmxPaint()}}catch(x){toast(cmxErr(x))}}
+async function cmxDel(id){if(navigator.onLine===false){toast("يلزم اتصال بالإنترنت لهذا الإجراء");return}
+ try{await rpc0("parent_chat_delete",{p_token:TOKEN,p_message_id:id});CHP.items=CHP.items.filter(x=>x.id!=id);cmxPaint();toast("تم حذف الرسالة")}catch(x){toast(cmxErr(x))}}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".chb[data-mid]");if(!b||!b.dataset.mid)return;clearTimeout(CMX_T);CMX_P=[e.clientX,e.clientY];CMX_T=setTimeout(()=>{CMX_T=0;cmxOpen(b.dataset.mid)},450)});
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{clearTimeout(CMX_T);CMX_T=0},true));
+document.addEventListener("pointermove",e=>{if(CMX_T&&CMX_P&&(Math.abs(e.clientX-CMX_P[0])>10||Math.abs(e.clientY-CMX_P[1])>10)){clearTimeout(CMX_T);CMX_T=0}});
+document.addEventListener("contextmenu",e=>{const b=e.target.closest&&e.target.closest(".chb[data-mid]");if(b&&b.dataset.mid){e.preventDefault();clearTimeout(CMX_T);CMX_T=0;if(!document.getElementById("cmx"))cmxOpen(b.dataset.mid)}});
+function rxH(m){const r=m.reactions||[];return r.length?'<span class="rxs">'+r.map(x=>esc(x.emoji)).join("")+'</span>':""}
 function drawX(){if(ST.tab=="mo")drawMo();else if(ST.tab=="gen")drawGen();else drawFu()}
 /* ---- image + PDF download ---- */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
