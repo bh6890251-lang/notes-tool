@@ -462,6 +462,16 @@ input[type=checkbox]:focus-visible{box-shadow:0 0 0 4px rgba(27,107,80,.25)}
 .chb{max-width:82%;padding:8px 12px;border-radius:14px;line-height:1.6;font-size:15px}
 .chb.me{align-self:flex-start;background:var(--g);color:#fff;border-bottom-right-radius:4px}
 .chb.th{align-self:flex-end;background:var(--gl);color:var(--tx);border-bottom-left-radius:4px}
+.chb[data-mid]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rxs{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:12px;background:rgba(0,0,0,.2);font-size:15px;letter-spacing:2px}
+.cmx{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:flex-end;justify-content:center}
+.cmb{background:#fff;color:#1d2b24;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;direction:rtl}
+.cmr{display:flex;gap:12px;justify-content:center;padding:4px 0}
+.cme{font-size:28px;width:58px;height:58px;border-radius:50%;border:2px solid transparent;background:#f1f1ec;cursor:pointer}
+.cme.on{border-color:#1f6b4a;background:#e4f1ea}
+.cmi{min-height:48px;border-radius:12px;border:1px solid #d8d2bf;background:#fff;color:#1d2b24;font-size:16px;font-family:inherit;cursor:pointer}
+.cmi.bad{color:#b3261e;border-color:#b3261e}
+.cmq{text-align:center;font-size:16px;padding:6px}
 .chtm{font-size:11px;opacity:.7;margin-top:2px}
 .chd{width:100%;box-sizing:border-box;margin:6px 0;border:1px solid var(--bd);border-radius:12px;padding:10px;font:inherit;background:var(--cd);color:var(--tx);resize:vertical}
 </style></head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true">🔍</span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
@@ -1644,7 +1654,7 @@ const chWhen=s=>{const x=new Date(s),t=new Date();const hm=String(x.getHours()).
 function chListH(){const L=CH().list||[];if(!L.length)return'<div class="mu">لا يوجد أولياء أمور مرتبطون بحسابك بعد. أنشئ رابط ولي أمر من تبويب «الأولياء».</div>';
  return L.map(x=>'<button type="button" class="chrow" data-a="chOpen" data-id="'+esc(x.parent_id)+'" data-n="'+esc(x.parent)+'"><span class="chmain"><b>'+esc(x.parent)+(x.blocked?" 🚫":"")+'</b><span class="mu chkid">'+esc(x.children||"")+'</span><span class="mu chlast">'+esc(x.last_message_text||"لا توجد رسائل بعد")+'</span></span><span class="chmeta">'+(x.last_message_at?'<span class="mu">'+chWhen(x.last_message_at)+"</span>":"")+(x.unread>0?'<span class="chdot">'+x.unread+"</span>":"")+"</span></button>").join("")}
 function chMsgsH(){const M=CH().msgs;if(!M.length)return'<div class="mu" style="text-align:center;margin:20px 0">لا توجد رسائل بعد. اكتب أول رسالة.</div>';
- return M.map(m=>'<div class="chb '+(m.from=="teacher"?"me":"th")+'"><div style="white-space:pre-wrap">'+esc(m.body)+'</div><div class="chtm">'+chWhen(m.created_at)+"</div></div>").join("")}
+ return M.map(m=>'<div class="chb '+(m.from=="teacher"?"me":"th")+'"'+(m.id?' data-mid="'+esc(m.id)+'"':"")+'><div style="white-space:pre-wrap">'+esc(m.body)+'</div><div class="chtm">'+chWhen(m.created_at)+"</div>"+rxH(m)+"</div>").join("")}
 function chCard(){const C=CH();
  if(!window.__chT)window.__chT=setInterval(chTick,10000);
  if(C.list===null&&!C.busy&&!C.err)setTimeout(()=>chLoadList(),0);
@@ -1654,11 +1664,41 @@ async function chLoadList(quiet){const C=CH();if(C.busy&&!quiet)return;if(!quiet
  try{const j=await tRpc("teacher_chat_threads");C.list=j.items||[];if(quiet)C.err=""}catch(e){C.err=tErr(e);if(C.list===null)C.list=[]}
  C.busy=false;if(quiet){const el=$("#chlist");if(el)el.innerHTML=chListH()}else render(true)}
 function chScroll(){const el=$("#chmsgs");if(el)el.scrollTop=el.scrollHeight}
-async function chPull(quiet){const C=CH();if(!C.open)return;const pid=C.open,last=C.msgs.length?C.msgs[C.msgs.length-1].created_at:null;
- try{const j=await tRpc("teacher_chat_messages",last?{p_parent_id:pid,p_after:last}:{p_parent_id:pid});if(CH().open!==pid)return;const ids={};C.msgs.forEach(m=>ids[m.id]=1);const nw=(j.items||[]).filter(m=>!ids[m.id]);
-  if(nw.length){C.msgs=C.msgs.concat(nw);const el=$("#chmsgs");const near=!el||el.scrollHeight-el.scrollTop-el.clientHeight<80;if(el){el.innerHTML=chMsgsH();if(near)chScroll()}if(nw.some(m=>m.from=="parent"))tRpc("teacher_chat_mark_read",{p_parent_id:pid}).catch(()=>{})}
+async function chPull(quiet){const C=CH();if(!C.open)return;const pid=C.open;
+ try{const j=await tRpc("teacher_chat_messages",{p_parent_id:pid,p_limit:60});if(CH().open!==pid)return;const old={};C.msgs.forEach(m=>old[m.id]=1);const it=j.items||[],nw=it.filter(m=>!old[m.id]);
+  const sg=a=>a.map(m=>m.id+":"+(m.reactions||[]).map(r=>r.role+r.emoji).join("")).join("|");
+  if(sg(it)!==sg(C.msgs)){const el=$("#chmsgs");const near=!el||el.scrollHeight-el.scrollTop-el.clientHeight<80;C.msgs=it;if(el){el.innerHTML=chMsgsH();if(near)chScroll()}}
+  if(nw.some(m=>m.from=="parent"))tRpc("teacher_chat_mark_read",{p_parent_id:pid}).catch(()=>{});
   C.err=""}catch(e){if(!quiet){C.err=tErr(e);render(true)}}}
 function chTick(){if(document.hidden||ui.tab!=="portal"||ptCur()!=="chat")return;const C=CH();if(C.open)chPull(true);else{C.n++;if(C.n%3==0)chLoadList(true)}}
+/* ===== chat long-press menu: reactions + delete own message (2026-12-01). Needs internet; uses only teacher_chat_react / teacher_chat_delete. ===== */
+const CMX_E=["\u2764\uFE0F","\uD83D\uDC4D","\u2705"];let CMX_T=0,CMX_P=null;
+function cmxClose(){const e=document.getElementById("cmx");if(e)e.remove()}
+function cmxMsgs(){return CH().msgs}
+function cmxPaint(){const el=$("#chmsgs");if(el)el.innerHTML=chMsgsH()}
+function cmxErr(x){return x&&x.message=="net"?"يلزم اتصال بالإنترنت لهذا الإجراء":"تعذّر تنفيذ الطلب. حدّث المحادثة وحاول مرة أخرى"}
+function cmxOpen(id){const m=cmxMsgs().find(x=>x.id==id);if(!m)return;cmxClose();
+ const mine=m.from=="teacher",my=((m.reactions||[]).find(r=>r.role=="teacher")||{}).emoji||"";
+ const d=document.createElement("div");d.id="cmx";d.className="cmx";
+ d.innerHTML='<div class="cmb" role="dialog" aria-label="خيارات الرسالة"><div class="cmr">'+CMX_E.map(e=>'<button type="button" class="cme'+(my==e?" on":"")+'" data-e="'+e+'" aria-label="تفاعل">'+e+'</button>').join("")+'</div><button type="button" class="cmi" data-x="copy">📋 نسخ النص</button>'+(mine?'<button type="button" class="cmi bad" data-x="del">🗑 حذف الرسالة</button>':"")+'<button type="button" class="cmi" data-x="close">إغلاق</button></div>';
+ d.addEventListener("click",ev=>{const b=ev.target.closest("button");
+  if(!b){if(ev.target===d&&Date.now()-d._t>700)cmxClose();return}
+  if(b.dataset.e){cmxClose();cmxReact(id,b.dataset.e==my?"":b.dataset.e);return}
+  const x=b.dataset.x;
+  if(x=="close")cmxClose();
+  else if(x=="copy"){try{navigator.clipboard.writeText(m.body)}catch(e){}cmxClose();toast("تم النسخ")}
+  else if(x=="del"){d.querySelector(".cmb").innerHTML='<div class="cmq">حذف هذه الرسالة؟ ستختفي عند الطرفين.</div><button type="button" class="cmi bad" data-x="ok">نعم، احذف</button><button type="button" class="cmi" data-x="close">إلغاء</button>'}
+  else if(x=="ok"){cmxClose();cmxDel(id)}});
+ d._t=Date.now();document.body.appendChild(d)}
+async function cmxReact(id,e){if(navigator.onLine===false){toast("يلزم اتصال بالإنترنت لهذا الإجراء");return}
+ try{const j=await tRpc("teacher_chat_react",{p_message_id:id,p_emoji:e});const m=cmxMsgs().find(x=>x.id==id);if(m){m.reactions=(j&&j.reactions)||[];cmxPaint()}}catch(x){toast(cmxErr(x))}}
+async function cmxDel(id){if(navigator.onLine===false){toast("يلزم اتصال بالإنترنت لهذا الإجراء");return}
+ try{await tRpc("teacher_chat_delete",{p_message_id:id});{const C=CH();C.msgs=C.msgs.filter(x=>x.id!=id)};cmxPaint();toast("تم حذف الرسالة")}catch(x){toast(cmxErr(x))}}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".chb[data-mid]");if(!b||!b.dataset.mid)return;clearTimeout(CMX_T);CMX_P=[e.clientX,e.clientY];CMX_T=setTimeout(()=>{CMX_T=0;cmxOpen(b.dataset.mid)},450)});
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{clearTimeout(CMX_T);CMX_T=0},true));
+document.addEventListener("pointermove",e=>{if(CMX_T&&CMX_P&&(Math.abs(e.clientX-CMX_P[0])>10||Math.abs(e.clientY-CMX_P[1])>10)){clearTimeout(CMX_T);CMX_T=0}});
+document.addEventListener("contextmenu",e=>{const b=e.target.closest&&e.target.closest(".chb[data-mid]");if(b&&b.dataset.mid){e.preventDefault();clearTimeout(CMX_T);CMX_T=0;if(!document.getElementById("cmx"))cmxOpen(b.dataset.mid)}});
+function rxH(m){const r=m.reactions||[];return r.length?'<span class="rxs">'+r.map(x=>esc(x.emoji)).join("")+'</span>':""}
 A.chRef=()=>chLoadList();
 A.chOpen=async el=>{const C=CH();C.open=el.dataset.id;C.name=el.dataset.n||"";C.msgs=[];C.draft="";C.err="";render(true);
  await chPull(false);chScroll();try{await tRpc("teacher_chat_mark_read",{p_parent_id:C.open});const x=(C.list||[]).find(r=>r.parent_id==C.open);if(x)x.unread=0}catch(e){}};
