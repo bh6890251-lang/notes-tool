@@ -1649,7 +1649,7 @@ function chCard(){const C=CH();
  if(!window.__chT)window.__chT=setInterval(chTick,10000);
  if(C.list===null&&!C.busy&&!C.err)setTimeout(()=>chLoadList(),0);
  if(C.open){return'<div class="card chcard"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><button type="button" class="btn s" data-a="chBack">‹ رجوع</button><b style="flex:1;text-align:center">'+esc(C.name)+'</b><button type="button" class="btn s" data-a="chBlk" data-id="'+esc(C.open)+'" aria-label="حظر أو إلغاء حظر">🚫</button></div>'+(C.err?'<div class="bar err">'+esc(C.err)+"</div>":"")+'<div id="chmsgs" class="chmsgs">'+chMsgsH()+'</div><textarea id="chd" class="chd" rows="2" maxlength="2000" placeholder="اكتب رسالتك..." data-c="chd" data-on="input" aria-label="رسالة">'+esc(C.draft)+'</textarea><button type="button" class="btn w" data-a="chSend"'+(C.sending?" disabled":"")+">"+(C.sending?"جاري الإرسال...":"إرسال")+"</button></div>"}
- return'<div class="card chcard"><div class="flex" style="justify-content:space-between"><b>✉️ محادثات أولياء الأمور</b><button type="button" class="btn s" data-a="chRef"'+(C.busy?" disabled":"")+">"+(C.busy?"جاري التحميل...":"🔄 تحديث")+"</button></div>"+(C.err?'<div class="bar err">'+esc(C.err)+"</div>":"")+'<div id="chlist" class="chlist">'+(C.list===null&&!C.err?'<div class="mu">جاري التحميل...</div>':chListH())+"</div></div>"}
+ return anCard()+'<div class="card chcard"><div class="flex" style="justify-content:space-between"><b>✉️ محادثات أولياء الأمور</b><button type="button" class="btn s" data-a="chRef"'+(C.busy?" disabled":"")+">"+(C.busy?"جاري التحميل...":"🔄 تحديث")+"</button></div>"+(C.err?'<div class="bar err">'+esc(C.err)+"</div>":"")+'<div id="chlist" class="chlist">'+(C.list===null&&!C.err?'<div class="mu">جاري التحميل...</div>':chListH())+"</div></div>"}
 async function chLoadList(quiet){const C=CH();if(C.busy&&!quiet)return;if(!quiet){C.busy=true;C.err="";render(true)}
  try{const j=await tRpc("teacher_chat_threads");C.list=j.items||[];if(quiet)C.err=""}catch(e){C.err=tErr(e);if(C.list===null)C.list=[]}
  C.busy=false;if(quiet){const el=$("#chlist");if(el)el.innerHTML=chListH()}else render(true)}
@@ -1692,6 +1692,30 @@ A.chSend=async()=>{const C=CH(),t=(C.draft||"").trim();if(!t||C.sending||!C.open
  catch(e){C.sending=false;toast(tErr(e),null,5000);render(true)}};
 A.chBlk=async el=>{const C=CH(),x=(C.list||[]).find(r=>r.parent_id==el.dataset.id),nb=!(x&&x.blocked);if(!confirm(nb?"حظر هذا ولي الأمر من إرسال الرسائل؟ (يمكنك إلغاء الحظر لاحقاً)":"إلغاء حظر ولي الأمر؟"))return;
  try{await tRpc("teacher_chat_block",{p_parent_id:el.dataset.id,p_blocked:nb});if(x)x.blocked=nb;toast(nb?"تم الحظر":"تم إلغاء الحظر")}catch(e){toast(tErr(e),null,5000)}};
+/* ===== ANNOUNCEMENTS / الإعلامات (2026-12-01). Additive: uses only teacher_announce_count/_send/_list. One message per parent, into each parent's own chat thread. Includes chat-blocked parents (they can read, still cannot reply). Never sends without a confirm tap. ===== */
+const AN=()=>(ui.an=ui.an||{open:false,draft:"",busy:false,err:"",cnt:null,list:null,ask:false,cid:"",ok:""});
+async function anLoad(){const N=AN();if(N.busy)return;try{const c=await tRpc("teacher_announce_count");N.cnt={t:+c.total||0,b:+c.blocked||0};N.err=""}catch(e){N.err=tErr(e)}try{const l=await tRpc("teacher_announce_list");N.list=l.items||[]}catch(e){}render(true)}
+function anCard(){const N=AN();
+ if(!N.open)return'<div class="card chcard"><button type="button" class="btn" data-a="anOpen" style="width:100%;min-height:48px">📢 الإعلامات: رسالة واحدة لكل الأولياء</button></div>';
+ const c=N.cnt,list=N.list||[];
+ let h='<div class="card chcard"><div class="flex" style="justify-content:space-between"><b>📢 الإعلامات</b><button type="button" class="btn s" data-a="anClose" aria-label="إغلاق">✕</button></div>';
+ h+='<div class="mu" style="margin:4px 0 8px">اكتب الإعلان مرة واحدة، وبضغطة زر يصل لكل ولي أمر لوحده في محادثته الخاصة.</div>';
+ if(N.err)h+='<div class="bar err">'+esc(N.err)+'</div>';
+ if(N.ok)h+='<div class="bar" style="background:#e6f4ec;color:#0e4a2f;border-radius:10px;padding:8px 10px;margin:6px 0">'+esc(N.ok)+'</div>';
+ h+='<textarea id="and" class="chd" rows="4" maxlength="2000" placeholder="اكتب نص الإعلان..." data-c="and" data-on="input" aria-label="نص الإعلان"'+(N.ask||N.busy?" disabled":"")+'>'+esc(N.draft)+'</textarea>';
+ const has=(N.draft||"").trim().length>0;
+ if(N.ask&&c){h+='<div class="card" style="border:2px solid var(--g);margin-top:8px"><b>سيصل الإعلان إلى '+c.t+' ولي أمر</b>'+(c.b>0?'<div class="mu" style="margin-top:4px">منهم '+c.b+' محظور من المحادثة: يستلم الإعلان ولا يستطيع الرد.</div>':"")+'<div class="mu" style="margin-top:6px;white-space:pre-wrap;border-top:1px dashed var(--bd);padding-top:6px">'+esc(N.draft.trim())+'</div><div class="flex" style="margin-top:8px;gap:8px"><button type="button" class="btn" data-a="anGo"'+(N.busy?" disabled":"")+' style="flex:1;min-height:46px">'+(N.busy?"جاري الإرسال...":"تأكيد الإرسال")+'</button><button type="button" class="btn s" data-a="anNo"'+(N.busy?" disabled":"")+' style="min-height:46px">رجوع</button></div></div>'}
+ else h+='<div class="flex" style="margin-top:8px;justify-content:space-between;gap:8px"><span class="mu">'+(c?("الأولياء الحاليون: "+c.t+(c.b>0?" (منهم "+c.b+" محظور)":"")):"جاري العد...")+'</span><button type="button" class="btn" data-a="anAsk"'+(has&&c&&c.t>0?"":" disabled")+' style="min-height:46px">إرسال للجميع</button></div>';
+ if(list.length){h+='<div class="mu" style="margin-top:12px"><b>آخر الإعلانات</b></div>'+list.slice(0,5).map(x=>'<div class="chrow" style="cursor:default;display:block"><div style="white-space:pre-wrap">'+esc(x.body)+'</div><div class="mu" style="margin-top:4px">'+chWhen(x.created_at)+" · وصل إلى "+(+x.recipients||0)+" ولي أمر</div></div>").join("")}
+ return h+"</div>"}
+A.anOpen=()=>{const N=AN();N.open=true;N.ok="";render(true);anLoad()};
+A.anClose=()=>{const N=AN();N.open=false;N.ask=false;render(true)};
+A.anAsk=()=>{const N=AN();if(!(N.draft||"").trim()||!N.cnt)return;N.ask=true;N.err="";N.ok="";N.cid="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);render(true)};
+A.anNo=()=>{const N=AN();if(N.busy)return;N.ask=false;render(true)};
+A.anGo=async()=>{const N=AN();if(N.busy||!N.ask)return;const t=(N.draft||"").trim();if(!t)return;N.busy=true;N.err="";render(true);
+ try{const r=await tRpc("teacher_announce_send",{p_body:t,p_client_id:N.cid});N.busy=false;N.ask=false;N.draft="";N.ok="تم إرسال الإعلان ✅"+(r&&r.recipients!=null?" وصل إلى "+r.recipients+" ولي أمر":"");render(true);anLoad()}
+ catch(e){N.busy=false;N.err=tErr(e)+" (لم يُرسل شيء مؤكداً، يمكنك إعادة المحاولة بنفس الزر)";render(true)}};
+C.and=el=>{const N=AN();N.draft=el.value;const b=document.querySelector('[data-a=anAsk]');if(b)b.disabled=!(el.value.trim()&&N.cnt&&N.cnt.t>0)};
 /* ===== parent portal, phase 8: teacher dashboard (who opened, 14 days, pending requests, reminders). No new server code: uses parent_list + teacher_interactions ===== */
 const DONEKEY="prev_halaqa3_done"; /* local only: comments the teacher marked as handled */
 function dashDone(){try{return JSON.parse(localStorage.getItem(DONEKEY)||"{}")||{}}catch(e){return{}}}
