@@ -209,7 +209,7 @@ const pgf=x=>{x=Math.round(+x*100)/100;if(!(x>0))return"٠ صفحة";return nm(x
 const ovS=(g,a,m)=>"تجاوز "+(m?"خطة الشهر":"الخطة")+": سمّع "+pgf(a)+" من أصل "+pgf(g)+" مطلوبة (+"+pgf(a-g)+")";
 const ovB=t=>'<div class="ovx">✨ '+esc(t)+"</div>";
 const ERR={bad_token:"هذا الرابط غير صحيح. تأكد أنك فتحته كاملاً كما وصلك، أو افتح الرابط الذي أرسله لك المحفظ من جديد.",revoked:"تم إيقاف هذا الرابط. تواصل مع معلم الحلقة للحصول على رابط جديد، ثم افتحه من جديد.",expired:"انتهت صلاحية هذا الرابط. تواصل مع معلم الحلقة للحصول على رابط جديد، ثم افتحه من جديد.",locked:"الرابط موقوف مؤقتاً. حاول بعد قليل.",rate_limited:"محاولات كثيرة. حاول بعد عدة دقائق.",not_your_child:"هذا الطالب غير مرتبط برابطك.",comment_rate_limited:"أرسلت تعليقات كثيرة. حاول بعد ساعة.",bad_comment:"التعليق فارغ أو أطول من ٢٠٠ حرف.",already_reacted:"أرسلت ما شاء الله من قبل ❤️"};
-const CF={parent_login:1,parent_weeks:1,parent_weekly:1,parent_honor:1,parent_mine:1,parent_notifications:1};
+const CF={parent_login:1,parent_weeks:1,parent_weekly:1,parent_honor:1,parent_mine:1,parent_notifications:1,parent_monthly:1,parent_month_general:1,parent_alerts:1,parent_chat_list:1};
 function th(){let h=5381,s=TOKEN||"";for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
 function ck(fn,b){const o=Object.assign({},b);delete o.p_token;return"hq_c:"+th()+":"+fn+":"+JSON.stringify(o)}
 function cput(fn,b,j){if(!CF[fn])return;try{localStorage.setItem(ck(fn,b),JSON.stringify({t:Date.now(),v:j}))}catch(e){}}
@@ -229,7 +229,7 @@ async function rpc0(fn,body){
  clearTimeout(tm);j=await r.json().catch(()=>null);
  if(!r.ok){const m=(j&&(j.message||""))+"";const k=Object.keys(ERR).find(k=>m.indexOf(k)>=0);if(k=="bad_token"||k=="revoked"||k=="expired")cpurge();throw{code:k||"other",status:r.status}}
  cput(fn,body,j);if(CF[fn])offOff();return j}
-function fail(e){return e&&ERR[e.code]?ERR[e.code]:e&&e.code=="net"?"تعذّر الاتصال بالإنترنت. تأكد من الشبكة ثم أعد المحاولة.":"حدث خطأ غير متوقع. حاول مرة أخرى لاحقاً، أو افتح الرابط الذي أرسله لك المحفظ من جديد."}
+function fail(e){return e&&ERR[e.code]?ERR[e.code]:e&&e.code=="net"&&navigator.onLine===false?"لا يوجد اتصال بالإنترنت، وهذه الصفحة لم تُحفظ على جوالك بعد. ستظهر عند عودة الاتصال.":e&&e.code=="net"?"تعذّر الاتصال بالإنترنت. تأكد من الشبكة ثم أعد المحاولة.":"حدث خطأ غير متوقع. حاول مرة أخرى لاحقاً، أو افتح الرابط الذي أرسله لك المحفظ من جديد."}
 function showErr(m,retry){$("#main").innerHTML='<div class="err">'+esc(m)+'</div>'+(retry?'<div class="ctr"><button class="btn" id="rt">إعادة المحاولة</button></div>':"");if(retry)$("#rt").onclick=retry}
 
 /* ---------- PWA + push (everything here is optional: the page works without it) ---------- */
@@ -355,8 +355,19 @@ async function init(){
   ST.sid=ST.kids[0].student_id;ST.week=curWeek();loadWeeks();
   try{const q=/[?&]n=([^&#]+)/.exec(location.search);if(q){const p=decodeURIComponent(q[1]).split("|");history.replaceState(null,"",location.pathname+location.hash);setTimeout(()=>navTo(p[0],p[1],p[2]),300)}}catch(e){}
   setTimeout(()=>{obFlush();loadAl();probeGen();loadNotes();pushSync().then(()=>{if(ST.view=="rep")draw()})},1500);
-  await load()}
+  await load();setTimeout(warm,2500)}
  catch(e){showErr(fail(e),e.code=="net"||e.code=="other"?init:null);if(["bad_token","revoked","expired"].includes(e.code))codeScreen(fail(e))}}
+/* warm cache: after a normal online open, quietly save the recent weeks, months and alerts so the tabs also open offline */
+async function warm(){
+ if(navigator.onLine===false||!TOKEN||!ST.kids.length)return;
+ try{const k="hq_wm:"+th(),t=+localStorage.getItem(k)||0;if(Date.now()-t<18e5)return;localStorage.setItem(k,String(Date.now()))}catch(e){return}
+ const ws=wlist().filter(w=>w<=curWeek()).slice(-4).reverse(),cm=curMon(),pm=mShift(cm,-1),J=[];
+ ws.forEach(w=>{J.push(()=>rpc("parent_weekly",{p_token:TOKEN,p_week_start:w}));J.push(()=>rpc("parent_honor",{p_token:TOKEN,p_week_start:w}));ST.kids.forEach(k=>J.push(()=>rpc("parent_mine",{p_token:TOKEN,p_student_id:k.student_id,p_week_start:w})))});
+ ST.kids.forEach(k=>[cm,pm].forEach(m=>J.push(()=>getMonth(k.student_id,m))));
+ if(ST.genOk!==false&&!nf("parent_month_general"))[cm,pm].forEach(m=>J.push(()=>rpc("parent_month_general",{p_token:TOKEN,p_month:m})));
+ J.push(()=>rpc0("parent_chat_list",{p_token:TOKEN,p_after:null,p_limit:60}));
+ if(!nf("parent_alerts"))J.push(()=>rpc("parent_alerts",{p_token:TOKEN}));
+ for(const j of J){if(navigator.onLine===false)break;try{await j()}catch(e){if(e&&e.code=="net")break}await new Promise(r=>setTimeout(r,250))}}
 async function loadWeeks(){try{const j=await rpc("parent_weeks",{p_token:TOKEN});ST.weeks=(j.weeks||[]).map(String);if(ST.kids.length)draw()}catch(e){}}
 function wlist(){const s={};(ST.weeks||[]).forEach(w=>s[w]=1);s[curWeek()]=1;s[ST.week]=1;return Object.keys(s).sort()}
 function prevW(){const l=wlist().filter(w=>w<ST.week);return l.length?l[l.length-1]:null}
