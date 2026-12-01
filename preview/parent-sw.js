@@ -1,5 +1,5 @@
 /* service worker for the parent page only (scope: parent.html). Handles push notifications. */
-self.addEventListener("install", e => { self.skipWaiting(); });
+self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CN).then(c => Promise.all(SH.map(u => fetch(u, {cache: "reload"}).then(r => r && r.ok && c.put(new URL(u, self.location.href).href, r)).catch(() => 0)))).catch(() => 0)); });
 self.addEventListener("activate", e => { e.waitUntil(self.clients.claim()); });
 const CN="hq-shell-v1",SH=["parent.html","parent-icon2-192.png","../favicon.ico"];
 self.addEventListener("fetch", e => {
