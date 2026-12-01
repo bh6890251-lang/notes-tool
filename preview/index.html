@@ -1706,14 +1706,14 @@ function anCard(){const N=AN();
  const has=(N.draft||"").trim().length>0;
  if(N.ask&&c){h+='<div class="card" style="border:2px solid var(--g);margin-top:8px"><b>سيصل الإعلان إلى '+c.t+' ولي أمر</b>'+(c.b>0?'<div class="mu" style="margin-top:4px">منهم '+c.b+' محظور من المحادثة: يستلم الإعلان ولا يستطيع الرد.</div>':"")+'<div class="mu" style="margin-top:6px;white-space:pre-wrap;border-top:1px dashed var(--bd);padding-top:6px">'+esc(N.draft.trim())+'</div><div class="flex" style="margin-top:8px;gap:8px"><button type="button" class="btn" data-a="anGo"'+(N.busy?" disabled":"")+' style="flex:1;min-height:46px">'+(N.busy?"جاري الإرسال...":"تأكيد الإرسال")+'</button><button type="button" class="btn s" data-a="anNo"'+(N.busy?" disabled":"")+' style="min-height:46px">رجوع</button></div></div>'}
  else h+='<div class="flex" style="margin-top:8px;justify-content:space-between;gap:8px"><span class="mu">'+(c?("الأولياء الحاليون: "+c.t+(c.b>0?" (منهم "+c.b+" محظور)":"")):"جاري العد...")+'</span><button type="button" class="btn" data-a="anAsk"'+(has&&c&&c.t>0?"":" disabled")+' style="min-height:46px">إرسال للجميع</button></div>';
- if(list.length){h+='<div class="mu" style="margin-top:12px"><b>آخر الإعلانات</b></div>'+list.slice(0,5).map(x=>'<div class="chrow" style="cursor:default;display:block"><div style="white-space:pre-wrap">'+esc(x.body)+'</div><div class="mu" style="margin-top:4px">'+chWhen(x.created_at)+" · وصل إلى "+(+x.recipients||0)+" ولي أمر</div></div>").join("")}
+ if(list.length){h+='<div class="mu" style="margin-top:12px"><b>آخر الإعلانات</b></div>'+list.slice(0,5).map(x=>'<div class="chrow" style="cursor:default;display:block"><div style="white-space:pre-wrap">'+esc(x.body)+'</div><div class="mu" style="margin-top:4px">'+chWhen(x.created_at)+" · أُرسل إلى "+(+x.recipients||0)+" ولي أمر</div></div>").join("")}
  return h+"</div>"}
 A.anOpen=()=>{const N=AN();N.open=true;N.ok="";render(true);anLoad()};
 A.anClose=()=>{const N=AN();N.open=false;N.ask=false;render(true)};
 A.anAsk=()=>{const N=AN();if(!(N.draft||"").trim()||!N.cnt)return;N.ask=true;N.err="";N.ok="";N.cid="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);render(true)};
 A.anNo=()=>{const N=AN();if(N.busy)return;N.ask=false;render(true)};
 A.anGo=async()=>{const N=AN();if(N.busy||!N.ask)return;const t=(N.draft||"").trim();if(!t)return;N.busy=true;N.err="";render(true);
- try{const r=await tRpc("teacher_announce_send",{p_body:t,p_client_id:N.cid});N.busy=false;N.ask=false;N.draft="";N.ok="تم إرسال الإعلان ✅"+(r&&r.recipients!=null?" وصل إلى "+r.recipients+" ولي أمر":"");render(true);anLoad()}
+ try{const r=await tRpc("teacher_announce_send",{p_body:t,p_client_id:N.cid});N.busy=false;N.ask=false;N.draft="";N.ok="تم إرسال الإعلان ✅"+(r&&r.recipients!=null?" إلى "+r.recipients+" ولي أمر":"");render(true);anLoad()}
  catch(e){N.busy=false;N.err=tErr(e)+" (لم يُرسل شيء مؤكداً، يمكنك إعادة المحاولة بنفس الزر)";render(true)}};
 C.and=el=>{const N=AN();N.draft=el.value;const b=document.querySelector('[data-a=anAsk]');if(b)b.disabled=!(el.value.trim()&&N.cnt&&N.cnt.t>0)};
 /* ===== parent portal, phase 8: teacher dashboard (who opened, 14 days, pending requests, reminders). No new server code: uses parent_list + teacher_interactions ===== */
