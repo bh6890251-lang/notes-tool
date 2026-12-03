@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حلقتي — مفهوم جديد (اليوم)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CONCEPT V2 — لغة تصميم جديدة لتطبيق الحلقة
+   الاتجاه: «ورق دافئ وخضرة هادئة» — سطوح بيضاء نظيفة على خلفية
+   ضبابية خضراء رمادية، حبر أخضر داكن، أخضر الأوكالبتوس كلون
+   أساسي، وذهبي مطفأ يُستخدم بحذر شديد (الزخارف والتأكيد فقط).
+   الإيقاع: شبكة 8px، زوايا 18px، ظلال ناعمة جداً، مسافات واسعة.
+   تتمدد اللغة لبقية الأقسام عبر نفس المكوّنات:
+   .surface (سطح مجمّع) · .row (صف قائمة) · .pill (وسم حالة)
+   .seg (مقطّع خيارات) · .chip (شريحة إجراء) · .sec-h (عنوان مقطع)
+   ============================================================ */
+:root{
+  --bg:#EDF1EA;            /* خلفية ضبابية خضراء-رمادية */
+  --surface:#FCFDFB;       /* سطح أبيض دافئ */
+  --surface-2:#F4F7F2;     /* سطح ثانوي */
+  --ink:#24352D;           /* حبر أخضر-فحمي */
+  --muted:#6A7A70;
+  --faint:#94A398;
+  --line:#E3E9E1;
+  --primary:#39684F;       /* أوكالبتوس */
+  --primary-deep:#274C39;
+  --primary-soft:#E3EFE7;  /* خلفية خضراء ناعمة */
+  --gold:#C2953F;          /* ذهبي مطفأ — باعتدال */
+  --gold-soft:#F6EEDC;
+  --ok:#3E8F66;  --ok-soft:#E4F2E9;
+  --warn:#B3872E; --warn-soft:#F7EFDA;
+  --bad:#C05B4D;  --bad-soft:#F9E9E6;
+  --shadow-s:0 1px 2px rgba(36,53,45,.05);
+  --shadow-m:0 1px 2px rgba(36,53,45,.04),0 10px 28px rgba(36,53,45,.07);
+  --r-l:20px; --r-m:14px; --r-s:10px;
+  --font:"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;
+  --quran:"Amiri","Traditional Arabic",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--ink);
+  min-height:100vh;line-height:1.55;
+  background-image:radial-gradient(1200px 500px at 85% -10%,#E2EBDF 0%,transparent 60%);
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit;color:inherit}
+
+/* ---------- الهيكل ---------- */
+.shell{max-width:680px;margin:0 auto;padding:0 16px 120px}
+
+/* ---------- التنقل: قفص عائم (موبايل) / شريط جانبي (سطح مكتب) ---------- */
+.dock{
+  position:fixed;bottom:14px;inset-inline:16px;z-index:50;
+  display:flex;gap:2px;padding:8px;
+  background:rgba(252,253,251,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-m);
+}
+.dock .brand{display:none;align-items:center;gap:10px;padding:4px 10px 18px}
+.dock .brand .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#F3EFE2;display:grid;place-items:center;font-family:var(--quran);font-size:20px;box-shadow:inset 0 0 0 1px rgba(246,238,220,.25)}
+.dock .brand b{font-size:15px}
+.dock .brand small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.dock .grow{display:none}
+.dock .mini{display:none;color:var(--faint);font-size:10.5px;text-align:center;padding:8px 0 2px}
+.dock a{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:7px 4px 6px;border-radius:15px;text-decoration:none;color:var(--muted);
+  font-size:11px;font-weight:500;position:relative;transition:.18s;
+}
+.dock a svg{width:21px;height:21px;stroke-width:1.8}
+.dock a:hover{color:var(--ink);background:var(--surface-2)}
+.dock a.on{color:var(--primary-deep)}
+.dock a.on::after{content:"";position:absolute;bottom:-2px;width:14px;height:3px;border-radius:2px;background:var(--primary)}
+
+/* ---------- الترويسة ---------- */
+.topbar{display:flex;align-items:center;gap:12px;padding:22px 4px 6px}
+.topbar .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#F3EFE2;display:grid;place-items:center;font-family:var(--quran);font-size:21px;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(246,238,220,.3)}
+.topbar .who{flex:1;min-width:0}
+.topbar .who small{color:var(--muted);font-size:12px;display:block}
+.topbar .who b{font-size:15.5px;font-weight:600}
+.topbar .icbtn{width:38px;height:38px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);box-shadow:var(--shadow-s);transition:.15s;position:relative}
+.topbar .icbtn:hover{color:var(--ink)}
+.topbar .icbtn .dot{position:absolute;top:9px;inset-inline-start:9px;width:7px;height:7px;border-radius:50%;background:var(--gold);border:1.5px solid var(--surface)}
+.topbar svg{width:19px;height:19px;stroke-width:1.8}
+
+/* ---------- بطاقة اليوم (البطل) ---------- */
+.hero{
+  margin-top:14px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-l);box-shadow:var(--shadow-m);padding:20px 20px 16px;
+}
+.hero .row1{display:flex;align-items:flex-start;gap:16px}
+.hero .date-t{flex:1;min-width:0}
+.hero .date-t small{color:var(--muted);font-size:12.5px;font-weight:500}
+.hero .date-t h1{font-size:26px;font-weight:700;line-height:1.25;margin:1px 0 3px}
+.hero .date-t .sub{color:var(--muted);font-size:13px}
+.hero .date-t .sub b{color:var(--ink);font-weight:600}
+.ring{position:relative;width:74px;height:74px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:var(--surface-2)}
+.ring .val{stroke:var(--primary);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.3,.8,.3,1)}
+.ring .txt{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .txt b{font-size:17px;font-weight:700;line-height:1}
+.ring .txt span{font-size:10px;color:var(--muted);display:block;margin-top:2px}
+.hero .row2{display:flex;gap:8px;margin-top:16px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 16px;border-radius:13px;font-size:13.5px;font-weight:600;
+  transition:.15s;border:1px solid transparent;
+}
+.btn.pri{background:var(--primary);color:#F5F3EA;box-shadow:0 4px 14px rgba(57,104,79,.28)}
+.btn.pri:hover{background:var(--primary-deep)}
+.btn.ghost{background:var(--surface-2);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{background:#EDF2EB}
+.hero .row2 .btn{flex:1}
+
+/* ---------- شريط الأسبوع ---------- */
+.week{display:flex;gap:6px;margin-top:16px}
+.day{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:9px 2px 8px;border-radius:14px;transition:.15s;border:1px solid transparent;
+}
+.day small{font-size:10.5px;color:var(--muted);font-weight:500}
+.day b{font-size:15px;font-weight:600}
+.day .dots{display:flex;gap:2.5px;height:5px;margin-top:3px}
+.day .dots i{width:4px;height:4px;border-radius:50%;background:var(--line)}
+.day .dots i.f{background:var(--primary)}
+.day:hover{background:var(--surface-2)}
+.day.now{background:var(--primary-deep);box-shadow:0 6px 16px rgba(39,76,57,.3)}
+.day.now small,.day.now b{color:#F3EFE2}
+.day.now .dots i{background:rgba(243,239,226,.3)}
+.day.now .dots i.f{background:#E9D9AE}
+.day.full:not(.now) .dots i.f{background:var(--ok)}
+
+/* ---------- بطاقة الآية: العنصر الداكن الوحيد ---------- */
+.ayah{
+  margin-top:14px;border-radius:var(--r-l);padding:22px 22px 18px;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#123A2B 0%,#1B4E39 55%,#236048 100%);
+  color:#F2EDDD;box-shadow:0 12px 30px rgba(18,58,43,.28);
+}
+.ayah::before{content:"";position:absolute;inset:8px;border:1px solid rgba(216,188,120,.35);border-radius:14px;pointer-events:none}
+.ayah::after{
+  content:"﴿";position:absolute;left:14px;bottom:-24px;font-family:var(--quran);
+  font-size:110px;color:rgba(216,188,120,.09);pointer-events:none;
+}
+.ayah .tabs{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.ayah .tabs button{font-size:11.5px;font-weight:600;padding:5px 14px;border-radius:99px;color:rgba(242,237,221,.65);border:1px solid rgba(216,188,120,.3);transition:.15s}
+.ayah .tabs button.on{background:rgba(216,188,120,.16);color:#E9D9AE;border-color:rgba(216,188,120,.55)}
+.ayah p{font-family:var(--quran);font-size:21px;line-height:2;text-align:center;font-weight:400}
+.ayah .src{text-align:center;font-size:11.5px;color:rgba(242,237,221,.6);margin-top:8px}
+
+/* ---------- شريط تنبيه رفيع ---------- */
+.notice{
+  margin-top:14px;display:flex;align-items:center;gap:10px;
+  background:var(--gold-soft);border:1px solid #EBDCBB;border-radius:var(--r-m);
+  padding:10px 14px;font-size:12.5px;color:#6E5A26;
+}
+.notice .grow{flex:1}
+.notice button{font-weight:700;color:#8A6A1F;font-size:12.5px;white-space:nowrap}
+.notice button.x{color:#A89467;padding:2px 6px}
+
+/* ---------- عناوين المقاطع ---------- */
+.sec-h{display:flex;align-items:baseline;gap:8px;margin:26px 6px 10px}
+.sec-h h2{font-size:15px;font-weight:700}
+.sec-h small{color:var(--faint);font-size:12px}
+.sec-h .line{flex:1;height:1px;background:var(--line)}
+
+/* ---------- قائمة الطلاب: سطح واحد بصفوف ---------- */
+.surface{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-m);overflow:hidden}
+.row{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:start;
+  padding:13px 16px;border-bottom:1px solid var(--line);transition:background .15s;position:relative;
+}
+.row:last-child{border-bottom:none}
+.row:hover{background:#F7F9F5}
+.row .av{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
+  font-weight:600;font-size:15px;position:relative;
+  background:var(--surface-2);color:var(--primary-deep);border:1px solid var(--line);
+}
+.row .av .st{position:absolute;bottom:-1px;inset-inline-end:-1px;width:15px;height:15px;border-radius:50%;border:2.5px solid var(--surface);display:grid;place-items:center;font-size:8px;color:#fff}
+.row .av .st.ok{background:var(--ok)}
+.row .av .st.no{background:var(--warn)}
+.row .av .st.ab{background:var(--bad)}
+.row .nm{flex:1;min-width:0}
+.row .nm b{font-size:14.5px;font-weight:600;display:block}
+.row .nm small{font-size:12px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .chev{color:var(--faint);transition:transform .2s;flex-shrink:0}
+.row .chev svg{width:16px;height:16px}
+.row.open .chev{transform:rotate(180deg)}
+.pill{
+  flex-shrink:0;font-size:11px;font-weight:600;padding:4px 11px;border-radius:99px;white-space:nowrap;
+}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.no{background:var(--warn-soft);color:var(--warn)}
+.pill.ab{background:var(--bad-soft);color:var(--bad)}
+.pill.ex{background:#EDEBF5;color:#6B6296}
+.pill.none{background:var(--surface-2);color:var(--faint);border:1px dashed var(--line)}
+
+/* ---------- البطاقة المفتوحة (نموذج التسميع) ---------- */
+.detail{border-bottom:1px solid var(--line);background:var(--surface-2);padding:4px 16px 16px;display:none}
+.detail.open{display:block}
+.seg{display:flex;background:#E9EEE7;border-radius:12px;padding:3px;gap:2px;margin-top:10px}
+.seg button{flex:1;padding:8px 4px;font-size:12px;font-weight:600;color:var(--muted);border-radius:9px;transition:.15s}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-s)}
+.seg button.on.g{color:var(--ok)}
+.seg button.on.w{color:var(--warn)}
+.seg button.on.b{color:var(--bad)}
+.form-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.form-g .full{grid-column:1/-1}
+.fld label{font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+.fld .inp{
+  width:100%;background:var(--surface);border:1px solid var(--line);border-radius:11px;
+  padding:9px 12px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+.fld .inp b{font-weight:600}
+.fld .inp .mu{color:var(--faint);font-size:12px}
+.scores{display:flex;gap:5px;margin-top:12px;flex-wrap:wrap}
+.scores button{
+  min-width:38px;padding:7px 0;text-align:center;border-radius:10px;font-size:12.5px;font-weight:600;
+  background:var(--surface);border:1px solid var(--line);color:var(--muted);transition:.12s;
+}
+.scores button.on{background:var(--primary);border-color:var(--primary);color:#F5F3EA}
+.detail .acts{display:flex;gap:8px;margin-top:14px}
+.detail .acts .btn{flex:1;font-size:13px;padding:9px 12px}
+
+/* ---------- شرائح الإجراء السريع ---------- */
+.qchips{display:flex;gap:6px;padding:0 16px 12px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  background:var(--primary-soft);color:var(--primary-deep);border:1px solid #D3E4D8;
+  padding:6px 12px;border-radius:99px;transition:.15s;
+}
+.chip:hover{background:#D8EAE0}
+.chip svg{width:13px;height:13px}
+
+/* ---------- تلميح السحب ---------- */
+.hint{margin-top:12px;text-align:center;font-size:11.5px;color:var(--faint)}
+.hint b{color:var(--muted)}
+
+/* ---------- توست ---------- */
+.toast{
+  position:fixed;bottom:96px;inset-inline:0;margin:0 auto;width:fit-content;max-width:80%;
+  background:var(--ink);color:#F3EFE2;font-size:13px;font-weight:500;
+  padding:10px 18px;border-radius:99px;box-shadow:var(--shadow-m);
+  opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:60;
+}
+.toast.show{opacity:1;transform:none}
+@media(min-width:1024px){.toast{bottom:32px}}
+
+/* ---------- سطح المكتب: شريط جانبي (بعد القواعد الأساسية لتغلب) ---------- */
+@media(min-width:1024px){
+  body{padding-inline-start:236px}
+  .shell{padding:0 24px 64px;max-width:720px}
+  .dock{
+    position:fixed;inset-inline-start:0;top:0;bottom:0;width:236px;margin:0;border-radius:0;
+    flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;padding:28px 14px;
+    border:none;border-inline-end:1px solid var(--line);box-shadow:none;
+    background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  .dock .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+  .dock .brand .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#F3EFE2;display:grid;place-items:center;font-family:var(--quran);font-size:20px}
+  .dock .brand b{font-size:14px}
+  .dock .brand small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+  .dock a{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 14px;border-radius:12px;font-size:13.5px}
+  .dock a svg{width:20px;height:20px}
+  .dock a.on{background:var(--primary-soft)}
+  .dock a.on::after{display:none}
+  .dock .grow{display:block;flex:1}
+  .dock .mini{display:block;color:var(--faint);font-size:10.5px;text-align:center;padding:8px 0 2px}
+}
+
+.srow{display:flex;gap:8px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.srow:last-child{border:none}
+.srow b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ============ التنقل ============ -->
+<nav class="dock" aria-label="التنقل الرئيسي">
+  <div class="brand">
+    <div class="logo">ح</div>
+    <div><b>مركز تحفيظ سيدنا إبراهيم</b><small>إدارة الحلقة</small></div>
+  </div>
+  <a href="#" class="on" data-tab="اليوم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8.5 15.5l2.5 2.5 4.5-5"/></svg><span>اليوم</span></a>
+  <a href="#" data-tab="الطلاب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg><span>الطلاب</span></a>
+  <a href="#" data-tab="التقارير"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>التقارير</span></a>
+  <a href="#" data-tab="أولياء الأمور"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.5-9C.9 9 2.4 5.5 6 5.5c2 0 3.4 1 4.2 2.3h1.6c.8-1.3 2.2-2.3 4.2-2.3 3.6 0 5.1 3.5 3.5 6.5-2.5 4.4-9.5 9-9.5 9z" transform="scale(0.92) translate(1,1)"/></svg><span>الأهالي</span></a>
+  <a href="#" data-tab="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>الإعدادات</span></a>
+  <div class="grow"></div>
+  <div class="mini">مفهوم جديد v2</div>
+</nav>
+
+<div class="shell">
+
+  <!-- ============ الترويسة ============ -->
+  <div class="topbar">
+    <div class="avatar">ح</div>
+    <div class="who">
+      <small>مساء الخير يا معلم</small>
+      <b>مركز تحفيظ سيدنا إبراهيم</b>
+    </div>
+    <button class="icbtn" aria-label="الإشعارات" onclick="toast('لا إشعارات جديدة')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
+      <span class="dot"></span>
+    </button>
+    <button class="icbtn" aria-label="بحث" onclick="toast('البحث السريع عن طالب')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    </button>
+  </div>
+
+  <!-- ============ بطاقة اليوم ============ -->
+  <section class="hero">
+    <div class="row1">
+      <div class="date-t">
+        <small id="wkName">الأسبوع الحالي</small>
+        <h1 id="dayName">الخميس</h1>
+        <div class="sub"><b id="dayDate">٣ كانون الأول ٢٠٢٦</b> · حلقة عادية (تسميع)</div>
+      </div>
+      <div class="ring" role="progressbar" aria-valuenow="9" aria-valuemax="17" aria-label="تقدم التسجيل">
+        <svg width="74" height="74" viewBox="0 0 74 74">
+          <circle class="track" cx="37" cy="37" r="32" fill="none" stroke-width="6.5"/>
+          <circle class="val" id="ringVal" cx="37" cy="37" r="32" fill="none" stroke-width="6.5"
+                  stroke-dasharray="201" stroke-dashoffset="95"/>
+        </svg>
+        <div class="txt"><div><b id="ringN">٩/١٧</b><span>سُجّلوا</span></div></div>
+      </div>
+    </div>
+    <div class="week" id="week"></div>
+    <div class="row2">
+      <button class="btn pri" onclick="allPresent(this)">✓ الكل حاضر</button>
+      <button class="btn ghost" onclick="toast('تقرير اليوم — جاهز للنسخ إلى واتساب')">📤 تقرير اليوم</button>
+    </div>
+  </section>
+
+  <!-- ============ آية اليوم ============ -->
+  <section class="ayah">
+    <div class="tabs">
+      <button class="on" onclick="qtab(this)">آية اليوم</button>
+      <button onclick="qtab(this)">حديث اليوم</button>
+      <button onclick="toast('أذكار الصباح والمساء')">الأذكار</button>
+    </div>
+    <p id="qtext">﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾</p>
+    <div class="src" id="qsrc">سورة المزمل — آية ٤</div>
+  </section>
+
+  <!-- ============ تنبيه النسخ الاحتياطي ============ -->
+  <div class="notice" id="bkNotice">
+    <span>💾</span>
+    <span class="grow">آخر نسخة احتياطية قبل <b>٨ أيام</b></span>
+    <button onclick="toast('تم تجهيز النسخة الاحتياطية')">حفظ نسخة الآن</button>
+    <button class="x" onclick="this.parentElement.remove()">لاحقاً</button>
+  </div>
+
+  <!-- ============ الطلاب ============ -->
+  <div class="sec-h">
+    <h2>طلاب الحلقة</h2>
+    <small>١٧ طالباً</small>
+    <div class="line"></div>
+    <small id="cntDone">٩ مسجّلين</small>
+  </div>
+
+  <div class="surface" id="stuList"></div>
+
+  <div class="hint">اسحب صف الطالب: <b>يميناً = لم يسمّع</b> · <b>يساراً = غائب</b> — مع زر «تراجع»</div>
+
+</div>
+
+<div class="toast" id="tst"></div>
+
+<script>
+/* ---------- بيانات تجريبية للمفهوم ---------- */
+const DAYS=[
+  {n:"السبت",d:"٢٨",f:1.0},{n:"الأحد",d:"٢٩",f:1.0},{n:"الاثنين",d:"٣٠",f:.82},
+  {n:"الثلاثاء",d:"١",f:.65},{n:"الأربعاء",d:"٢",f:1.0},{n:"الخميس",d:"٣",f:.53,now:true}
+];
+const STUDENTS=[
+  {n:"محمد آدم",s:"سمّع البقرة ٢٥٥–٢٦٠ · ١٠",st:"ok"},
+  {n:"أحمد النجار",s:"مراجعة جزء عمّ · ٩",st:"ok"},
+  {n:"يوسف بركة",s:"سمّع آل عمران ١–٨ · ٨٫٥",st:"ok"},
+  {n:"عمر شملخ",s:"لم يحضر — أُخطر ولي أمره",st:"ab"},
+  {n:"كريم أبو شعبان",s:"غائب بعذر (معذور)",st:"ex"},
+  {n:"حمزة المدهون",s:"سمّع النساء ٢٤–٣٠ · ٧٫٥",st:"ok"},
+  {n:"عبد الله رضوان",s:"لم يسمّع اليوم",st:"no"},
+  {n:"مصطفى قديح",s:"لم يُسجَّل بعد",st:"none",open:true,plan:"⚡ الخطة: النساء ٣١–٣٥"},
+  {n:"إبراهيم أبو جراد",s:"لم يُسجَّل بعد",st:"none",plan:"⚡ الخطة: المائدة ١–٤"},
+  {n:"صالح الأغا",s:"لم يُسجَّل بعد",st:"none"},
+];
+const STMAP={ok:["ok","✓"],no:["no","!"],ab:["ab","✕"],ex:["ex","ع"],none:["",""]};
+const PILLMAP={ok:["ok","تم ✓"],no:["no","لم يسمّع"],ab:["ab","غائب"],ex:["ex","معذور"],none:["none","لم يُسجَّل"]};
+
+/* ---------- شريط الأسبوع ---------- */
+const weekEl=document.getElementById('week');
+weekEl.innerHTML=DAYS.map((d,i)=>{
+  const dots=Array.from({length:3},(_,k)=>`<i class="${k<Math.round(d.f*3)?'f':''}"></i>`).join('');
+  return `<button class="day${d.now?' now':''}${d.f===1?' full':''}" onclick="pickDay(${i},this)">
+    <small>${d.n}</small><b>${d.d}</b><span class="dots">${dots}</span></button>`;
+}).join('');
+function pickDay(i,el){
+  weekEl.querySelectorAll('.day').forEach(x=>x.classList.remove('now'));
+  el.classList.add('now');
+  const names={5:["الخميس","٣ كانون الأول ٢٠٢٦"],4:["الأربعاء","٢ كانون الأول ٢٠٢٦"]};
+  const dn=names[i]||[DAYS[i].n,DAYS[i].d+" كانون الأول ٢٠٢٦"];
+  document.getElementById('dayName').textContent=dn[0];
+  document.getElementById('dayDate').textContent=dn[1];
+  document.getElementById('wkName').textContent=i===5?"الأسبوع الحالي · اليوم":"الأسبوع الحالي";
+}
+
+/* ---------- قائمة الطلاب ---------- */
+const listEl=document.getElementById('stuList');
+function rowHtml(s,i){
+  const [cls,mk]=STMAP[s.st],[pc,pt]=PILLMAP[s.st];
+  const init=s.n.trim().split(' ').map(w=>w[0]).slice(0,1).join('');
+  let h=`<button class="row" onclick="toggleRow(this,'d${i}')">
+    <span class="av">${init}${mk?`<span class="st ${cls}">${mk==='ع'?'':mk}</span>`:''}</span>
+    <span class="nm"><b>${i+1}. ${s.n}</b><small>${s.s}</small></span>
+    <span class="pill ${pc}">${pt}</span>
+    <span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span>
+  </button>`;
+  if(s.plan)h+=`<div class="qchips" style="padding-top:10px"><button class="chip" onclick="event.stopPropagation();toast('فُتح نموذج التسميع حسب الخطة')">${s.plan}</button></div>`;
+  if(s.open)h+=detailHtml(i);
+  return h;
+}
+function detailHtml(i){
+  return `<div class="detail open" id="d${i}">
+    <div class="seg">
+      <button class="on g">✓ سمّع</button><button>◐ لم يسمّع</button><button>✕ غائب</button><button>معذور</button>
+    </div>
+    <div class="form-g">
+      <div class="fld full"><label>السورة</label>
+        <div class="inp"><b>المائدة</b><span class="mu">١٢٠ آية · ١٨ صفحة</span></div></div>
+      <div class="fld"><label>من آية</label><div class="inp"><b>١</b></div></div>
+      <div class="fld"><label>إلى آية</label><div class="inp"><b>٤</b><span class="mu">≈ صفحة</span></div></div>
+    </div>
+    <div class="scores">
+      <button>١٠</button><button>٩٫٥</button><button class="on">٩</button><button>٨٫٥</button>
+      <button>٨</button><button>٧٫٥</button><button>٧</button><button>٦٫٥</button><button>٦</button>
+    </div>
+    <div class="acts">
+      <button class="btn pri" onclick="toast('حُفظ تسميع مصطفى قديح ✓')">حفظ التسميع</button>
+      <button class="btn ghost" onclick="toast('ملاحظة لولي الأمر')">ملاحظة</button>
+    </div>
+  </div>`;
+}
+listEl.innerHTML=STUDENTS.map(rowHtml).join('');
+function toggleRow(row,id){
+  const det=document.getElementById(id);
+  if(!det){toast('نموذج التسميع يفتح هنا بنفس النمط');return}
+  const open=det.classList.toggle('open');
+  row.classList.toggle('open',open);
+}
+
+/* ---------- تفاعلات عامة ---------- */
+function qtab(el){
+  el.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const t=el.textContent;
+  if(t.includes('حديث')){document.getElementById('qtext').textContent='«خيركم من تعلّم القرآن وعلّمه»';document.getElementById('qsrc').textContent='رواه البخاري'}
+  else if(t.includes('آية')){document.getElementById('qtext').textContent='﴿ وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا ﴾';document.getElementById('qsrc').textContent='سورة المزمل — آية ٤'}
+}
+function allPresent(btn){
+  btn.textContent='✓ تم — ١٧ حاضراً';btn.disabled=true;btn.style.opacity=.75;
+  document.getElementById('ringVal').style.strokeDashoffset=0;
+  document.getElementById('ringN').textContent='١٧/١٧';
+  document.getElementById('cntDone').textContent='١٧ مسجّلين';
+  toast('سُجّل ١٧ طالباً حاضرين — عدّل الاستثناءات فقط');
+}
+let tT;
+function toast(m){
+  const t=document.getElementById('tst');t.textContent=m;t.classList.add('show');
+  clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2600);
+}
+document.querySelectorAll('.dock a[data-tab]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    if(a.classList.contains('on'))return;
+    toast('قسم «'+a.dataset.tab+'» — يتبع نفس اللغة التصميمية');
+  });
+});
+document.querySelectorAll('.scores button').forEach(b=>b.addEventListener('click',()=>{
+  b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+}));
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+  b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on','g','w','b'));
+  b.classList.add('on');if(b.textContent.includes('سمّع'))b.classList.add('g');
+  if(b.textContent.includes('لم'))b.classList.add('w');if(b.textContent.includes('غائب'))b.classList.add('b');
+}));
+</script>
+</body>
+</html>
