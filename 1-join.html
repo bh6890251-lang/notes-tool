@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الانضمام — تطبيق المحفظ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:wght@0,400;0,700&display=swap">
+<style>
+:root{--g:#39684F;--gd:#274C39;--gl:#E3EFE7;--au:#C2953F;--aud:#8A6A1F;--bg:#EDF1EA;--cd:#FCFDFB;--tx:#24352D;--mu:#6A7A70;--bd:#E3E9E1;--rd:#C05B4D;--rdl:#F9E9E6;--ok:#3E8F66;--sh:0 1px 2px rgba(36,53,45,.04),0 8px 24px rgba(36,53,45,.06);--ft:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",system-ui,sans-serif;--rd-r:18px}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:var(--ft);color:var(--tx);background:var(--bg);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px 48px}
+.wrap{width:100%;max-width:440px}
+.brand{text-align:center;margin:18px 0 20px}
+.brand .bism{font-family:Amiri,serif;color:var(--gd);font-size:20px}
+.brand h1{margin:6px 0 2px;font-size:24px;color:var(--gd)}
+.brand p{margin:0;color:var(--mu);font-size:14px}
+.tabs{display:flex;background:var(--cd);border:1px solid var(--bd);border-radius:999px;padding:4px;margin-bottom:16px;box-shadow:var(--sh)}
+.tabs button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:999px;font-family:var(--ft);font-size:14px;font-weight:600;color:var(--mu);cursor:pointer;min-height:40px}
+.tabs button.on{background:var(--g);color:#fff}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rd-r);box-shadow:var(--sh);padding:20px 18px}
+label{display:block;font-size:13px;font-weight:600;color:var(--tx);margin:12px 0 6px}
+input{width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;font-family:var(--ft);font-size:15px;background:#fff;color:var(--tx)}
+input:focus{outline:2px solid var(--gl);border-color:var(--g)}
+.hint{font-size:12px;color:var(--mu);margin-top:6px;line-height:1.6}
+.btn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;background:var(--g);color:#fff;font-family:var(--ft);font-size:16px;font-weight:700;cursor:pointer;min-height:48px}
+.btn[disabled]{opacity:.6;cursor:default}
+.err{background:var(--rdl);color:var(--rd);border:1px solid #eed0cb;border-radius:12px;padding:12px 14px;font-size:13px;margin-top:14px;line-height:1.6}
+.ok{background:var(--gl);border:1px solid #cfe4d6;border-radius:14px;padding:18px;text-align:center}
+.ok .big{font-size:34px}
+.ok h2{margin:8px 0 4px;color:var(--gd);font-size:20px}
+.ok p{color:var(--mu);font-size:14px;margin:4px 0;line-height:1.7}
+.meta{margin-top:12px;background:#fff;border:1px dashed var(--bd);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mu);text-align:right;direction:ltr;word-break:break-all}
+.mu{color:var(--mu)}
+.back{display:block;text-align:center;margin-top:16px;color:var(--mu);font-size:13px;text-decoration:none}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="bism">بسم الله الرحمن الرحيم</div>
+    <h1>تطبيق المحفظ</h1>
+    <p>انضمام المحفظين — كل محفظ يرى حلقته فقط</p>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="new" class="on">تسجيل جديد</button>
+    <button data-t="in">دخول</button>
+    <button data-t="claim">ربط حسابي</button>
+  </div>
+
+  <div class="card" id="formCard">
+    <!-- new -->
+    <div id="pane-new">
+      <label>الاسم الكامل</label>
+      <input id="n_name" autocomplete="name" placeholder="مثال: محمد أحمد">
+      <label>البريد الإلكتروني</label>
+      <input id="n_email" type="email" dir="ltr" inputmode="email" autocomplete="email" placeholder="name@example.com">
+      <label>كلمة المرور (8 أحرف أو أكثر)</label>
+      <input id="n_pw" type="password" dir="ltr" autocomplete="new-password">
+      <div class="hint">سيُنشأ لك حساب وحلقة جديدة فارغة تلقائيًا. طلاب حلقتك لا يراهم أي محفظ آخر.</div>
+      <button class="btn" id="b_new">إنشاء الحساب والحلقة</button>
+    </div>
+    <!-- signin -->
+    <div id="pane-in" hidden>
+      <label>البريد الإلكتروني</label>
+      <input id="i_email" type="email" dir="ltr" inputmode="email" autocomplete="email">
+      <label>كلمة المرور</label>
+      <input id="i_pw" type="password" dir="ltr" autocomplete="current-password">
+      <button class="btn" id="b_in">تسجيل الدخول</button>
+    </div>
+    <!-- claim -->
+    <div id="pane-claim" hidden>
+      <div class="hint" style="margin-top:0">للمحفظين الحاليين فقط: اربط حسابك الحالي (حلقتك وطلابك كما هم) ببريدك وكلمة مرور جديدة.</div>
+      <label>البريد الإلكتروني</label>
+      <input id="c_email" type="email" dir="ltr" inputmode="email" autocomplete="email">
+      <label>كلمة مرور جديدة (8 أحرف أو أكثر)</label>
+      <input id="c_pw" type="password" dir="ltr" autocomplete="new-password">
+      <label>سرّك الحالي (الذي تدخل به اليوم)</label>
+      <input id="c_secret" type="password" dir="ltr">
+      <button class="btn" id="b_claim">ربط حسابي الحالي</button>
+    </div>
+    <div class="err" id="err" hidden></div>
+  </div>
+
+  <div class="card ok" id="okCard" hidden>
+    <div class="big">✅</div>
+    <h2 id="okTitle">تم</h2>
+    <p id="okMsg"></p>
+    <div class="meta" id="okMeta"></div>
+    <p class="mu" style="margin-top:14px">يمكنك الآن الدخول من أي جهاز ببريدك وكلمة مرورك.</p>
+  </div>
+
+  <a class="back" href="index.html">← العودة لتطبيق المحفظ</a>
+</div>
+
+<script>
+const URL="https://tcvlffipaxrxvlmaliaq.supabase.co", KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b";
+const $=id=>document.getElementById(id);
+const errBox=$("err");
+function showErr(m){errBox.textContent=m;errBox.hidden=false}
+function clearErr(){errBox.hidden=true}
+function busy(b,on){b.disabled=on;b.innerHTML=on?'<span class="spin"></span> لحظات…':b.dataset.label}
+
+// tabs
+document.querySelectorAll("#tabs button").forEach(btn=>{
+  btn.dataset.label=btn.textContent;
+  btn.onclick=()=>{
+    document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===btn));
+    ["new","in","claim"].forEach(t=>$("pane-"+t).hidden=(t!==btn.dataset.t));
+    clearErr();
+  };
+});
+["b_new","b_in","b_claim"].forEach(id=>$(id).dataset.label=$(id).textContent);
+
+async function api(path,body,token){
+  const h={"Content-Type":"application/json","apikey":KEY};
+  if(token)h.Authorization="Bearer "+token;
+  const r=await fetch(URL+path,{method:"POST",headers:h,body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.msg||j.error_description||j.error||("خطأ "+r.status));e.code=j.error_code||j.error;throw e}
+  return j;
+}
+async function signup(email,pw){return api("/auth/v1/signup",{email,password:pw})}
+async function signin(email,pw){return api("/auth/v1/token?grant_type=password",{email,password:pw})}
+async function rpc(fn,args,token){return api("/rest/v1/rpc/"+fn,args,token)}
+async function ensureSession(email,pw){
+  try{const s=await signup(email,pw);if(s.access_token)return s;}catch(e){if(!/already|registered|exists|user/i.test(JSON.stringify(e)))throw e}
+  return await signin(email,pw);
+}
+function saveSession(s){try{localStorage.setItem("t2_session",JSON.stringify({access_token:s.access_token,refresh_token:s.refresh_token,at:Date.now()}))}catch(e){}}
+function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+
+function showOk(mode,res,name){
+  $("formCard").hidden=true;$("okCard").hidden=true;document.getElementById("tabs").style.display="none";
+  const t=$("okTitle"),m=$("okMsg"),meta=$("okMeta");
+  if(mode==="created"){t.textContent="تم إنشاء حلقتك 🎉";m.textContent="أهلًا بك يا "+(name||"")+". أُنشئت لك حلقة جديدة فارغة — أضف طلابك وابدأ."}
+  else if(mode==="claimed"){t.textContent="تم ربط حسابك ✅";m.textContent="أهلًا بك يا "+(res.name||name||"")+". حلقتك وطلابك كما هم — صرت تدخل الآن ببريدك وكلمة مرورك."}
+  else{t.textContent="مرحبًا بعودتك";m.textContent="تم تسجيل دخولك بنجاح."}
+  meta.textContent="circle_id: "+(res.circle_id||"—")+" • teacher_id: "+(res.teacher_id||"—");
+  $("okCard").hidden=false;$("okCard").scrollIntoView({behavior:"smooth"});
+}
+
+async function doNew(){
+  clearErr();const name=$("n_name").value.trim(),email=$("n_email").value.trim(),pw=$("n_pw").value;
+  if(name.length<2)return showErr("اكتب اسمك الكامل.");
+  if(!validEmail(email))return showErr("اكتب بريدًا إلكترونيًا صحيحًا.");
+  if(pw.length<8)return showErr("كلمة المرور 8 أحرف أو أكثر.");
+  const b=$("b_new");busy(b,true);
+  try{
+    const s=await ensureSession(email,pw);saveSession(s);
+    const res=await rpc("t2_bootstrap",{p_name:name},s.access_token);
+    showOk(res.mode,res,name);
+  }catch(e){showErr(human(e))}finally{busy(b,false)}
+}
+async function doIn(){
+  clearErr();const email=$("i_email").value.trim(),pw=$("i_pw").value;
+  if(!validEmail(email))return showErr("اكتب بريدًا إلكترونيًا صحيحًا.");
+  if(!pw)return showErr("اكتب كلمة المرور.");
+  const b=$("b_in");busy(b,true);
+  try{
+    const s=await signin(email,pw);saveSession(s);
+    const res=await rpc("t2_bootstrap",{},s.access_token);
+    showOk(res.mode,res);
+  }catch(e){showErr(human(e))}finally{busy(b,false)}
+}
+async function doClaim(){
+  clearErr();const email=$("c_email").value.trim(),pw=$("c_pw").value,secret=$("c_secret").value;
+  if(!validEmail(email))return showErr("اكتب بريدًا إلكترونيًا صحيحًا.");
+  if(pw.length<8)return showErr("كلمة المرور الجديدة 8 أحرف أو أكثر.");
+  if(secret.length<8)return showErr("اكتب سرّك الحالي.");
+  const b=$("b_claim");busy(b,true);
+  try{
+    const s=await ensureSession(email,pw);saveSession(s);
+    const res=await rpc("t2_claim",{p_secret:secret},s.access_token);
+    showOk("claimed",res);
+  }catch(e){showErr(human(e))}finally{busy(b,false)}
+}
+function human(e){
+  const m=(e&&e.message)||"حدث خطأ غير متوقع.";
+  if(/Invalid login|invalid_credentials/i.test(m))return"البريد أو كلمة المرور غير صحيحة.";
+  if(/already|registered|exists/i.test(m))return"هذا البريد مسجّل من قبل. جرّب «دخول».";
+  if(/weak|password/i.test(m))return"كلمة المرور ضعيفة (8 أحرف أو أكثر).";
+  if(/forbidden/i.test(m))return"السرّ الحالي غير صحيح.";
+  if(/already_claimed/i.test(m))return"هذا الحساب مربوط مسبقًا بمحفظ.";
+  if(/teacher_already_claimed/i.test(m))return"هذا السرّ مربوط مسبقًا بحساب آخر.";
+  if(/blocked/i.test(m))return"هذا الحساب محظور. راجع المشرف.";
+  if(/not_authenticated/i.test(m))return"انتهت الجلسة. سجّل الدخول من جديد.";
+  if(/Failed to fetch|network|net/i.test(m))return"تحقق من اتصال الإنترنت.";
+  return m;
+}
+$("b_new").onclick=doNew;$("b_in").onclick=doIn;$("b_claim").onclick=doClaim;
+</script>
+</body>
+</html>
