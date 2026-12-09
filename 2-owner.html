@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وحدة المشرف — تطبيق المحفظ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:wght@0,400;0,700&display=swap">
+<style>
+:root{--g:#39684F;--gd:#274C39;--gl:#E3EFE7;--au:#C2953F;--bg:#EDF1EA;--cd:#FCFDFB;--tx:#24352D;--mu:#6A7A70;--bd:#E3E9E1;--rd:#C05B4D;--rdl:#F9E9E6;--ok:#3E8F66;--sh:0 1px 2px rgba(36,53,45,.04),0 8px 24px rgba(36,53,45,.06);--ft:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;font-family:var(--ft);color:var(--tx);background:var(--bg);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px 48px}
+.wrap{width:100%;max-width:560px}
+.brand{text-align:center;margin:18px 0 20px}
+.brand .bism{font-family:Amiri,serif;color:var(--gd);font-size:20px}
+.brand h1{margin:6px 0 2px;font-size:24px;color:var(--gd)}
+.brand p{margin:0;color:var(--mu);font-size:14px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:20px 18px}
+label{display:block;font-size:13px;font-weight:600;color:var(--tx);margin:12px 0 6px}
+input{width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;font-family:var(--ft);font-size:15px;background:#fff;color:var(--tx)}
+input:focus{outline:2px solid var(--gl);border-color:var(--g)}
+.btn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:14px;background:var(--g);color:#fff;font-family:var(--ft);font-size:16px;font-weight:700;cursor:pointer;min-height:48px}
+.btn[disabled]{opacity:.6;cursor:default}
+.err{background:var(--rdl);color:var(--rd);border:1px solid #eed0cb;border-radius:12px;padding:12px 14px;font-size:13px;margin-top:14px;line-height:1.6}
+.mu{color:var(--mu)}
+.back{display:block;text-align:center;margin-top:16px;color:var(--mu);font-size:13px;text-decoration:none;cursor:pointer}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--bd)}
+.row:last-child{border-bottom:0}
+.tn{font-weight:600;font-size:15px}
+.tsub{font-size:12px;color:var(--mu);margin-top:2px;line-height:1.6}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;margin-inline-start:6px}
+.pill.ok{background:var(--gl);color:var(--gd)}
+.pill.off{background:var(--rdl);color:var(--rd)}
+.banbtn{border:0;border-radius:10px;padding:8px 12px;font-family:var(--ft);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.banbtn.ban{background:var(--rdl);color:var(--rd)}
+.banbtn.unban{background:var(--gl);color:var(--gd)}
+.banbtn[disabled]{opacity:.55;cursor:default}
+.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.head h2{margin:0;font-size:18px;color:var(--gd)}
+.count{background:var(--gl);color:var(--gd);font-size:12px;font-weight:700;border-radius:999px;padding:3px 11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="bism">بسم الله الرحمن الرحيم</div>
+    <h1>وحدة المشرف</h1>
+    <p>إدارة المحفظين — عرض الكل وحظر أي حساب</p>
+  </div>
+
+  <!-- login -->
+  <div class="card" id="loginCard">
+    <label>البريد الإلكتروني</label>
+    <input id="email" type="email" dir="ltr" inputmode="email" autocomplete="email">
+    <label>كلمة المرور</label>
+    <input id="pw" type="password" dir="ltr" autocomplete="current-password">
+    <button class="btn" id="b_login">دخول المشرف</button>
+    <div class="err" id="err" hidden></div>
+  </div>
+
+  <!-- console -->
+  <div class="card" id="panel" hidden>
+    <div class="head"><h2>المحفظون</h2><span class="count" id="cnt"></span></div>
+    <div id="list"></div>
+    <div class="err" id="err2" hidden></div>
+    <a class="back" id="b_out">تسجيل الخروج</a>
+  </div>
+
+  <a class="back" href="index.html">← العودة لتطبيق المحفظ</a>
+</div>
+
+<script>
+const URL="https://tcvlffipaxrxvlmaliaq.supabase.co", KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b";
+const $=id=>document.getElementById(id);
+let TOK=null;
+function showErr(id,m){const b=$(id);b.textContent=m;b.hidden=false}
+function clearErr(id){$(id).hidden=true}
+function busy(b,on){b.disabled=on;b.innerHTML=on?'<span class="spin"></span> لحظات…':b.dataset.label}
+$("b_login").dataset.label=$("b_login").textContent;
+
+async function api(path,body,token){
+  const h={"Content-Type":"application/json","apikey":KEY};
+  if(token)h.Authorization="Bearer "+token;
+  const r=await fetch(URL+path,{method:"POST",headers:h,body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.msg||j.error_description||j.error||j.message||("خطأ "+r.status));throw e}
+  return j;
+}
+async function signin(email,pw){return api("/auth/v1/token?grant_type=password",{email,password:pw})}
+async function rpc(fn,args){return api("/rest/v1/rpc/"+fn,args,TOK)}
+function human(e){const m=(e&&e.message)||"حدث خطأ";if(/forbidden/i.test(m))return "هذا الحساب ليس حساب المشرف.";if(/Invalid login/i.test(m))return "بريد أو كلمة مرور غير صحيحة.";return m}
+
+async function doLogin(){
+  clearErr("err");const email=$("email").value.trim(),pw=$("pw").value;
+  if(!email||!pw)return showErr("err","اكتب البريد وكلمة المرور.");
+  const b=$("b_login");busy(b,true);
+  try{
+    const s=await signin(email,pw);TOK=s.access_token;
+    try{localStorage.setItem("t2_owner",JSON.stringify({access_token:s.access_token,refresh_token:s.refresh_token}))}catch(e){}
+    await load();
+  }catch(e){TOK=null;showErr("err",human(e))}finally{busy(b,false)}
+}
+
+async function load(){
+  const arr=await rpc("t2_admin_list_teachers",{});
+  $("loginCard").hidden=true;$("panel").hidden=false;
+  render(arr||[]);
+}
+
+function render(arr){
+  $("cnt").textContent=arr.length+" محفظ";
+  const list=$("list");list.innerHTML="";
+  if(!arr.length){list.innerHTML='<p class="mu">لا يوجد محفظون بعد.</p>';return}
+  arr.forEach(t=>{
+    const row=document.createElement("div");row.className="row";
+    const left=document.createElement("div");
+    const pills=(t.has_auth?'<span class="pill ok">بحساب</span>':'<span class="pill off">بالسرّ</span>')+(t.blocked?'<span class="pill off">محظور</span>':'');
+    left.innerHTML='<div class="tn">'+esc(t.name)+' '+pills+'</div>'+
+      '<div class="tsub">الحلقة: '+esc(t.circle_name||"—")+' • الطلاب: '+(t.students==null?"—":t.students)+'</div>';
+    const btn=document.createElement("button");
+    btn.className="banbtn "+(t.blocked?"unban":"ban");
+    btn.textContent=t.blocked?"فك الحظر":"حظر";
+    btn.onclick=()=>toggle(t,btn);
+    row.appendChild(left);row.appendChild(btn);list.appendChild(row);
+  });
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+async function toggle(t,btn){
+  clearErr("err2");btn.disabled=true;const old=btn.textContent;btn.textContent="…";
+  try{
+    await rpc("t2_admin_set_blocked",{p_teacher:t.teacher_id,p_blocked:!t.blocked});
+    const arr=await rpc("t2_admin_list_teachers",{});render(arr||[]);
+  }catch(e){showErr("err2",human(e));btn.disabled=false;btn.textContent=old}
+}
+
+$("b_login").onclick=doLogin;
+$("b_out").onclick=()=>{TOK=null;try{localStorage.removeItem("t2_owner")}catch(e){};$("panel").hidden=true;$("loginCard").hidden=false;$("pw").value=""};
+// resume session if present
+(function(){try{const s=JSON.parse(localStorage.getItem("t2_owner")||"null");if(s&&s.access_token){TOK=s.access_token;load().catch(()=>{TOK=null})}}catch(e){}})();
+</script>
+</body>
+</html>
