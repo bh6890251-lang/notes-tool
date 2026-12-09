@@ -4,9 +4,9 @@
 :root{
 --bg:#F6F3E8;--bg-mint:#E8F2EA;--card:#FFFFFF;--card-soft:#FBF8EE;--border:#E6E0CC;
 --primary:#0F6B47;--primary-dark:#0B5538;--primary-soft:#E3F0E8;
---gold:#C99A2E;--gold-soft:#FAF0D0;--brown:#8A5A1E;
---text:#1E2B24;--text-soft:#5F645C;--success:#2E8B57;--danger:#C0392B;--danger-soft:#FBEAE7;
---white:#FFFFFF;--ptx:#0B5538;--ok-t:#1F6B42;--danger-t:#B03024;--gold-glow:rgba(201,154,46,.16);--shade:rgba(30,43,36,.10);--veil:rgba(255,255,255,.16);
+--gold:#C99A2E;--gold-soft:#FAF0D0;--brown:#8A5A1E;--gold-text:#8A6A1F;
+--text:#1E2B24;--text-soft:#56665C;--success:#2E8B57;--danger:#A8412F;--danger-soft:#FBEAE7;
+--white:#FFFFFF;--ptx:#0B5538;--ok-t:#1F6B42;--danger-t:#A8412F;--gold-glow:rgba(201,154,46,.16);--shade:rgba(30,43,36,.10);--veil:rgba(255,255,255,.16);
 --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23C99A2E' stroke-opacity='.08' stroke-width='1'%3E%3Cpath d='M32 4l28 28-28 28L4 32z'/%3E%3Cpath d='M32 18l14 14-14 14-14-14z'/%3E%3C/g%3E%3C/svg%3E");
 --bd:var(--border);--cd:var(--card);--tx:var(--text);--mu:var(--text-soft);--rd:var(--danger);--g:var(--primary);--au:var(--gold);
 --m1:var(--primary);--m2:var(--primary);--m3:var(--primary);--line:var(--border);
@@ -20,6 +20,7 @@
 --gold:#E0B246;--gold-soft:#3A3216;--brown:#E8C27A;
 --text:#EAF2ED;--text-soft:#A9BBB1;--success:#6FD58F;--danger:#FF8F85;--danger-soft:#3F2220;
 --ptx:#7FD6A8;--ok-t:#6FD58F;--danger-t:#FF8F85;--gold-glow:rgba(224,178,70,.10);--shade:rgba(0,0,0,.4)}}
+@media(prefers-color-scheme:dark){.btn{color:#F8EFDA}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;background:radial-gradient(60% 30% at 100% 0,var(--gold-glow),transparent 70%),var(--pat),linear-gradient(180deg,var(--bg-mint),var(--bg) 70%) fixed;color:var(--text);font:400 var(--t2)/1.7 var(--ft);direction:rtl;padding-bottom:calc(var(--sp)*5);overflow-x:hidden}
@@ -490,7 +491,7 @@ function qFill(){const e=document.getElementById("qbd");if(e)e.innerHTML=qBody()
 let CSHOW=false,CBUSY=false;
 function codeScreen(msg){
  CSHOW=true;CBUSY=false;const sb=$("#sub");if(sb)sb.textContent="";const kb=$("#kb");if(kb)kb.innerHTML="";
- $("#main").innerHTML='<div class="sc" style="text-align:center;padding:26px 16px;margin-top:28px"><div style="font-size:42px;line-height:1">🔑</div><div style="font-size:21px;font-weight:700;margin:10px 0 4px">أدخل رمز الدخول</div><div class="mu" style="margin-bottom:14px">الرمز (٨ خانات) الذي أرسله لك المحفظ. يمكنك أيضاً فتح الرابط الذي أرسله لك من جديد.</div><input id="cin" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="300" placeholder="XXXXXXXX" aria-label="رمز الدخول" autofocus style="width:100%;max-width:300px;font-size:28px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:12px 8px;border:2px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--tx)"><div id="cer" role="alert" style="color:var(--rd);min-height:24px;margin:10px 0 4px;font-weight:600"></div><button class="btn" id="cgo" type="button" style="min-width:160px">دخول</button></div>';
+ $("#main").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 150px)"><div class="sc" style="text-align:center;padding:30px 18px;margin:0;width:100%;max-width:430px"><div style="line-height:1;margin-bottom:6px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8A6A1F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="#FAF0D0"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4" fill="#8A6A1F" stroke="none"/></svg></div><div style="font-size:21px;font-weight:700;margin:10px 0 4px">أدخل رمز الدخول</div><div class="mu" style="margin-bottom:14px">الرمز (٨ خانات) الذي أرسله لك المحفظ. يمكنك أيضاً فتح الرابط الذي أرسله لك من جديد.</div><input id="cin" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="300" placeholder="XXXXXXXX" aria-label="رمز الدخول" autofocus style="width:100%;max-width:300px;font-size:28px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:12px 8px;caret-color:var(--primary);border:2px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--tx)"><div id="cer" role="alert" style="color:var(--rd);min-height:24px;margin:10px 0 4px;font-weight:600"></div><button class="btn" id="cgo" type="button" style="min-width:160px">دخول</button></div></div>';
  const inp=$("#cin"),er=$("#cer"),go=$("#cgo");if(msg)er.textContent=msg;
  const reset=m=>{CBUSY=false;go.disabled=false;go.textContent="دخول";inp.readOnly=false;er.textContent=m||"";try{inp.focus();inp.select()}catch(e){}};
  const run=async()=>{
@@ -1256,4 +1257,5 @@ var mo=new MutationObserver(onChange);mo.observe(root,{childList:true,subtree:tr
 last="";onChange([{target:root}]);
 }catch(e){}})();
 </script><script>if("serviceWorker" in navigator)window.addEventListener("load",function(){try{navigator.serviceWorker.register("parent-sw.js",{scope:"./parent.html"}).catch(function(){})}catch(e){}});</script></body></html>
+
 
