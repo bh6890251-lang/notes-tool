@@ -71,9 +71,9 @@ html.dk .seg button.on{color:#06210f}
 .seg button.on.ns,.seg button.on.msy{background:var(--au);color:#2a2008}
 .rbd{display:inline-block;margin:2px 4px 0 0;padding:1px 8px;border-radius:999px;background:var(--au);color:#2a2008;font-size:11px;font-weight:700}
 nav.bot{position:fixed;bottom:0;inset-inline:0;background:var(--cd);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(5,1fr);z-index:50;padding-bottom:env(safe-area-inset-bottom)}
-nav.bot button{min-height:60px;border:0;background:transparent;color:var(--mu);font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+nav.bot button{min-height:60px;border:0;background:transparent;color:var(--mu);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
 nav.bot button svg{width:24px;height:24px}
-nav.bot button.on{color:var(--g)}
+nav.bot button.on{color:var(--g);font-weight:800}
 nav.bot button.on::after{content:"";width:28px;height:3px;border-radius:2px;background:var(--g);margin-top:1px}
 .sc .sum{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;width:100%;border:0;background:transparent;text-align:start;padding:0}
 .sc .rk{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff}
@@ -567,8 +567,8 @@ nav.bot button{flex:1;min-height:52px;border-radius:15px;font-size:11px;font-wei
 nav.bot button:hover{background:var(--surface2)}
 nav.bot button svg{width:21px;height:21px}
 nav.bot button.on{color:var(--gd);background:transparent}
-html.dk nav.bot button.on{color:var(--g)}
-@media(prefers-color-scheme:dark){html.auto nav.bot button.on{color:var(--g)}}
+html.dk nav.bot button.on{color:var(--g);font-weight:800}
+@media(prefers-color-scheme:dark){html.auto nav.bot button.on{color:var(--g);font-weight:800}}
 nav.bot button.on::after{position:absolute;bottom:3px;width:14px;height:3px;margin-top:0}
 .navbrand{display:none}
 @media(min-width:1024px){
@@ -618,7 +618,7 @@ nav.bot button.on::after{position:absolute;bottom:3px;width:14px;height:3px;marg
 .hrow2 .btn{flex:1}
 .hero .wkd{margin-top:14px}
 .dayopt{margin-top:8px}
-.dayopt>summary{min-height:36px;font-size:12.5px;color:var(--mu);font-weight:600}
+.dayopt>summary{min-height:36px;font-size:13px;color:var(--g);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--surface2);width:max-content}
 .dayopt>summary::marker{color:var(--faint)}
 
 /* ---------- شريط الأسبوع ---------- */
@@ -628,9 +628,9 @@ nav.bot button.on::after{position:absolute;bottom:3px;width:14px;height:3px;marg
 .wkd button b{font-size:15px;font-weight:600}
 .wkd button:hover{background:var(--surface2)}
 .wkd button .dots{display:flex;gap:2.5px;height:5px;margin-top:3px}
-.wkd button .dots i{width:4px;height:4px;border-radius:50%;background:var(--bd)}
+.wkd button .dots i{width:5px;height:5px;border-radius:50%;background:var(--bd)}
 .wkd button .dots i.f{background:var(--g)}
-.wkd button.on{background:var(--gd);box-shadow:0 6px 16px rgba(39,76,57,.3)}
+.wkd button.on{background:var(--gd);box-shadow:0 3px 8px rgba(39,76,57,.18)}
 .wkd button.on small,.wkd button.on b{color:#F3EFE2}
 .wkd button.on .dots i{background:rgba(243,239,226,.3)}
 .wkd button.on .dots i.f{background:#E9D9AE}
@@ -3188,6 +3188,7 @@ var mo=new MutationObserver(onChange);mo.observe(root,{childList:true,subtree:tr
 last="";onChange([{target:root}]);
 }catch(e){}})();
 </script></body></html>
+
 
 
 
