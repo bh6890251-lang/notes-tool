@@ -2348,7 +2348,7 @@ A.pwm=el=>{ui.pwm=el.dataset.v;render()};
 A.pwPrint=()=>{const p=$("#prt");p.innerHTML='<div class="pb"><button type="button" class="btn" data-a="prtGo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3.5h10V8"/><rect x="4" y="8" width="16" height="8" rx="1.5"/><path d="M7 13.5h10v7H7z"/></svg> طباعة / حفظ PDF</button><button type="button" class="btn s" data-a="prtX">إغلاق</button></div>'+pwHtml(pwCur());p.classList.remove("hid");p.scrollTop=0};
 /* ===== parent portal, phase 2: publish the weekly summary to the teacher's own Supabase (optional, needs internet) ===== */
 const PUBKEY="prev_halaqa3_pub"; /* separate key: never part of S, backups or exports */
-const DEF_URL="https://tcvlffipaxrxvlmaliaq.supabase.co",DEF_KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b",DEF_CODE="944ntd27ubedtf";
+const DEF_URL="https://tcvlffipaxrxvlmaliaq.supabase.co",DEF_KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b",DEF_CODE="";
 function pubCfg(){let o={};try{o=JSON.parse(localStorage.getItem(PUBKEY)||"{}")||{}}catch(e){}if(!o.url)o.url=DEF_URL;if(!o.key)o.key=DEF_KEY;return o}
 function pubSave(o){try{localStorage.setItem(PUBKEY,JSON.stringify(o));return true}catch(e){toast("تعذّر الحفظ على هذا الجهاز");return false}}
 function pubUrl(v){v=(v||"").trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,"");return(/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(v)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(v))?v:null}
@@ -2377,6 +2377,7 @@ function pubSetCard(){const c=pubCfg(),ok=pubReady(c);
  '<div class="mu">اكتب اسمك وكلمة سرك. أول مرة ينشأ حسابك، وبعدها بنفس الاسم وكلمة السر تدخل من أي جهاز. طلابك لا يراهم محفظ آخر.</div>'+
  '<label>الاسم</label><input id="pr_nm" autocomplete="username">'+
  '<label>كلمة السر (6 أحرف أو أكثر)</label><input id="pr_pw" type="password" dir="ltr" autocomplete="current-password">'+
+ '<label>رمز الدعوة (للتسجيل الجديد فقط — يعطيك إياه المشرف)</label><input id="pr_inv" dir="ltr" autocomplete="off" style="text-align:left">'+
  '<div style="margin-top:8px"><button type="button" class="btn" data-a="pubEnter">دخول / إنشاء حساب</button> <button type="button" class="btn s" data-a="pubEye">👁</button></div>')+
  '<details style="margin-top:12px"><summary class="mu">إعدادات متقدمة</summary>'+
  '<label>رابط المشروع (Project URL)</label><input dir="ltr" inputmode="url" autocomplete="off" data-c="pubu" value="'+esc(c.url||"")+'">'+
@@ -2392,7 +2393,7 @@ async function pubRaw(fn,args){const c=pubCfg();if(!(pubUrl(c.url)&&c.key&&!pubK
  clearTimeout(tm);j=await r.json().catch(()=>null);
  if(!r.ok||!j||j.ok===false){const m=((j&&j.message)||"")+"";throw new Error(/bad_login/.test(m)?"login":/bad_name/.test(m)?"name":/bad_code/.test(m)?"code":/weak_secret/.test(m)?"weak":/secret_taken/.test(m)?"taken":/rate_limited/.test(m)?"rate":/legacy_account/.test(m)?"legacy":/forbidden/.test(m)?"pw":/Could not find the function|schema cache/i.test(m)?"nofn":"other")}
  return j}
-function pubRegErr(e){const m=e&&e.message;return({cfg:"أكمل الرابط والمفتاح العام أولاً",code:"رمز الدعوة غير صحيح: كلمة سر النشر المحفوظة لا تطابق المشتركة. اضغط 👁 لترى ما كتبته وصحّحه في الخانة أعلاه",weak:"كلمة السر الجديدة يجب أن تكون 8 أحرف على الأقل",taken:"اختر كلمة سر أخرى، هذه غير متاحة",rate:"محاولات كثيرة. انتظر 10 دقائق",legacy:"هذا الحساب مشترك. سجّل حسابك الجديد أولاً بالزر الأول",pw:"كلمة سر النشر الحالية غير صحيحة",net:"تعذّر الاتصال بالإنترنت",nofn:"قاعدة البيانات تحتاج تحديث"})[m]||"تعذّر تنفيذ الطلب"}
+function pubRegErr(e){const m=e&&e.message;return({cfg:"أكمل الرابط والمفتاح العام أولاً",code:"رمز الدعوة غير صحيح أو منتهي — اطلب رمزاً جديداً من المشرف",weak:"كلمة السر الجديدة يجب أن تكون 8 أحرف على الأقل",taken:"اختر كلمة سر أخرى، هذه غير متاحة",rate:"محاولات كثيرة. انتظر 10 دقائق",legacy:"هذا الحساب مشترك. سجّل حسابك الجديد أولاً بالزر الأول",pw:"كلمة سر النشر الحالية غير صحيحة",net:"تعذّر الاتصال بالإنترنت",nofn:"قاعدة البيانات تحتاج تحديث"})[m]||"تعذّر تنفيذ الطلب"}
 function pubNewPw(){const n1=($("#pr_n1")||{}).value||"",n2=($("#pr_n2")||{}).value||"";if(n1.length<8){toast("كلمة السر الجديدة يجب أن تكون 8 أحرف على الأقل");return null}if(n1!==n2){toast("كلمتا السر غير متطابقتين");return null}return n1}
 A.pubReg=async()=>{const n1=pubNewPw();if(!n1)return;const code=(($("#pr_code")||{}).value||"")||pubCfg().pw||"";if(!code){toast("اكتب رمز الدعوة في خانته");return}
  if(!confirm("إنشاء حساب محفظ جديد بكلمة سر خاصة؟ طلابك سيُنشرون في حسابك أنت فقط. احفظ كلمة السر الجديدة جيداً."))return;
@@ -2402,7 +2403,7 @@ A.t2In=async()=>{const em=(($("#t2_em")||{}).value||"").trim(),pw=(($("#t2_pw")|
 A.t2Out=()=>{if(!confirm("تسجيل الخروج من الحساب على هذا الجهاز؟"))return;t2Save(null);render(true)};
 A.pubEnter=async()=>{const n=(($("#pr_nm")||{}).value||"").replace(/\s+/g," ").trim(),pw=(($("#pr_pw")||{}).value||"");if(n.length<2){toast("اكتب اسمك (حرفان على الأقل)");return}if(pw.length<6){toast("كلمة السر 6 أحرف على الأقل");return}
  const S=n.toLowerCase()+"|"+pw;
- try{const r=await pubRaw("teacher_enter",{p_code:DEF_CODE,p_name:n,p_secret:S});const c=pubCfg();c.pw=S;c.name=r.name||n;pubSave(c);toast(r.mode=="created"?"تم إنشاء حسابك ✅":"تم تسجيل الدخول ✅",null,4000);render(true)}catch(e){const m=e&&e.message;toast(m=="login"?"كلمة السر غير صحيحة لهذا الاسم، أو الاسم مستخدم":m=="name"?"اكتب اسمك (حرفان على الأقل)":m=="weak"?"كلمة السر قصيرة":pubRegErr(e),null,6000)}};
+ try{const r=await pubRaw("teacher_enter",{p_code:(($("#pr_inv")||{}).value||"").trim(),p_name:n,p_secret:S});const c=pubCfg();c.pw=S;c.name=r.name||n;pubSave(c);toast(r.mode=="created"?"تم إنشاء حسابك ✅":"تم تسجيل الدخول ✅",null,4000);render(true)}catch(e){const m=e&&e.message;toast(m=="login"?"كلمة السر غير صحيحة لهذا الاسم، أو الاسم مستخدم":m=="name"?"اكتب اسمك (حرفان على الأقل)":m=="weak"?"كلمة السر قصيرة":pubRegErr(e),null,6000)}};
 A.pubEye=()=>{document.querySelectorAll('[data-c="pubp"],#pr_code,#pr_n1,#pr_n2').forEach(e=>{e.type=e.type==="password"?"text":"password"})};
 A.pubChg=async()=>{const n1=pubNewPw();if(!n1)return;
  try{await tRpc("teacher_change_secret",{p_new_secret:n1});const c=pubCfg();c.pw=n1;pubSave(c);toast("تم تغيير كلمة السر ✅",null,5000);render(true)}catch(e){toast(e&&e.message=="other"?"سجّل حسابك الجديد أولاً (الحساب المشترك لا يمكن تغيير كلمة سره)":(e&&e.message=="pw"?pubRegErr(e):tErr(e)),null,6000)}};
