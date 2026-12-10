@@ -362,7 +362,17 @@ html .qc .ac p{font-size:17px;line-height:1.7;margin:0 0 6px}
 html .qc .ac button{min-height:36px}
 </style>
 <link rel="manifest" href="parent.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="حلقتي"><meta name="apple-mobile-web-app-status-bar-style" content="default"><style>.rxb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.rxc{border:1px solid rgba(128,128,128,.4);background:rgba(255,255,255,.92);color:#222;border-radius:18px;min-height:34px;min-width:46px;font-size:14px;padding:0 10px;cursor:pointer}.rxc.on{background:#E6F2EC;border-color:#1F6B4F;color:#1F6B4F;font-weight:700}.dsep{align-self:center;text-align:center;margin:10px 0 4px;width:100%}.dsep span{display:inline-block;background:rgba(31,107,79,.12);color:#1F6B4F;border-radius:12px;padding:3px 12px;font-size:12px}
-</style></head><body><div id="app"><div class="top" id="top"><header><img src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
+</style><style id="taste-2026-12-10">
+/* Impeccable+Taste 2026-12-10: hover خفيف + حلقة تركيز موحدة + دخول ناعم مرة واحدة */
+@media(hover:hover){
+ .btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2.5px solid var(--gold,#C2953F);outline-offset:2px}
+@keyframes tasteIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#app{animation:tasteIn .42s ease both}
+@media(prefers-reduced-motion:reduce){#app{animation:none}}
+</style>
+</head><body><div id="app"><div class="top" id="top"><header><img src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
 <script>
 "use strict";
 const URL_="https://tcvlffipaxrxvlmaliaq.supabase.co",KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b";
@@ -1257,5 +1267,6 @@ var mo=new MutationObserver(onChange);mo.observe(root,{childList:true,subtree:tr
 last="";onChange([{target:root}]);
 }catch(e){}})();
 </script><script>if("serviceWorker" in navigator)window.addEventListener("load",function(){try{navigator.serviceWorker.register("parent-sw.js",{scope:"./parent.html"}).catch(function(){})}catch(e){}});</script></body></html>
+
 
 
