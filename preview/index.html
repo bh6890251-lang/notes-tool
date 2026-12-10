@@ -1173,7 +1173,7 @@ function normalize(x){ /* fill missing fields of a new-format state */
 const saveLater=debounce(()=>saveNow(),350);
 function saveNow(){
  if(!S||window.__nosave)return true;S.mod=Date.now();
- try{localStorage.setItem(KEY,JSON.stringify(S));if(saveFail){saveFail=false;renderBars()}snapLater();return true}
+ try{localStorage.setItem(KEY,JSON.stringify(S));if(saveFail){saveFail=false;renderBars()}snapLater();try{bkLater()}catch(e){}return true}
  catch(e){saveFail=true;renderBars();idbPut("n-latest",{t:Date.now(),n:S.students.length,d:JSON.stringify(S)}).catch(()=>{});
   if(!saveNow.warned){saveNow.warned=true;storageFullModal()}return false}}
 function sv(){saveLater();try{apKick()}catch(e){}}
@@ -2909,6 +2909,7 @@ function vSettings(){const d=lastBackupDays(),inSw=location.protocol.startsWith(
  if(S.theme==="wa"||S.theme==="sk"){h+='<div class="sech">البيانات والنسخ</div><div class="card"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 016.5 3h9L19 6.5v11A1.5 1.5 0 0117.5 19h-11A1.5 1.5 0 015 17.5v-13z"/><path d="M8 3.5V8h7V3.5"/><path d="M8 19v-6.5h8V19"/></svg> النسخ والتصدير</b><div class="mu">نسخة كاملة بصيغة JSON: احفظها لنفسك أو أرسلها لمعلم آخر، وعند الاستيراد تُدمج البيانات دون حذف شيء.</div><button type="button" class="btn au w" style="margin-top:8px" data-a="bkShare"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 016.5 3h9L19 6.5v11A1.5 1.5 0 0117.5 19h-11A1.5 1.5 0 015 17.5v-13z"/><path d="M8 3.5V8h7V3.5"/><path d="M8 19v-6.5h8V19"/></svg> حفظ / مشاركة نسخة</button><div class="bgrid" style="margin-top:6px"><button type="button" class="btn s" data-a="impFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11m0 0l4.5-4.5M12 14.5L7.5 10"/><path d="M4.5 20h15"/></svg> استيراد ملف</button><button type="button" class="btn s" data-a="snapOpen">🕘 النسخ التلقائية</button></div><div class="bgrid" style="margin-top:6px"><button type="button" class="btn" data-a="shareHalaqa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تصدير الحلقة</button><button type="button" class="btn s" data-a="impFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11m0 0l4.5-4.5M12 14.5L7.5 10"/><path d="M4.5 20h15"/></svg> استيراد ودمج</button></div></div>';}
  else{h+='<div class="sech">البيانات والنسخ</div><div class="card"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 016.5 3h9L19 6.5v11A1.5 1.5 0 0117.5 19h-11A1.5 1.5 0 015 17.5v-13z"/><path d="M8 3.5V8h7V3.5"/><path d="M8 19v-6.5h8V19"/></svg> النسخ الاحتياطي</b><div class="mu">'+(d===null?"لم تحفظ نسخة بعد.":"آخر نسخة قبل "+d+" يوم.")+' بياناتك على هذا الجهاز فقط.</div><button type="button" class="btn au w" style="margin-top:8px" data-a="bkShare"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 016.5 3h9L19 6.5v11A1.5 1.5 0 0117.5 19h-11A1.5 1.5 0 015 17.5v-13z"/><path d="M8 3.5V8h7V3.5"/><path d="M8 19v-6.5h8V19"/></svg> حفظ / مشاركة نسخة</button><div class="bgrid" style="margin-top:6px"><button type="button" class="btn s" data-a="impFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11m0 0l4.5-4.5M12 14.5L7.5 10"/><path d="M4.5 20h15"/></svg> استيراد ملف</button><button type="button" class="btn s" data-a="snapOpen">🕘 النسخ التلقائية</button></div></div>';
  h+='<div class="card"><b>👥 الحلقة الكاملة بين الأجهزة / المعلمين</b><div class="mu">صدّر ملف الحلقة وأرسله لمعلم آخر. عند الاستيراد تظهر خلاصة الفروق ثم يُدمج حسب هوية الطالب وآخر تعديل، دون حذف شيء.</div><div class="bgrid" style="margin-top:8px"><button type="button" class="btn" data-a="shareHalaqa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تصدير الحلقة</button><button type="button" class="btn s" data-a="impFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11m0 0l4.5-4.5M12 14.5L7.5 10"/><path d="M4.5 20h15"/></svg> استيراد ودمج</button></div></div>';}
+ h+=bkCard();
  if(S.mig&&!nomig)h+='<div class="card"><b>↩️ الترحيل من النسخة القديمة</b><div class="mu">'+S.mig.rep.students+" طالب، "+S.mig.rep.records+' سجل. بياناتك القديمة (halaqa2) ما زالت محفوظة كما هي.</div><button type="button" class="btn s rd" style="margin-top:8px" data-a="undoMig">التراجع عن الترحيل</button></div>';
  if(nomig)h+='<div class="card"><b>↩️ تم التراجع عن الترحيل</b><div class="mu">بياناتك القديمة سليمة. يمكنك إعادة الترحيل متى شئت.</div><button type="button" class="btn s" style="margin-top:8px" data-a="redoMig">إعادة الترحيل</button></div>';
  h+='<div class="sech">الأمان والمظهر</div><div class="card"><b>🔐 الرقم السري</b><div class="mu">'+(S.pin?"مفعّل ("+S.pin.len+" أرقام). يُطلب عند فتح التطبيق وبعد 5 دقائق من الغياب. نسيانه يعني الاستعادة من نسخة احتياطية. القفل يمنع العبث العادي، وليس حماية كاملة.":"غير مفعّل. اختياري، من 4 إلى 6 أرقام. القفل يمنع العبث العادي، وليس حماية كاملة.")+'</div><div class="bgrid'+(S.pin?"":" one")+'" style="margin-top:8px"><button type="button" class="btn" data-a="pinSet">'+(S.pin?"تغيير الرقم":"تفعيل الرقم")+"</button>"+(S.pin?'<button type="button" class="btn s" data-a="pinOff">إيقاف</button>':"")+"</div></div>";
@@ -3232,7 +3233,53 @@ function onChange(recs){if(busy)return;try{avatars()}catch(x){}var real=false;fo
 var mo=new MutationObserver(onChange);mo.observe(root,{childList:true,subtree:true});
 last="";onChange([{target:root}]);
 }catch(e){}})();
-</script></body></html>
+</script><script>
+/* ===== Server backup (2026-12-10, audit item 5): encrypted server copy + second-device warning ===== */
+const BKTS="prev_halaqa3_bkts",BKDEV="prev_halaqa3_dev",BKDIRTY="prev_halaqa3_bkdirty";
+function bkDevId(){let d="";try{d=localStorage.getItem(BKDEV)||"";if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem(BKDEV,d)}}catch(e){d="web"}return d}
+async function bkKey(){const c=pubCfg();let base=c.pw||"";if(!base){const s=t2Ses();base="t2:"+((s&&s.em)||"u")}
+ const km=await crypto.subtle.importKey("raw",new TextEncoder().encode("halaqa-bk1|"+base),{name:"PBKDF2"},false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt:new TextEncoder().encode("halaqa-bk1"),iterations:6000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+const bkB64=a=>{const u=new Uint8Array(a);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const bkUnb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function bkEnc(txt){const k=await bkKey(),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(txt));return "v1."+bkB64(iv)+"."+bkB64(ct)}
+async function bkDec(p){const m=/^v1\.([A-Za-z0-9+/=]+)\.([A-Za-z0-9+/=]+)$/.exec(p||"");if(!m)throw new Error("fmt");const k=await bkKey();const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:bkUnb64(m[1])},k,bkUnb64(m[2]));return new TextDecoder().decode(pt)}
+async function bkPush(force){try{
+ if(typeof S==="undefined"||!S||!S.students)return;
+ if(!pubReady(pubCfg()))return;
+ const now=Date.now();let last=0;try{last=+localStorage.getItem(BKTS)||0}catch(e){}
+ if(!force&&now-last<30*60*1000)return;
+ const payload=await bkEnc(JSON.stringify(S));
+ await tRpc("teacher_state_backup_save",{p_payload:payload,p_device:bkDevId(),p_version:"v3-preview"});
+ try{localStorage.setItem(BKTS,""+now);localStorage.removeItem(BKDIRTY)}catch(e){}
+}catch(e){try{localStorage.setItem(BKDIRTY,"1")}catch(e2){}}}
+const bkLater=debounce(()=>{bkPush(false)},4000);
+async function bkCheck(){try{
+ if(!pubReady(pubCfg()))return;
+ let dirty=false;try{dirty=!!localStorage.getItem(BKDIRTY)}catch(e){}
+ if(dirty)bkPush(true);
+ const j=await tRpc("teacher_state_backup_get");if(!j||!j.ok)return;
+ if(j.device&&j.device!==bkDevId()){
+  if(document.getElementById("bkWarn"))return;
+  try{if(sessionStorage.getItem("bkWarnOff"))return}catch(e){}
+  const d=document.createElement("div");d.id="bkWarn";d.className="card ab";
+  d.innerHTML='<b>تنبيه: نسخة من جهاز آخر</b><div class="mu">آخر نسخة على الخادم رُفعت من جهاز مختلف ('+esc(j.device)+') بتاريخ '+new Date(j.updated_at).toLocaleString("ar")+'. إن كان هذا جهازًا جديدًا، استعد النسخة قبل تسجيل درجات جديدة حتى لا تكتب أقدم فوق أحدث.</div><div class="bgrid" style="margin-top:6px"><button type="button" class="btn" data-a="bkRestore">استعادة النسخة</button><button type="button" class="btn s" data-a="bkWarnX">تجاهل</button></div>';
+  const m=document.getElementById("main")||document.getElementById("app");if(m)m.insertBefore(d,m.firstChild);
+ }}catch(e){}}
+function bkCard(){const c=pubCfg();if(!pubReady(c))return "";
+ let st="لم تُرفع نسخة من هذا الجهاز بعد.";try{const t=+localStorage.getItem(BKTS)||0;if(t)st="آخر رفع من هذا الجهاز: "+new Date(t).toLocaleString("ar")}catch(e){}
+ return '<div class="card"><b>☁️ النسخة الخادمية المشفرة</b><div class="mu">نسخة مشفرة على الخادم تُرفع تلقائيًا أثناء العمل (كل ٣٠ دقيقة على الأكثر). تُفك بكلمة سر النشر أو حسابك فقط. '+st+'</div><div class="bgrid" style="margin-top:8px"><button type="button" class="btn" data-a="bkNow">رفع نسخة الآن</button><button type="button" class="btn s" data-a="bkRestore">استعادة من الخادم</button></div></div>'}
+A.bkNow=async()=>{try{toast("جارٍ رفع النسخة…",null,2500);await bkPush(true);toast("تم رفع النسخة المشفرة ✅",null,4000)}catch(e){toast(tErr(e),null,5000)}};
+A.bkRestore=async()=>{try{
+ const j=await tRpc("teacher_state_backup_get");if(!j||!j.ok){toast("لا توجد نسخة على الخادم بعد",null,4000);return}
+ if(!confirm("استبدال بيانات هذا الجهاز بالنسخة الخادمية المؤرخة "+new Date(j.updated_at).toLocaleString("ar")+" (الجهاز: "+j.device+")؟ لا يمكن التراجع بعد الاستبدال."))return;
+ const obj=JSON.parse(await bkDec(j.payload));if(!obj||!obj.students)throw new Error("fmt");
+ localStorage.setItem(KEY,JSON.stringify(obj));location.reload();
+}catch(e){toast(e&&e.message=="fmt"?"النسخة غير صالحة":"تعذّرت الاستعادة — تأكد من كلمة السر أو الحساب",null,5000)}};
+A.bkWarnX=()=>{const d=document.getElementById("bkWarn");if(d)d.remove();try{sessionStorage.setItem("bkWarnOff","1")}catch(e){}};
+window.addEventListener("load",()=>{setTimeout(bkCheck,7000);setTimeout(()=>bkPush(false),25000)});
+</script>
+</body></html>
 
 
 
