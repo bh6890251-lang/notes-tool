@@ -128,7 +128,7 @@ async function signup(email,pw){return api("/auth/v1/signup",{email,password:pw}
 async function signin(email,pw){return api("/auth/v1/token?grant_type=password",{email,password:pw})}
 async function rpc(fn,args,token){return api("/rest/v1/rpc/"+fn,args,token)}
 async function ensureSession(email,pw){
-  try{const s=await signup(email,pw);if(s.access_token)return s;}catch(e){if(!/already|registered|exists|user/i.test(JSON.stringify(e)))throw e}
+  try{const s=await signup(email,pw);if(s.access_token)return s;if(s&&(s.id||s.user)){const e2=new Error("confirm_email");e2.code="confirm_email";throw e2}}catch(e){if(e&&e.code==="confirm_email")throw e;if(!/already|registered|exists|user/i.test(JSON.stringify(e)))throw e}
   return await signin(email,pw);
 }
 function saveSession(s){try{localStorage.setItem("t2_session",JSON.stringify({access_token:s.access_token,refresh_token:s.refresh_token,at:Date.now()}))}catch(e){}}
@@ -137,10 +137,11 @@ function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
 function showOk(mode,res,name){
   $("formCard").hidden=true;$("okCard").hidden=true;document.getElementById("tabs").style.display="none";
   const t=$("okTitle"),m=$("okMsg"),meta=$("okMeta");
-  if(mode==="created"){t.textContent="تم إنشاء حلقتك 🎉";m.textContent="أهلًا بك يا "+(name||"")+". أُنشئت لك حلقة جديدة فارغة — أضف طلابك وابدأ."}
+  if(mode==="confirm"){t.textContent="تفقد بريدك الإلكتروني 📬";m.textContent="أرسلنا رابط تأكيد إلى بريدك. افتح الرابط ثم عد وسجّل دخولك من تبويب «دخول»."}
+  else if(mode==="created"){t.textContent="تم إنشاء حلقتك 🎉";m.textContent="أهلًا بك يا "+(name||"")+". أُنشئت لك حلقة جديدة فارغة — أضف طلابك وابدأ."}
   else if(mode==="claimed"){t.textContent="تم ربط حسابك ✅";m.textContent="أهلًا بك يا "+(res.name||name||"")+". حلقتك وطلابك كما هم — صرت تدخل الآن ببريدك وكلمة مرورك."}
   else{t.textContent="مرحبًا بعودتك";m.textContent="تم تسجيل دخولك بنجاح."}
-  meta.textContent="circle_id: "+(res.circle_id||"—")+" • teacher_id: "+(res.teacher_id||"—");
+  meta.textContent="";meta.hidden=true;
   $("okCard").hidden=false;$("okCard").scrollIntoView({behavior:"smooth"});
 }
 
@@ -154,7 +155,7 @@ async function doNew(){
     const s=await ensureSession(email,pw);saveSession(s);
     const res=await rpc("t2_bootstrap",{p_name:name},s.access_token);
     showOk(res.mode,res,name);
-  }catch(e){showErr(human(e))}finally{busy(b,false)}
+  }catch(e){if(e&&e.code==="confirm_email")showOk("confirm",{},name);else showErr(human(e))}finally{busy(b,false)}
 }
 async function doIn(){
   clearErr();const email=$("i_email").value.trim(),pw=$("i_pw").value;
@@ -181,6 +182,7 @@ async function doClaim(){
 }
 function human(e){
   const m=(e&&e.message)||"حدث خطأ غير متوقع.";
+  if(/email_not_confirmed|Email not confirmed/i.test(m)||(e&&e.code==="email_not_confirmed"))return"بريدك غير مؤكد بعد. افتح رابط التأكيد الذي أرسلناه إلى بريدك ثم حاول الدخول.";
   if(/Invalid login|invalid_credentials/i.test(m))return"البريد أو كلمة المرور غير صحيحة.";
   if(/already|registered|exists/i.test(m))return"هذا البريد مسجّل من قبل. جرّب «دخول».";
   if(/weak|password/i.test(m))return"كلمة المرور ضعيفة (8 أحرف أو أكثر).";
@@ -196,3 +198,4 @@ $("b_new").onclick=doNew;$("b_in").onclick=doIn;$("b_claim").onclick=doClaim;
 </script>
 </body>
 </html>
+
