@@ -3299,7 +3299,7 @@ async function bkApplyRemote(){try{
  const j=await tRpc("teacher_state_backup_get");if(!j||!j.ok)return;
  const obj=JSON.parse(await bkDec(j.payload));if(!obj||!obj.students)return;
  if((obj.mod||0)<=(S.mod||0))return;
- localStorage.setItem(KEY,JSON.stringify(obj));toast("\u062a\u0645\u062a \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629 \u0645\u0646 \u062c\u0647\u0627\u0632\u0643 \u0627\u0644\u0622\u062e\u0631",null,3000);setTimeout(()=>location.reload(),900)
+ localStorage.setItem(KEY,JSON.stringify(obj));window.__nosave=true;toast("\u062a\u0645\u062a \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629 \u0645\u0646 \u062c\u0647\u0627\u0632\u0643 \u0627\u0644\u0622\u062e\u0631",null,3000);setTimeout(()=>location.reload(),900)
 }catch(e){}}
 function bkSyncBanner(j){if(document.getElementById("bkSync"))return;const d=document.createElement("div");d.id="bkSync";d.className="card ab";
  d.innerHTML='<b>\u062a\u062d\u062f\u064a\u062b \u0645\u0646 \u062c\u0647\u0627\u0632 \u0622\u062e\u0631</b><div class="mu">'+esc(j.device||"")+' \u062d\u0641\u0638 \u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0623\u062d\u062f\u062b.</div><div class="bgrid" style="margin-top:6px"><button type="button" class="btn" data-a="bkSyncNow">\u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0622\u0646</button><button type="button" class="btn s" data-a="bkSyncX">\u0644\u0627\u062d\u0642\u064b\u0627</button></div>';
