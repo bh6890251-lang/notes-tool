@@ -3133,7 +3133,7 @@ function rwDraw(){const cv=document.getElementById(RW.id);if(!cv)return;const c=
  for(let k=1;k<=Math.floor(mid/gap);k++){const x=mid+k*gap;c.fillStyle=WVF;c.fillRect(x-1.5,cy-2,3,4)}
  c.fillStyle=WVY;c.fillRect(mid-1,2,2,H-18);c.beginPath();c.arc(mid,3,3,0,7);c.arc(mid,H-16,3,0,7);c.fill()}
 
-async function ttGetBlob(id){const j=await tRpc("teacher_tilawa_audio",{p_id:id},120000);if(!j.audio)return null;return wvB64Blob(j.audio)}
+async function ttGetBlob(id){const j=await tRpc("teacher_tilawa_audio",{p_id:id},120000);if(j.audio_path){const b=await tStBlob(j.audio_path);if(b)return b}if(!j.audio)return null;return wvB64Blob(j.audio)}
 A.ttPlay=el=>wvPlay(el.dataset.id,ttGetBlob);
 
 /* ===== v5 teacher: day separators, reactions, attach audio file ===== */
@@ -3158,7 +3158,7 @@ A.ttAtt=()=>{if(TT.sending)return;const i=document.getElementById("ttfi");if(i)i
   const bl=new Blob([f],{type:ty});const d=Math.round(await wvFileDur(bl));if(!d){toast("تعذّر قراءة الملف الصوتي",null,3000);return}if(d>1300){toast("الملف أطول من ٢١ دقيقة",null,3000);return}
   if(!confirm("إرسال هذا الملف الصوتي ("+ttDur(d)+") إلى ولي الأمر؟"))return;
   if(TT.sending)return;TT.sending=true;toast("جاري رفع الملف...",null,60000);
-  try{const a=await ttB64(bl);await tRpc("teacher_tilawa_send_audio",{p_parent_id:TT.pid,p_student_id:TT.sid,p_audio:a,p_dur:Math.max(1,d),p_client_id:"t"+Date.now()+Math.random().toString(36).slice(2,8)},180000);TT.sending=false;toast("تم الإرسال",null,2500);TT.sig="";await ttPull(false);const el=$("#ttmsgs");if(el)el.scrollTop=el.scrollHeight}
+  try{await ttSendAudioSt(bl,d);TT.sending=false;toast("تم الإرسال",null,2500);TT.sig="";await ttPull(false);const el=$("#ttmsgs");if(el)el.scrollTop=el.scrollHeight}
   catch(e){TT.sending=false;toast("تعذّر رفع الملف، حاول مرة أخرى",null,4000)}}})();
 
 /* ===== v6 teacher: follow-up board (تنتظر ردك، تلاوات الأسبوع، نشاط الأولياء بألوان) ===== */
@@ -3309,6 +3309,13 @@ async function bxAskPw(title,twice){const r=await modal({title,html:'<input id="
  if(d.p1.length<4){toast("كلمة السر 4 أحرف على الأقل",null,4000);return bxAskPw(title,twice)}
  if(twice&&d.p1!==d.p2){toast("كلمتا السر غير متطابقتين",null,4000);return bxAskPw(title,twice)}
  return d.p1}
+</script>
+<script>
+/* ===== item 13 (2026-12-10): tilawa audio via Supabase Storage (fallback: legacy base64) ===== */
+async function tStH(){const c=pubCfg();const h={apikey:c.key,Authorization:"Bearer "+c.key};if(t2Active()){try{h.Authorization="Bearer "+await t2Tok()}catch(e){}}return h}
+async function tStUp(bl){const c=pubCfg();const p=crypto.randomUUID()+"/"+crypto.randomUUID()+".webm";const h=await tStH();h["Content-Type"]=bl.type||"audio/webm";const r=await fetch(pubUrl(c.url)+"/storage/v1/object/tilawa-audio/"+p,{method:"POST",headers:h,body:bl});if(!r.ok)throw new Error("up");return p}
+async function tStBlob(p){const c=pubCfg();const h=await tStH();const r=await fetch(pubUrl(c.url)+"/storage/v1/object/tilawa-audio/"+p,{headers:h});if(!r.ok)return null;return r.blob()}
+async function ttSendAudioSt(bl,d){const cid="t"+Date.now()+Math.random().toString(36).slice(2,8);try{const p=await tStUp(bl);await tRpc("teacher_tilawa_send_audio_v2",{p_parent_id:TT.pid,p_student_id:TT.sid,p_path:p,p_dur:Math.max(1,d),p_client_id:cid},90000)}catch(e){const a=await ttB64(bl);await tRpc("teacher_tilawa_send_audio",{p_parent_id:TT.pid,p_student_id:TT.sid,p_audio:a,p_dur:Math.max(1,d),p_client_id:cid},180000)}}
 </script>
 </body></html>
 
