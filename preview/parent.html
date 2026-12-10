@@ -1109,8 +1109,6 @@ const IDB={db:null,op(){return this.db||(this.db=new Promise((res,rej)=>{try{con
  async get(k){try{const d=await this.op();return await new Promise(res=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch(e){return undefined}},
  async set(k,v){try{const d=await this.op();return await new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false)})}catch(e){return false}},
  async del(k){try{const d=await this.op();return await new Promise(res=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").delete(k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}catch(e){return false}}};
-async function tlASave(id,v){try{await IDB.set("tla:"+id,v);const ix=(await IDB.get("tlai"))||[];if(ix.indexOf(id)<0)ix.push(id);while(ix.length>40){await IDB.del("tla:"+ix.shift())}await IDB.set("tlai",ix)}catch(e){}}
-async function tlAGet(id){try{let v=await IDB.get("tla:"+id);if(!v)v=await IDB.get("tlb:"+id);if(!v)return null;return typeof v=="string"?v:URL.createObjectURL(v)}catch(e){return null}}
 TL.q=[];TL.fb=false;
 async function tlQLoad(){TL.q=(await IDB.get("tlq:"+th()))||[]}
 async function tlQSave(){await IDB.set("tlq:"+th(),TL.q.map(x=>({cid:x.cid,sid:x.sid,kind:x.kind,body:x.body,blob:x.blob,dur:x.dur,t:x.t})))}
@@ -1152,13 +1150,13 @@ tlLoad=async function(quiet){const sid=TL.sid;if(!sid||!TOKEN)return;const prev=
  await _tlLoad0(quiet);
  if(TL.sid===sid&&TL.loaded&&TL.items.length&&TL.okAt!==-1){IDB.set("tlc:"+th()+":"+sid,{t:Date.now(),items:TL.items.slice(-60)});tlPre()}};
 async function tlPre(){if(TL.pre||navigator.onLine===false)return;TL.pre=true;try{const L=TL.items.filter(x=>x.kind=="audio"&&x.has_audio!==false).slice(-6).reverse();for(const m of L){if(TL.au[m.id])continue;const c=await IDB.get("tla:"+m.id);if(c){TL.au[m.id]=c;continue}
-  const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:m.id});if(j&&j.audio_path){const b=await tlStBlob(j.audio_path);if(b){TL.au[m.id]=URL.createObjectURL(b);await tlASave(m.id,b)}}else if(j&&j.audio){TL.au[m.id]=j.audio;await tlASave(m.id,j.audio)}}}catch(e){}TL.pre=false}
+  const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:m.id});if(j&&j.audio_path){const b=await tlStBlob(j.audio_path);if(b)TL.au[m.id]=URL.createObjectURL(b)}else if(j&&j.audio){TL.au[m.id]=j.audio;await IDB.set("tla:"+m.id,j.audio);const ix=(await IDB.get("tlai"))||[];ix.push(m.id);while(ix.length>40){await IDB.del("tla:"+ix.shift())}await IDB.set("tlai",ix)}}}catch(e){}TL.pre=false}
 const _drawTl=drawTl;
 drawTl=function(){const first=TL.sid!==ST.sid;_drawTl();if(first)tlCache();tlQLoad().then(()=>{tlPaint(true);tlFlush()})};
 async function tlCache(){const sid=TL.sid;const c=await IDB.get("tlc:"+th()+":"+sid);if(c&&TL.sid===sid&&!TL.loaded){TL.items=c.items||[];TL.loaded=true;tlPaint(true)}}
 tlPlay=async function(id){if(TL.play==id&&TL.aud){TL.aud.pause();return}
- try{let u=TL.au[id];if(!u&&!/^local:/.test(id)){u=await tlAGet(id);if(u)TL.au[id]=u}
-  if(!u){const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:id});if(j&&j.audio_path){const b=await tlStBlob(j.audio_path);if(!b)throw 0;u=TL.au[id]=URL.createObjectURL(b);tlASave(id,b)}else{if(!j.audio)throw 0;u=TL.au[id]=j.audio;IDB.set("tla:"+id,u)}}
+ try{let u=TL.au[id];if(!u&&!/^local:/.test(id)){u=await IDB.get("tla:"+id);if(u)TL.au[id]=u}
+  if(!u){const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:id});if(j&&j.audio_path){const b=await tlStBlob(j.audio_path);if(!b)throw 0;u=TL.au[id]=URL.createObjectURL(b)}else{if(!j.audio)throw 0;u=TL.au[id]=j.audio;IDB.set("tla:"+id,u)}}
   if(TL.aud)TL.aud.pause();const a=new Audio(u);TL.aud=a;TL.play=id;const done=()=>{if(TL.play==id){TL.play=null;TL.aud=null;tlPaint()}};a.onended=done;a.onpause=done;await a.play();tlPaint()}
  catch(e){TL.play=null;tlPaint();toast(navigator.onLine===false?"هذا التسجيل غير محفوظ بعد. افتحه مرة وأنت متصل":"تعذّر تشغيل التسجيل")}};
 /* announcements cache */
@@ -1225,9 +1223,9 @@ function rwDraw(){const cv=document.getElementById(RW.id);if(!cv)return;const c=
 const _tlMsgH3=tlMsgH;
 tlMsgH=function(m){if(m.kind!="audio")return _tlMsgH3(m);const me=m.from=="parent";const st=m.local?(m.prog>=0&&m.prog<1?"🕓 جاري الإرسال "+Math.round(m.prog*100)+"٪":(navigator.onLine===false?"🕓 بانتظار الإنترنت":"🕓 جاري الإرسال...")):chWhen(m.created_at);return'<div class="chb '+(me?"me":"th")+'">'+wvH(m.id,m.dur_s,"tlPlay")+'<small>'+st+'</small></div>'};
 async function tlGetBlob(id){if(/^local:/.test(id)){const it=TL.q.find(x=>"local:"+x.cid==id);return it?it.blob:null}
- let b=await IDB.get("tlb:"+id);if(b&&b.size)return b;const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:id});if(j&&j.audio_path){b=await tlStBlob(j.audio_path);if(!b)return null}else{if(!j.audio)return null;b=wvB64Blob(j.audio)}await IDB.set("tlb:"+id,b);const ix=(await IDB.get("tlbi"))||[];ix.push(id);while(ix.length>12)await IDB.del("tlb:"+ix.shift());await IDB.set("tlbi",ix);return b}
+ let b=await IDB.get("tlb:"+id);if(b&&b.size)return b;const c0=await IDB.get("tla:"+id);if(c0){const bc=typeof c0=="string"?wvB64Blob(c0):c0;if(bc&&bc.size)return bc}const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:id});if(j&&j.audio_path){b=await tlStBlob(j.audio_path);if(!b)return null}else{if(!j.audio)return null;b=wvB64Blob(j.audio)}await IDB.set("tlb:"+id,b);const ix=(await IDB.get("tlbi"))||[];ix.push(id);while(ix.length>24)await IDB.del("tlb:"+ix.shift());await IDB.set("tlbi",ix);return b}
 tlPlay=id=>wvPlay(id,tlGetBlob);
-tlPre=async function(){if(TL.pre||navigator.onLine===false)return;TL.pre=true;try{const L=TL.items.filter(x=>x.kind=="audio"&&(x.dur_s||0)<=300).slice(-2).reverse();for(const m of L){if(WV.bl[m.id])continue;const c=await IDB.get("tlb:"+m.id);if(c&&c.size){WV.bl[m.id]=c;continue}const b=await tlGetBlob(m.id);if(b)WV.bl[m.id]=b}}catch(e){}TL.pre=false};
+tlPre=async function(){if(TL.pre||navigator.onLine===false)return;TL.pre=true;try{const L=TL.items.filter(x=>x.kind=="audio"&&(x.dur_s||0)<=900).slice(-4).reverse();for(const m of L){if(WV.bl[m.id])continue;const c=await IDB.get("tlb:"+m.id);if(c&&c.size){WV.bl[m.id]=c;continue}const b=await tlGetBlob(m.id);if(b)WV.bl[m.id]=b}}catch(e){}TL.pre=false};
 const _tlCancel3=tlCancelRec;
 tlCancelRec=function(s){rwStop();_tlCancel3(s)};
 const _tlComposer3=tlComposer;
