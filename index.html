@@ -1316,21 +1316,24 @@ function hwNorm(raw){let d=String(raw||"").replace(/[٠-٩]/g,x=>"٠١٢٣٤٥٦
 function hwSt(id){S.hw=S.hw||{};return S.hw[id]||(S.hw[id]={lvl:2,amt:0})}
 function hwCalc(id){const st=hwSt(id),lvl=HWLVL[st.lvl]?st.lvl:2,base=HWLVL[lvl].b,spd=avgAmt(id,1);
  let amt;if(st.amt>0)amt=st.amt;else{const b=HWBAND[lvl];amt=Math.min(b[1],Math.max(b[0],spd>0?spd:base))}amt=Math.round(amt*4)/4;if(!(amt>0))amt=base;
- let memTxt;const g=sugAy(id);
+ let memTxt;let g=sugAy(id);const cus=(st.csur>=0);
+ if(cus)g={sur:st.csur,fa:Math.max(1,Math.min((+st.cfa>0)?Math.round(+st.cfa):1,AYC[st.csur]))};
  if(g&&g.sur>=0){const st1=(+g.fa>0)?g.fa:1;const ta=endByPages(g.sur,st1,amt);memTxt="حفظ "+SUR[g.sur]+" من آية "+st1+" إلى "+ta+" · "+pgf(amt)}
  else memTxt="حفظ "+pgf(amt)+" (لم يُحدَّد الموضع بعد)";
  let revTxt;const Pp=pendRev(id);
  if(Pp)revTxt="مراجعة "+SUR[Pp.sur]+" (باقي "+pgf(Math.max(0.25,Math.round((Pp.T-Pp.run)*4)/4))+")";
  else{const r2=avgAmt(id,2);revTxt="مراجعة "+pgf(r2>0?r2:base)+" من المحفوظ الأخير"}
- return{lvl,amt,base,spd,memTxt,revTxt,ov:st.amt>0}}
+ return{lvl,amt,base,spd,memTxt,revTxt,ov:st.amt>0,cus:cus}}
 function hwMsg(s){const c=hwCalc(s.id);
  return["السلام عليكم ورحمة الله وبركاته، ولي أمر الطالب "+fnm(s)+"،","واجب الغد من "+(S.hl||"الحلقة")+":","📖 "+c.memTxt,"🔁 "+c.revTxt,"","نرجو متابعته في الحفظ والمراجعة، وجزاكم الله خيراً."].join("\n")}
 function hwProf(s){const id=s.id,c=hwCalc(id);
  let h='<div class="card" id="hwcard"><h3>🎯 واجب الغد الشخصي</h3><div class="mu">مقدار يومي حسب مستوى الطالب وسرعته، من الخطة — بلا عشوائية. يمكنك تعديله يدويًا.</div>';
  h+='<div style="margin:10px 0;line-height:1.9"><div>📖 <b>'+esc(c.memTxt)+'</b></div><div>🔁 <b>'+esc(c.revTxt)+'</b></div>';
- h+='<div class="mu">المستوى: '+esc(HWLVL[c.lvl].n)+' · السرعة (متوسط آخر جلسات): '+(c.spd>0?pgf(c.spd):"—")+(c.ov?' · <b>معدّل يدويًا</b>':' تلقائي')+'</div></div>';
+ h+='<div class="mu">المستوى: '+esc(HWLVL[c.lvl].n)+' · السرعة (متوسط آخر جلسات): '+(c.spd>0?pgf(c.spd):"—")+(c.ov?' · <b>معدّل يدويًا</b>':' تلقائي')+(c.cus?' · <b>واجب مخصوص</b>':'')+'</div></div>';
  h+='<div class="row"><div><label>المستوى</label><select data-c="hwLvl" data-id="'+id+'" aria-label="مستوى الطالب">'+[1,2,3].map(v=>'<option value="'+v+'"'+(c.lvl==v?" selected":"")+">"+HWLVL[v].n+" ("+pgf(HWLVL[v].b)+")</option>").join("")+'</select></div>';
  h+='<div><label>تجاوز مقدار الحفظ (صفحات، فاضي = تلقائي)</label><input type="number" inputmode="decimal" min="0" step="0.25" data-c="hwAmt" data-on="input" data-id="'+id+'" value="'+(hwSt(id).amt>0?hwSt(id).amt:"")+'" placeholder="'+c.base+'" aria-label="تجاوز مقدار الحفظ"></div></div>';
+ h+='<div class="mgh" style="margin-top:12px">🖊️ واجب مخصوص (تحديد السورة والآية)</div><div class="row"><div><label>السورة</label><select data-c="hwCusSur" data-id="'+id+'" aria-label="سورة الواجب المخصوص"><option value="-1">— تلقائي (من موضع الطالب) —</option>'+optL(SUR,hwSt(id).csur>=0?hwSt(id).csur:-1)+'</select></div><div><label>من آية رقم</label><input type="number" inputmode="numeric" min="1" data-c="hwCusFa" data-on="input" data-id="'+id+'" value="'+(hwSt(id).cfa>0?hwSt(id).cfa:"")+'" placeholder="1" aria-label="من آية رقم"></div></div><div class="mu">يبدأ الحفظ من السورة والآية المحددتين بدل الاقتراح التلقائي. عدد الصفحات من حقل «تجاوز مقدار الحفظ» أعلاه؛ إن بقي فارغًا يُحسب من المستوى والسرعة. رسالة الواتساب تتضمن المخصوص تلقائيًا.</div>';
+ if(c.cus)h+='<div class="flex" style="margin-top:6px"><button type="button" class="btn s" data-a="hwClrC" data-id="'+id+'">إلغاء الواجب المخصوص</button></div>';
  h+='<div class="flex" style="margin-top:10px"><button type="button" class="btn au" data-a="hwWa" data-id="'+id+'">'+'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 01-12.3 7.4L3.5 20.5l1.6-4.5a8.4 8.4 0 1115.4-4.4z"/></svg>'+' تذكير ولي الأمر (واتساب)</button>';
  if(c.ov)h+='<button type="button" class="btn s" data-a="hwClr" data-id="'+id+'">إلغاء التجاوز</button>';
  h+='</div><div class="mu">يفتح واتساب برسالة جاهزة لولي أمر هذا الطالب (الرقم من حقل «هاتف ولي الأمر» في البيانات الخاصة بملف الطالب). لا إرسال تلقائي.</div></div>';
@@ -1339,6 +1342,9 @@ A.hwWa=el=>{const s=stu(el.dataset.id);if(!s)return;const t=hwMsg(s),n=hwNorm(s.
 A.hwClr=el=>{const st=hwSt(el.dataset.id);st.amt=0;sv();render();toast("عاد المقدار للتلقائي")};
 C.hwLvl=el=>{const st=hwSt(el.dataset.id);st.lvl=+el.value||2;sv();render()};
 C.hwAmt=el=>{const st=hwSt(el.dataset.id);const v=+el.value;st.amt=v>0?v:0;sv()};
+C.hwCusSur=el=>{const st=hwSt(el.dataset.id);st.csur=+el.value;sv();render()};
+C.hwCusFa=el=>{const st=hwSt(el.dataset.id);const v=Math.round(+el.value);st.cfa=v>0?v:0;sv()};
+A.hwClrC=el=>{const st=hwSt(el.dataset.id);st.csur=-1;st.cfa=0;sv();render();toast("عاد الواجب للاقتراح التلقائي")};
 function vProfile(s){const id=s.id,wk=wkKeys(0),mk=moKeys(curMo()),w=st(id,wk),m=st(id,mk),ph=posTxt(id,1),pr=posTxt(id,2),lr=lastRec(id),al=alerts(id),G_=goalOf(id,wkKeys(0)[0]),g=G_.pg,gt_=G_.type;
  const tl=(l,v,c)=>"<div"+(c?' style="grid-column:1/-1"':"")+"><label>"+l+"</label><b>"+v+"</b></div>";
  const t0=(()=>{const a=wkKeys(ui.wkOff)[0];return a})(),days=[0,1,2,3,4,5].map(i=>addDays(t0,i));
@@ -2773,4 +2779,5 @@ b.addEventListener("click",function(){g.classList.remove("c");var i=document.get
 document.addEventListener("focusout",function(e){if(e.target&&e.target.id==="gsq"){setTimeout(function(){var i=document.getElementById("gsq");if(i&&!i.value&&document.activeElement!==i)g.classList.add("c")},300)}})})();
 </script>
 </body></html>
+
 
