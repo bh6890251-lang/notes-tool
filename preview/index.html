@@ -2556,7 +2556,7 @@ function chListH(){const L=CH().list||[];if(!L.length)return'<div class="mu">ل�
 function chMsgsH(){const M=CH().msgs;if(!M.length)return'<div class="mu" style="text-align:center;margin:20px 0">لا توجد رسائل بعد. اكتب أول رسالة.</div>';
  return M.map(m=>'<div class="chb '+(m.from=="teacher"?"me":"th")+'"'+(m.id?' data-mid="'+esc(m.id)+'"':"")+'><div style="white-space:pre-wrap">'+esc(m.body)+'</div><div class="chtm">'+chWhen(m.created_at)+"</div>"+rxH(m)+"</div>").join("")}
 function chCard(){const C=CH();if(TT.open)return ttOpenH();
- if(!window.__chT)window.__chT=setInterval(chTick,10000);
+ if(!window.__chT)window.__chT=setInterval(chTick,30000)/* item 12 (2026-12-10): chat poll 10s->30s, less data+battery */;
  if(C.list===null&&!C.busy&&!C.err)setTimeout(()=>chLoadList(),0);
  if(C.open){return'<div class="card chcard"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><button type="button" class="btn s" data-a="chBack">‹ رجوع</button><b style="flex:1;text-align:center">'+esc(C.name)+'</b><button type="button" class="btn s" data-a="chBlk" data-id="'+esc(C.open)+'" aria-label="حظر أو إلغاء حظر">🚫</button></div>'+(C.err?'<div class="bar err">'+esc(C.err)+"</div>":"")+'<div id="chmsgs" class="chmsgs">'+chMsgsH()+'</div><textarea id="chd" class="chd" rows="2" maxlength="2000" placeholder="اكتب رسالتك..." data-c="chd" data-on="input" aria-label="رسالة">'+esc(C.draft)+'</textarea><button type="button" class="btn w" data-a="chSend"'+(C.sending?" disabled":"")+">"+(C.sending?"جاري الإرسال...":"إرسال")+"</button></div>"}
  return anCard()+ttCard()+'<div class="card chcard"><div class="flex" style="justify-content:space-between"><b>✉️ محادثات أولياء الأمور</b><button type="button" class="btn s" data-a="chRef"'+(C.busy?" disabled":"")+">"+(C.busy?"جاري التحميل...":"🔄 تحديث")+"</button></div>"+(C.err?'<div class="bar err">'+esc(C.err)+"</div>":"")+'<div id="chlist" class="chlist">'+(C.list===null&&!C.err?'<div class="mu">جاري التحميل...</div>':chListH())+"</div></div>"}
@@ -3295,6 +3295,7 @@ A.bkWarnX=()=>{const d=document.getElementById("bkWarn");if(d)d.remove();try{ses
 window.addEventListener("load",()=>{setTimeout(bkCheck,7000);setTimeout(()=>bkPush(false),25000)});
 </script>
 </body></html>
+
 
 
 
