@@ -2432,7 +2432,7 @@ async function tRpc(fn,args,ms){const c=pubCfg();if(!pubReady(c))throw new Error
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);let r,j;
  try{r=await fetch(pubUrl(c.url)+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(Object.assign({p_secret:c.pw},args||{})),signal:ctl.signal})}catch(e){clearTimeout(tm);throw new Error("net")}
  clearTimeout(tm);j=await r.json().catch(()=>null);
- if(!r.ok||!j||j.ok===false){const m=((j&&j.message)||"")+"";throw new Error(/forbidden/.test(m)?"pw":/Could not find the function|schema cache/i.test(m)?"nofn":"other")}
+ if(!r.ok||!j||j.ok===false){const m=((j&&j.message)||"")+"";throw new Error(/rate_limited/.test(m)?"rl":/forbidden/.test(m)?"pw":/Could not find the function|schema cache/i.test(m)?"nofn":"other")}
  return j}
 async function t2Rpc(fn,args,retried){const c=pubCfg();let tok;
  try{tok=await t2Tok()}catch(e){t2Save(null);throw new Error("t2auth")}
@@ -2443,7 +2443,7 @@ async function t2Rpc(fn,args,retried){const c=pubCfg();let tok;
  if((r.status===401||r.status===403)&&!retried){await t2Refresh();return t2Rpc(fn,args,1)}
  if(!r.ok||!j||j.ok===false){const m=((j&&j.message)||"")+"";throw new Error(/forbidden|unauthorized|bad_login|invalid jwt/i.test(m)?"t2auth":/Could not find the function|schema cache/i.test(m)?"nofn":"other")}
  return j}
-function tErr(e){const m=e&&e.message;return m=="cfg"?"أكمل إعدادات النشر أولاً (أسفل هذه الصفحة)":m=="t2auth"?"انتهت جلسة حسابك أو رُفضت. سجّل دخولك بالبريد وكلمة المرور من جديد":m=="pw"?"كلمة سر النشر غير صحيحة":m=="net"?"تعذّر الاتصال بالإنترنت":m=="nofn"?"دالة ناقصة في قاعدة البيانات. نفّذ ملف SQL المحدّث":"تعذّر تنفيذ الطلب"}
+function tErr(e){const m=e&&e.message;if(!m||m=="other")try{console.debug("tErr:",e)}catch(_){}return m=="cfg"?"أكمل إعدادات النشر أولاً (أسفل هذه الصفحة)":m=="t2auth"?"انتهت جلسة حسابك أو رُفضت. سجّل دخولك بالبريد وكلمة المرور من جديد":m=="pw"?"كلمة سر النشر غير صحيحة":m=="rl"?"محاولات كثيرة خلال وقت قصير. انتظر نحو ١٠ دقائق ثم أعد المحاولة":m=="net"?"تعذّر الاتصال بالإنترنت":m=="nofn"?"دالة ناقصة في قاعدة البيانات. نفّذ ملف SQL المحدّث":"تعذّر تنفيذ الطلب"}
 ui.par=ui.par||{list:null,busy:false,err:"",edit:null,sel:{},nw:null,nn:"",ns:{}};
 ui.int=ui.int||{key:"",data:null,busy:false,err:""};
 function firstName(s){return String(s.name||"").trim().replace(/\s+/g," ")}
