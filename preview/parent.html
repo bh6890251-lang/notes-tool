@@ -1054,6 +1054,7 @@ document.addEventListener("click",async ev=>{
   if(kd=="monthly_report"&&w){ST.tab="gen";ST.gtab="mo";ST.mon=String(w).slice(0,7);ST.moErr="";loadBoth()}
   else if(kd=="week_table"){ST.tab="gen";ST.gtab="wk";ST.gwk=w?String(w).slice(0,10):curWeek();ST.mon=ST.mon||curMon();ST.moErr="";loadGenW()}
   else if(kd=="chat"){ST.tab="fu";ST.mon=ST.mon||curMon();if(!ST.al)loadAl();draw();setTimeout(()=>{const c=document.getElementById("chp");c&&c.scrollIntoView({block:"center"})},400)}
+  else if(kd=="tilawa"){ST.tab="tl";draw()}
   else if(kd=="follow_alert"){ST.tab="fu";ST.mon=ST.mon||curMon();if(!ST.al)loadAl();draw()}
   else{ST.tab="wk";if(w)ST.week=w;load()}
   window.scrollTo(0,0)}
