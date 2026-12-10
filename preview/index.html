@@ -1186,14 +1186,14 @@ function normalize(x){ /* fill missing fields of a new-format state */
  x.students=(x.students||[]).filter(s=>s&&s.id);x.texts=x.texts||{};x.dir=x.dir||{h:"d",r:"d"};x.alc=x.alc||{abs:2,nh:3};
  x.dt=x.dt||todayK();return x}
 const saveLater=debounce(()=>saveNow(),350);
-function saveNow(){
- if(!S||window.__nosave)return true;S.mod=Date.now();
+function saveNow(nm){
+ if(!S||window.__nosave)return true;if(!nm)S.mod=Date.now();
  try{localStorage.setItem(KEY,JSON.stringify(S));if(saveFail){saveFail=false;renderBars()}snapLater();try{bkLater()}catch(e){}return true}
  catch(e){saveFail=true;renderBars();idbPut("n-latest",{t:Date.now(),n:S.students.length,d:JSON.stringify(S)}).catch(()=>{});
   if(!saveNow.warned){saveNow.warned=true;storageFullModal()}return false}}
 function sv(){try{window.__bkLE=Date.now()}catch(e){}saveLater();try{apKick()}catch(e){}}
-window.addEventListener("pagehide",()=>{try{saveNow()}catch(e){}});
-document.addEventListener("visibilitychange",()=>{if(document.hidden)try{saveNow()}catch(e){}});
+window.addEventListener("pagehide",()=>{try{saveNow(true)}catch(e){}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)try{saveNow(true)}catch(e){}});
 
 /* ---- IndexedDB snapshots (extra safety layer) ---- */
 let _db=null;
