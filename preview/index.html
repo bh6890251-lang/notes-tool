@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>إدارة الحلقة (تجريبي)</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="../favicon.ico"><link rel="apple-touch-icon" href="../icon-192.png"><meta name="theme-color" content="#39684F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الحلقة (تجريبي)"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>إدارة الحلقة (تجريبي)</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="../favicon.ico"><link rel="apple-touch-icon" href="../icon-192.png"><meta name="theme-color" content="#39684F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الحلقة (تجريبي)"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 /* AYAH-CARD variables (2026-11-30): change the card colours here */
 :root{--ayah-bg-start:#0F4C3A;--ayah-bg-end:#1F6B4F;--ayah-text:#FFF8E1;--ayah-accent:#E6C36A;--ayah-pattern:#E6C36A;--ayah-pattern-op:.10;--ayah-btn-bg:rgba(255,255,255,.12);--ayah-btn-border:rgba(230,195,106,.55);--ayah-btn-text:#FFF8E1;--ayah-active-bg:#F6DD8F;--ayah-active-text:#0F4C3A;--ayah-frame:rgba(230,195,106,.5)}
@@ -280,7 +280,17 @@ body.bulk{padding-bottom:150px}body.bulk #toast{bottom:136px}
 .chips .chip{padding:6px 12px}
 .fbtn{display:flex;align-items:center;gap:8px;margin:8px 0 0}
 .wtx2{margin:10px 12px 12px;box-shadow:none}.wtx{margin:10px 12px 12px;border-top:1px solid var(--line,#e4e0d0);padding-top:6px}.wtx>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px}
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap"><style id="rd-layer">
+</style><style>
+/* item 16 (2026-12-10): self-hosted arabic fonts, no third-party requests */
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:300;font-display:swap;src:url('../fonts/plex-arabic-300.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/plex-arabic-400.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/plex-arabic-500.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/plex-arabic-600.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/plex-arabic-700.woff2') format('woff2')}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/amiri-400-arabic.woff2') format('woff2')}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/amiri-700-arabic.woff2') format('woff2')}
+@font-face{font-family:'Amiri';font-style:italic;font-weight:400;font-display:swap;src:url('../fonts/amiri-italic-400-arabic.woff2') format('woff2')}
+</style><style id="rd-layer">
 /* ===== Halaqa redesign layer (preview): calm green/gold, IBM Plex Sans Arabic, motion. Visual only. ===== */
 :root{--rd-ease:cubic-bezier(.25,1,.5,1);--rd-r:18px}
 html:not(.dk):not(.auto){--g:#39684F;--gd:#274C39;--gl:#E3EFE7;--au:#C2953F;--aud:#8A6A1F;--bg:#EDF1EA;--cd:#FCFDFB;--tx:#24352D;--mu:#6A7A70;--bd:#D3DBD2;--rd:#A8412F;--rdl:#F9E9E6;--ok:#3E8F66;--sh:0 1px 2px rgba(36,53,45,.04),0 8px 24px rgba(36,53,45,.06);--ft:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Arial,sans-serif}
