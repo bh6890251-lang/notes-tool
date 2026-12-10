@@ -2353,10 +2353,26 @@ function pubCfg(){let o={};try{o=JSON.parse(localStorage.getItem(PUBKEY)||"{}")|
 function pubSave(o){try{localStorage.setItem(PUBKEY,JSON.stringify(o));return true}catch(e){toast("تعذّر الحفظ على هذا الجهاز");return false}}
 function pubUrl(v){v=(v||"").trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,"");return(/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(v)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(v))?v:null}
 function pubKeyErr(k){k=(k||"").trim();if(!k)return"";if(/^sb_secret_/.test(k))return"هذا مفتاح سري (secret) ولا يوضع هنا أبداً. استخدم المفتاح العام فقط (anon public)";const p=k.split(".");if(p.length==3){try{const j=JSON.parse(atob(p[1].replace(/-/g,"+").replace(/_/g,"/")));if(j.role&&j.role!=="anon")return"هذا المفتاح دوره ("+j.role+") وليس anon. لا يوضع هنا. استخدم anon public فقط"}catch(e){return"المفتاح غير صالح"}}else if(!/^sb_publishable_/.test(k))return"صيغة المفتاح غير معروفة. استخدم anon public key";return""}
-const pubReady=c=>!!(pubUrl(c.url)&&c.key&&!pubKeyErr(c.key)&&c.pw);
+/* ===== t2 account mode (multi-teacher phase 1, 2026-12-10): Supabase Auth email+password session. When a session exists, tRpc swaps teacher_X / parent_X calls to the t2_X / t2_parent_X mirrors with the session bearer token and drops p_secret. Legacy secret login keeps working untouched. ===== */
+const T2KEY="prev_halaqa3_t2";
+function t2Ses(){try{return JSON.parse(localStorage.getItem(T2KEY)||"null")}catch(e){return null}}
+function t2Save(s){try{if(s)localStorage.setItem(T2KEY,JSON.stringify(s));else localStorage.removeItem(T2KEY)}catch(e){}}
+function t2Active(){const s=t2Ses();return!!(s&&s.at&&s.em)}
+async function t2Auth(path,body){const c=pubCfg(),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);let r,j;
+ try{r=await fetch(pubUrl(c.url)+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json",apikey:c.key},body:JSON.stringify(body),signal:ctl.signal})}catch(e){clearTimeout(tm);throw new Error("net")}
+ clearTimeout(tm);j=await r.json().catch(()=>null);if(!r.ok||!j)throw new Error("auth");return j}
+async function t2Login(em,pw){const j=await t2Auth("token?grant_type=password",{email:em,password:pw});if(!j.access_token)throw new Error("auth");t2Save({at:j.access_token,rt:j.refresh_token||"",exp:Date.now()+(+j.expires_in||3600)*1000,em:em})}
+async function t2Refresh(){const s=t2Ses();if(!s||!s.rt)throw new Error("auth");const j=await t2Auth("token?grant_type=refresh_token",{refresh_token:s.rt});if(!j.access_token)throw new Error("auth");t2Save({at:j.access_token,rt:j.refresh_token||s.rt,exp:Date.now()+(+j.expires_in||3600)*1000,em:s.em})}
+async function t2Tok(){const s=t2Ses();if(!s||!s.at)throw new Error("auth");if(s.exp&&Date.now()>s.exp-60000)await t2Refresh();return t2Ses().at}
+function t2Fn(fn){if(fn.indexOf("teacher_")===0)return"t2_"+fn.slice(8);if(fn.indexOf("parent_")===0)return"t2_parent_"+fn.slice(7);return fn}
+const pubReady=c=>!!(pubUrl(c.url)&&c.key&&!pubKeyErr(c.key)&&(c.pw||t2Active()));
 function pubSetCard(){const c=pubCfg(),ok=pubReady(c);
- const nm=c.name&&c.pw&&c.pw!==undefined;
+ const nm=c.name&&c.pw&&c.pw!==undefined;const t2on=t2Active(),ses=t2Ses();
  return'<div class="card"><b>☁️ نشر الأسبوع لأولياء الأمور</b>'+
+ '<div class="mgh" style="margin-top:10px">🔐 الدخول بالحساب (البريد وكلمة المرور)</div>'+
+ (t2on?'<div style="margin:8px 0">✅ مسجّل بحساب: <b>'+esc(ses.em)+'</b></div><div class="mu">وضع الحساب مفعّل: النشر والمحادثات والتلاوة والتقارير تُدار بصلاحية حسابك فقط، ولا يراها محفظ آخر.</div><div style="margin-top:8px"><button type="button" class="btn s" data-a="t2Out">تسجيل الخروج من الحساب</button></div>'
+ :'<div class="mu">للمحفظ الذي ربط حسابه. أول مرة؟ اربط حسابك من <a href="join.html" style="color:var(--g);font-weight:600">صفحة الانضمام</a> ثم ادخل هنا ببريدك وكلمة مرورك.</div><label>البريد الإلكتروني</label><input id="t2_em" dir="ltr" inputmode="email" autocomplete="username"><label>كلمة المرور</label><input id="t2_pw" type="password" dir="ltr" autocomplete="current-password"><div style="margin-top:8px"><button type="button" class="btn" data-a="t2In">دخول بالحساب</button></div>')+
+ '<div class="mgh" style="margin-top:14px">🔑 أو بالاسم وكلمة السر (الوضع الحالي)</div>'+
  (nm?'<div style="margin:10px 0">✅ مسجّل باسم: <b>'+esc(c.name)+'</b></div><div class="mu">طلابك وأولياء أمرك ظاهرين لك فقط. لتسجيل الدخول على جهاز آخر اكتب نفس الاسم وكلمة السر.</div><div style="margin-top:8px"><button type="button" class="btn s" data-a="pubLogout">تسجيل الخروج من هذا الجهاز</button></div>'+tpushBox():
  '<div class="mu">اكتب اسمك وكلمة سرك. أول مرة ينشأ حسابك، وبعدها بنفس الاسم وكلمة السر تدخل من أي جهاز. طلابك لا يراهم محفظ آخر.</div>'+
  '<label>الاسم</label><input id="pr_nm" autocomplete="username">'+
@@ -2382,6 +2398,8 @@ A.pubReg=async()=>{const n1=pubNewPw();if(!n1)return;const code=(($("#pr_code")|
  if(!confirm("إنشاء حساب محفظ جديد بكلمة سر خاصة؟ طلابك سيُنشرون في حسابك أنت فقط. احفظ كلمة السر الجديدة جيداً."))return;
  try{await pubRaw("teacher_register",{p_code:code,p_new_secret:n1,p_name:($("#pr_nm")||{}).value||null});const c=pubCfg();c.pw=n1;pubSave(c);window.JOINCODE="";toast("تم إنشاء حسابك ✅ كلمة سر النشر صارت الجديدة",null,5000);render(true)}catch(e){toast(pubRegErr(e),null,6000)}};
 A.pubLogout=()=>{if(!confirm("تسجيل الخروج من هذا الجهاز؟ بياناتك محفوظة ولا تُحذف."))return;const c=pubCfg();c.pw="";c.name="";pubSave(c);render(true)};
+A.t2In=async()=>{const em=(($("#t2_em")||{}).value||"").trim(),pw=(($("#t2_pw")||{}).value)||"";if(!/^\S+@\S+\.\S+$/.test(em)){toast("اكتب بريدك الإلكتروني");return}if(pw.length<6){toast("كلمة المرور 6 أحرف أو أكثر");return}try{await t2Login(em,pw);toast("تم تسجيل الدخول بحسابك ✅",null,4000);render(true)}catch(e){toast(e&&e.message=="net"?"تعذّر الاتصال بالإنترنت":"بيانات الدخول غير صحيحة، أو الحساب غير مؤكد بعد",null,5000)}};
+A.t2Out=()=>{if(!confirm("تسجيل الخروج من الحساب على هذا الجهاز؟"))return;t2Save(null);render(true)};
 A.pubEnter=async()=>{const n=(($("#pr_nm")||{}).value||"").replace(/\s+/g," ").trim(),pw=(($("#pr_pw")||{}).value||"");if(n.length<2){toast("اكتب اسمك (حرفان على الأقل)");return}if(pw.length<6){toast("كلمة السر 6 أحرف على الأقل");return}
  const S=n.toLowerCase()+"|"+pw;
  try{const r=await pubRaw("teacher_enter",{p_code:DEF_CODE,p_name:n,p_secret:S});const c=pubCfg();c.pw=S;c.name=r.name||n;pubSave(c);toast(r.mode=="created"?"تم إنشاء حسابك ✅":"تم تسجيل الدخول ✅",null,4000);render(true)}catch(e){const m=e&&e.message;toast(m=="login"?"كلمة السر غير صحيحة لهذا الاسم، أو الاسم مستخدم":m=="name"?"اكتب اسمك (حرفان على الأقل)":m=="weak"?"كلمة السر قصيرة":pubRegErr(e),null,6000)}};
@@ -2392,13 +2410,23 @@ try{const h=location.hash||"";if(h.indexOf("#join")===0){const q=new URLSearchPa
 ICONS.portal='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M17 5.5a3 3 0 0 1 0 5M18.5 14.8c1.7.7 2.8 2.3 3 5.2"/></svg>';
 /* ===== parent portal, phases 4+5: parent links (create / new link / revoke / children) and parent interactions ===== */
 async function tRpc(fn,args,ms){const c=pubCfg();if(!pubReady(c))throw new Error("cfg");
+ if(t2Active())return t2Rpc(fn,args,0);
  const h={"Content-Type":"application/json",apikey:c.key};if(c.key.split(".").length==3)h.Authorization="Bearer "+c.key;
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);let r,j;
  try{r=await fetch(pubUrl(c.url)+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(Object.assign({p_secret:c.pw},args||{})),signal:ctl.signal})}catch(e){clearTimeout(tm);throw new Error("net")}
  clearTimeout(tm);j=await r.json().catch(()=>null);
  if(!r.ok||!j||j.ok===false){const m=((j&&j.message)||"")+"";throw new Error(/forbidden/.test(m)?"pw":/Could not find the function|schema cache/i.test(m)?"nofn":"other")}
  return j}
-function tErr(e){const m=e&&e.message;return m=="cfg"?"أكمل إعدادات النشر أولاً (أسفل هذه الصفحة)":m=="pw"?"كلمة سر النشر غير صحيحة":m=="net"?"تعذّر الاتصال بالإنترنت":m=="nofn"?"دالة ناقصة في قاعدة البيانات. نفّذ ملف SQL المحدّث":"تعذّر تنفيذ الطلب"}
+async function t2Rpc(fn,args,retried){const c=pubCfg();let tok;
+ try{tok=await t2Tok()}catch(e){t2Save(null);throw new Error("t2auth")}
+ const h={"Content-Type":"application/json",apikey:c.key,Authorization:"Bearer "+tok};
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);let r,j;
+ try{r=await fetch(pubUrl(c.url)+"/rest/v1/rpc/"+t2Fn(fn),{method:"POST",headers:h,body:JSON.stringify(args||{}),signal:ctl.signal})}catch(e){clearTimeout(tm);throw new Error("net")}
+ clearTimeout(tm);j=await r.json().catch(()=>null);
+ if((r.status===401||r.status===403)&&!retried){await t2Refresh();return t2Rpc(fn,args,1)}
+ if(!r.ok||!j||j.ok===false){const m=((j&&j.message)||"")+"";throw new Error(/forbidden|unauthorized|bad_login|invalid jwt/i.test(m)?"t2auth":/Could not find the function|schema cache/i.test(m)?"nofn":"other")}
+ return j}
+function tErr(e){const m=e&&e.message;return m=="cfg"?"أكمل إعدادات النشر أولاً (أسفل هذه الصفحة)":m=="t2auth"?"انتهت جلسة حسابك أو رُفضت. سجّل دخولك بالبريد وكلمة المرور من جديد":m=="pw"?"كلمة سر النشر غير صحيحة":m=="net"?"تعذّر الاتصال بالإنترنت":m=="nofn"?"دالة ناقصة في قاعدة البيانات. نفّذ ملف SQL المحدّث":"تعذّر تنفيذ الطلب"}
 ui.par=ui.par||{list:null,busy:false,err:"",edit:null,sel:{},nw:null,nn:"",ns:{}};
 ui.int=ui.int||{key:"",data:null,busy:false,err:""};
 function firstName(s){return String(s.name||"").trim().replace(/\s+/g," ")}
