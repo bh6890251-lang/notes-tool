@@ -404,7 +404,7 @@ input[type=checkbox]:focus-visible{box-shadow:0 0 0 4px rgba(27,107,80,.25)}
 .cmi{min-height:48px;border-radius:12px;border:1px solid #d8d2bf;background:#fff;color:#1d2b24;font-size:16px;font-family:inherit;cursor:pointer}
 .cmi.bad{color:#b3261e;border-color:#b3261e}
 .cmq{text-align:center;font-size:16px;padding:6px}
-.chtm{font-size:11px;opacity:.7;margin-top:2px}
+.chtm{font-size:11px;opacity:.7;margin-top:2px}.chsn{font-size:12px;margin-top:1px;text-align:start;opacity:.85}.chsn.on{font-weight:700;opacity:1}
 .chd{width:100%;box-sizing:border-box;margin:6px 0;border:1px solid var(--bd);border-radius:12px;padding:10px;font:inherit;background:var(--cd);color:var(--tx);resize:vertical}
 </style><style id="pal-layer">
 /* ===== palette layer (2026-12-02): calm cream/mint backgrounds, deep emerald in small areas, warm gold accents. Colours only, light theme only (html.dk untouched). Remove this block to roll back. ===== */
@@ -2554,7 +2554,9 @@ const chWhen=s=>{const x=new Date(s),t=new Date();const hm=String(x.getHours()).
 function chListH(){const L=CH().list||[];if(!L.length)return'<div class="mu">لا يوجد أولياء أمور مرتبطون بحسابك بعد. أنشئ رابط ولي أمر من تبويب «الأولياء».</div>';
  return L.map(x=>'<button type="button" class="chrow" data-a="chOpen" data-id="'+esc(x.parent_id)+'" data-n="'+esc(x.parent)+'"><span class="chmain"><b>'+esc(x.parent)+(x.blocked?" 🚫":"")+'</b><span class="mu chkid">'+esc(x.children||"")+'</span><span class="mu chlast">'+esc(x.last_message_text||"لا توجد رسائل بعد")+'</span></span><span class="chmeta">'+(x.last_message_at?'<span class="mu">'+chWhen(x.last_message_at)+"</span>":"")+(x.unread>0?'<span class="chdot">'+x.unread+"</span>":"")+"</span></button>").join("")}
 function chMsgsH(){const M=CH().msgs;if(!M.length)return'<div class="mu" style="text-align:center;margin:20px 0">لا توجد رسائل بعد. اكتب أول رسالة.</div>';
- return M.map(m=>'<div class="chb '+(m.from=="teacher"?"me":"th")+'"'+(m.id?' data-mid="'+esc(m.id)+'"':"")+'><div style="white-space:pre-wrap">'+esc(m.body)+'</div><div class="chtm">'+chWhen(m.created_at)+"</div>"+rxH(m)+"</div>").join("")}
+ return M.map(m=>'<div class="chb '+(m.from=="teacher"?"me":"th")+'"'+(m.id?' data-mid="'+esc(m.id)+'"':"")+'><div style="white-space:pre-wrap">'+esc(m.body)+'</div><div class="chtm">'+chWhen(m.created_at)+"</div>"+(m.from=="teacher"?seenH(m,M):"")+rxH(m)+"</div>").join("")}
+/* seen indicator (feature 5, port 2026-12-10): thread-level peer_read_at from server; time on latest seen msg only */
+function seenH(m,M){const pr=CH().peer;if(!pr||new Date(m.created_at)>new Date(pr))return'<div class="chsn">✓ أُرسلت</div>';let last=null;M.forEach(x=>{if(x.from=="teacher"&&new Date(x.created_at)<=new Date(pr))last=x});return'<div class="chsn on">✓✓ شوهدت'+(last&&last.id===m.id?" "+chWhen(pr):"")+"</div>"}
 function chCard(){const C=CH();if(TT.open)return ttOpenH();
  if(!window.__chT)window.__chT=setInterval(chTick,30000)/* item 12 (2026-12-10): chat poll 10s->30s, less data+battery */;
  if(C.list===null&&!C.busy&&!C.err)setTimeout(()=>chLoadList(),0);
@@ -2566,8 +2568,8 @@ async function chLoadList(quiet){const C=CH();if(C.busy&&!quiet)return;if(!quiet
 function chScroll(){const el=$("#chmsgs");if(el)el.scrollTop=el.scrollHeight}
 async function chPull(quiet){const C=CH();if(!C.open)return;const pid=C.open;
  try{const j=await tRpc("teacher_chat_messages",{p_parent_id:pid,p_limit:60});if(CH().open!==pid)return;const old={};C.msgs.forEach(m=>old[m.id]=1);const it=j.items||[],nw=it.filter(m=>!old[m.id]);
-  const sg=a=>a.map(m=>m.id+":"+(m.reactions||[]).map(r=>r.role+r.emoji).join("")).join("|");
-  if(sg(it)!==sg(C.msgs)){const el=$("#chmsgs");const near=!el||el.scrollHeight-el.scrollTop-el.clientHeight<80;C.msgs=it;if(el){el.innerHTML=chMsgsH();if(near)chScroll()}}
+  const sg=a=>(j.peer_read_at||"")+"#"+a.map(m=>m.id+":"+(m.reactions||[]).map(r=>r.role+r.emoji).join("")).join("|");
+  if(sg(it)!==sg(C.msgs)||(j.peer_read_at||null)!==(C.peer||null)){C.peer=j.peer_read_at||null;const el=$("#chmsgs");const near=!el||el.scrollHeight-el.scrollTop-el.clientHeight<80;C.msgs=it;if(el){el.innerHTML=chMsgsH();if(near)chScroll()}}
   if(nw.some(m=>m.from=="parent"))tRpc("teacher_chat_mark_read",{p_parent_id:pid}).catch(()=>{});
   C.err=""}catch(e){if(!quiet){C.err=tErr(e);render(true)}}}
 function chTick(){if(document.hidden||ui.tab!=="portal"||ptCur()!=="chat")return;const C=CH();if(TT.open){ttPull(true);return}if(C.open)chPull(true);else{C.n++;if(C.n%3==0)chLoadList(true)}}
