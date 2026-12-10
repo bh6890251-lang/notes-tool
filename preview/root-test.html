@@ -1960,7 +1960,7 @@ function pubSetCard(){const c=pubCfg(),ok=pubReady(c);
 C.pubu=el=>{const c=pubCfg(),v=el.value.trim();if(v&&!pubUrl(v)){toast("الرابط يجب أن يكون https://xxxx.supabase.co");el.value=c.url||"";return}c.url=v?pubUrl(v):"";if(pubSave(c)){toast("تم الحفظ");render(true)}};
 C.pubk=el=>{const c=pubCfg(),v=el.value.trim(),er=pubKeyErr(v);if(er){toast(er,null,6000);el.value=c.key||"";return}c.key=v;if(pubSave(c)){toast("تم الحفظ");render(true)}};
 C.pubp=el=>{const c=pubCfg();c.pw=el.value;if(pubSave(c)){toast("تم الحفظ");render(true)}};
-async function pubRaw(fn,args){const c=pubCfg();if(!(pubUrl(c.url)&&c.key&&!pubKeyErr(c.key)))throw new Error("cfg");
+async function pubRaw(fn,args,ms){const c=pubCfg();if(!(pubUrl(c.url)&&c.key&&!pubKeyErr(c.key)))throw new Error("cfg");
  const h={"Content-Type":"application/json",apikey:c.key};if(c.key.split(".").length==3)h.Authorization="Bearer "+c.key;
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||25000);let r,j;
  try{r=await fetch(pubUrl(c.url)+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args),signal:ctl.signal})}catch(e){clearTimeout(tm);throw new Error("net")}
