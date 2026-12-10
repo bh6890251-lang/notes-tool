@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>حلقتي</title><meta name="theme-color" content="#0F6B47"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/png" href="parent-icon2-192.png"><link rel="apple-touch-icon" href="parent-icon2-192.png">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src 'self' https://fonts.gstatic.com data:;img-src 'self' data: blob: https:;connect-src 'self' https://*.supabase.co wss://*.supabase.co;media-src 'self' data: blob:;worker-src 'self';manifest-src 'self';base-uri 'self';form-action 'self'"><title>حلقتي</title><meta name="theme-color" content="#0F6B47"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" type="image/png" href="parent-icon2-192.png"><link rel="apple-touch-icon" href="parent-icon2-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet"><style id="theme">/* ===== حلقتي theme v3: calm light backgrounds, small deep-emerald areas, warm gold accents. Colors live only in :root. ===== */
 :root{
 --bg:#F6F3E8;--bg-mint:#E8F2EA;--card:#FFFFFF;--card-soft:#FBF8EE;--border:#E6E0CC;
@@ -383,7 +383,8 @@ const AR="٠١٢٣٤٥٦٧٨٩";const nm=n=>String(n).replace(/\d/g,d=>AR[d]);
 const MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DAY=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const DAYS=["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
-let TOKEN=(()=>{const m=/(?:^#|&)k=([^&]+)/.exec(location.hash)||/(?:^\?|&)k=([^&]+)/.exec(location.search);let t=m?decodeURIComponent(m[1]).trim():"";if(!t){try{t=localStorage.getItem("hq_tok")||""}catch(e){}}return t})();
+let TOKEN=(()=>{const q=/(?:^\?|&)k=([^&]+)/.exec(location.search);if(q){try{history.replaceState(null,"",location.pathname+"#k="+encodeURIComponent(decodeURIComponent(q[1]).trim()))}catch(e){}}
+ const m=/(?:^#|&)k=([^&]+)/.exec(location.hash);let t=m?decodeURIComponent(m[1]).trim():"";if(!t){try{t=localStorage.getItem("hq_tok")||""}catch(e){}}return t})();
 let ST={parent:"",kids:[],sid:null,week:null,reps:[],busy:false,err:"",view:"rep",notes:[],newIds:{},unseen:0,honor:null,weeks:[],push:"",canInstall:false,open:{}};
 function pd(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)}
 function fd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
