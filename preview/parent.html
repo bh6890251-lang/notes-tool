@@ -1136,7 +1136,9 @@ function tlUp(it,body){return new Promise((res,rej)=>{const x=new XMLHttpRequest
 async function tlFlush(){if(TL.fb||!TOKEN||navigator.onLine===false||!TL.q.length)return;TL.fb=true;let sent=0;
  try{for(const it of TL.q.slice()){it.prog=0;if(ST.tab=="tl")tlPaint();
   const body={p_token:TOKEN,p_student_id:it.sid,p_kind:it.kind,p_client_id:it.cid};
-  try{if(it.kind=="text")body.p_body=it.body;else{body.p_audio=await tlB64(it.blob);body.p_dur=it.dur;if(body.p_audio.length>TLCAP)throw{msg:"big",perm:true}}
+  try{if(it.kind=="text")body.p_body=it.body;else{let sp=null;try{sp=await tlStUp(it.blob)}catch(e){}
+   if(sp){const j=await tlRpc("parent_tilawa_send_audio",{p_token:TOKEN,p_student_id:it.sid,p_path:sp,p_dur:it.dur,p_client_id:it.cid});if(j&&j.ok!==false){sent++;TL.q=TL.q.filter(x=>x!==it);await tlQSave();continue}}
+   body.p_audio=await tlB64(it.blob);body.p_dur=it.dur;if(body.p_audio.length>TLCAP)throw{msg:"big",perm:true}}
    await tlUp(it,body);sent++}
   catch(e){it.prog=-1;if(e&&e.perm){if(/rate_limited/.test(e.msg||""))toast("أرسلت رسائل كثيرة. سيُعاد الإرسال لاحقاً");else{toast("تعذّر إرسال إحدى الرسائل ولم تُرسل");TL.q=TL.q.filter(x=>x!==it);await tlQSave()}}break}
   TL.q=TL.q.filter(x=>x!==it);await tlQSave()}}
@@ -1147,13 +1149,13 @@ tlLoad=async function(quiet){const sid=TL.sid;if(!sid||!TOKEN)return;const prev=
  await _tlLoad0(quiet);
  if(TL.sid===sid&&TL.loaded&&TL.items.length&&TL.okAt!==-1){IDB.set("tlc:"+th()+":"+sid,{t:Date.now(),items:TL.items.slice(-60)});tlPre()}};
 async function tlPre(){if(TL.pre||navigator.onLine===false)return;TL.pre=true;try{const L=TL.items.filter(x=>x.kind=="audio"&&x.has_audio!==false).slice(-6).reverse();for(const m of L){if(TL.au[m.id])continue;const c=await IDB.get("tla:"+m.id);if(c){TL.au[m.id]=c;continue}
-  const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:m.id});if(j&&j.audio){TL.au[m.id]=j.audio;await IDB.set("tla:"+m.id,j.audio);const ix=(await IDB.get("tlai"))||[];ix.push(m.id);while(ix.length>40){await IDB.del("tla:"+ix.shift())}await IDB.set("tlai",ix)}}}catch(e){}TL.pre=false}
+  const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:m.id});if(j&&j.audio_path){const b=await tlStBlob(j.audio_path);if(b)TL.au[m.id]=URL.createObjectURL(b)}else if(j&&j.audio){TL.au[m.id]=j.audio;await IDB.set("tla:"+m.id,j.audio);const ix=(await IDB.get("tlai"))||[];ix.push(m.id);while(ix.length>40){await IDB.del("tla:"+ix.shift())}await IDB.set("tlai",ix)}}}catch(e){}TL.pre=false}
 const _drawTl=drawTl;
 drawTl=function(){const first=TL.sid!==ST.sid;_drawTl();if(first)tlCache();tlQLoad().then(()=>{tlPaint(true);tlFlush()})};
 async function tlCache(){const sid=TL.sid;const c=await IDB.get("tlc:"+th()+":"+sid);if(c&&TL.sid===sid&&!TL.loaded){TL.items=c.items||[];TL.loaded=true;tlPaint(true)}}
 tlPlay=async function(id){if(TL.play==id&&TL.aud){TL.aud.pause();return}
  try{let u=TL.au[id];if(!u&&!/^local:/.test(id)){u=await IDB.get("tla:"+id);if(u)TL.au[id]=u}
-  if(!u){const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:id});if(!j.audio)throw 0;u=TL.au[id]=j.audio;IDB.set("tla:"+id,u)}
+  if(!u){const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:id});if(j&&j.audio_path){const b=await tlStBlob(j.audio_path);if(!b)throw 0;u=TL.au[id]=URL.createObjectURL(b)}else{if(!j.audio)throw 0;u=TL.au[id]=j.audio;IDB.set("tla:"+id,u)}}
   if(TL.aud)TL.aud.pause();const a=new Audio(u);TL.aud=a;TL.play=id;const done=()=>{if(TL.play==id){TL.play=null;TL.aud=null;tlPaint()}};a.onended=done;a.onpause=done;await a.play();tlPaint()}
  catch(e){TL.play=null;tlPaint();toast(navigator.onLine===false?"هذا التسجيل غير محفوظ بعد. افتحه مرة وأنت متصل":"تعذّر تشغيل التسجيل")}};
 /* announcements cache */
@@ -1220,7 +1222,7 @@ function rwDraw(){const cv=document.getElementById(RW.id);if(!cv)return;const c=
 const _tlMsgH3=tlMsgH;
 tlMsgH=function(m){if(m.kind!="audio")return _tlMsgH3(m);const me=m.from=="parent";const st=m.local?(m.prog>=0&&m.prog<1?"🕓 جاري الإرسال "+Math.round(m.prog*100)+"٪":(navigator.onLine===false?"🕓 بانتظار الإنترنت":"🕓 جاري الإرسال...")):chWhen(m.created_at);return'<div class="chb '+(me?"me":"th")+'">'+wvH(m.id,m.dur_s,"tlPlay")+'<small>'+st+'</small></div>'};
 async function tlGetBlob(id){if(/^local:/.test(id)){const it=TL.q.find(x=>"local:"+x.cid==id);return it?it.blob:null}
- let b=await IDB.get("tlb:"+id);if(b&&b.size)return b;const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:id});if(!j.audio)return null;b=wvB64Blob(j.audio);await IDB.set("tlb:"+id,b);const ix=(await IDB.get("tlbi"))||[];ix.push(id);while(ix.length>12)await IDB.del("tlb:"+ix.shift());await IDB.set("tlbi",ix);return b}
+ let b=await IDB.get("tlb:"+id);if(b&&b.size)return b;const j=await tlRpc("parent_tilawa_audio",{p_token:TOKEN,p_id:id});if(j&&j.audio_path){b=await tlStBlob(j.audio_path);if(!b)return null}else{if(!j.audio)return null;b=wvB64Blob(j.audio)}await IDB.set("tlb:"+id,b);const ix=(await IDB.get("tlbi"))||[];ix.push(id);while(ix.length>12)await IDB.del("tlb:"+ix.shift());await IDB.set("tlbi",ix);return b}
 tlPlay=id=>wvPlay(id,tlGetBlob);
 tlPre=async function(){if(TL.pre||navigator.onLine===false)return;TL.pre=true;try{const L=TL.items.filter(x=>x.kind=="audio"&&(x.dur_s||0)<=300).slice(-2).reverse();for(const m of L){if(WV.bl[m.id])continue;const c=await IDB.get("tlb:"+m.id);if(c&&c.size){WV.bl[m.id]=c;continue}const b=await tlGetBlob(m.id);if(b)WV.bl[m.id]=b}}catch(e){}TL.pre=false};
 const _tlCancel3=tlCancelRec;
@@ -1272,7 +1274,13 @@ function onChange(recs){if(busy)return;try{avatars()}catch(x){}var real=false;fo
 var mo=new MutationObserver(onChange);mo.observe(root,{childList:true,subtree:true});
 last="";onChange([{target:root}]);
 }catch(e){}})();
-</script><script>if("serviceWorker" in navigator)window.addEventListener("load",function(){try{navigator.serviceWorker.register("parent-sw.js",{scope:"./parent.html"}).catch(function(){})}catch(e){}});</script></body></html>
+</script><script>if("serviceWorker" in navigator)window.addEventListener("load",function(){try{navigator.serviceWorker.register("parent-sw.js",{scope:"./parent.html"}).catch(function(){})}catch(e){}});</script><script>
+/* ===== item 13 (2026-12-10): tilawa audio via Supabase Storage (fallback: legacy base64) ===== */
+async function tlStUp(bl){const p=crypto.randomUUID()+"/"+crypto.randomUUID()+".webm";const r=await fetch(URL_+"/storage/v1/object/tilawa-audio/"+p,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":bl.type||"audio/webm"},body:bl});if(!r.ok)throw new Error("up");return p}
+async function tlStBlob(p){const r=await fetch(URL_+"/storage/v1/object/tilawa-audio/"+p,{headers:{apikey:KEY,Authorization:"Bearer "+KEY}});if(!r.ok)return null;return r.blob()}
+</script>
+</body></html>
+
 
 
 
