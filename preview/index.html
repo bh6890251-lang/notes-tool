@@ -1087,6 +1087,11 @@ html:not(.dk):not(.auto) .dkb[data-k],html.auto .dkb[data-k],html.dk .dkb[data-k
  #app{animation:none}
  .btn,.seg button,.wkd button,.chip,.ordbtn{transition:none}
 }
+/* item 21 (2026-12-10): search button circle fix — perfect circle, centered icon, safe offset */
+#gs.c{width:44px;height:44px;inset-inline-end:12px;top:calc(8px + env(safe-area-inset-top))}
+#gsb{padding:0;align-items:center;justify-content:center}
+#gs.c #gsb{display:flex}
+#gsb .ic{width:22px;height:22px;flex:none}
 </style>
 </head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
