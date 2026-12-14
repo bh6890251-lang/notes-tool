@@ -815,6 +815,45 @@ html body[data-reel-style] #app .srow{background:#fff;border:1px solid #dce8e2;b
 html body[data-reel-style] #app .dkq{--gc:#26885f;}
 html body[data-reel-style] #app .fbar{mask-image:none;}
 html body[data-reel-style] .dqt .report-glyph{display:none}
+
+/* Reel design: teacher settings and parent management only. */
+html body[data-reel-style]:is([data-reel-extra="settings"],[data-reel-extra="portal"]) #main .card:not(.err){border-color:#dce8e2;border-radius:17px;box-shadow:0 4px 15px #254e3d0c;}
+html body[data-reel-style]:is([data-reel-extra="settings"],[data-reel-extra="portal"]) #main .btn.s{background:#edf6f0;border-color:#d6e8de;color:#17563e;}
+html body[data-reel-style]:is([data-reel-extra="settings"],[data-reel-extra="portal"]) #main :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){background:#fcfefc;border-color:#cddfd4;}
+html body[data-reel-style]:is([data-reel-extra="settings"],[data-reel-extra="portal"]) #main :is(input,select,textarea):focus-visible{outline-color:#448e70;outline-offset:1px;}
+html body[data-reel-style]:is([data-reel-extra="settings"],[data-reel-extra="portal"]) #main > .card:first-of-type{background:linear-gradient(155deg,#fff 45%,#f6fcf8);}
+html body[data-reel-style][data-reel-extra="settings"] #main > .sech{color:#14684c;letter-spacing:normal;text-transform:none;font-size:14px;font-weight:700;line-height:1.5;margin:15px 3px 5px;}
+html body[data-reel-style][data-reel-extra="settings"] #main > .card > b{line-height:1.5;}
+html body[data-reel-style][data-reel-extra="settings"] #main .card.cc .chd{color:#193c36;font-weight:700;}
+html body[data-reel-style][data-reel-extra="portal"] #main .ptchips .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-inline:0;}
+html body[data-reel-style][data-reel-extra="portal"] #main .ptchips .chips .chip{width:100%;min-height:54px;padding:6px 1px;border-radius:12px;font-size:clamp(10.5px,2.9vw,13px);background:#fbfdfb;border-color:#dae8de;color:#29443b;overflow-wrap:normal;}
+html body[data-reel-style][data-reel-extra="portal"] #main .ptchips .chips .chip.on{background:#e5f3eb;border-color:#9bc9b1;color:#12563f;}
+html body[data-reel-style][data-reel-extra="portal"] #main .ptpane > .card > .card{background:#f9fcfa;}
+/* Today: keep text sizes and compact the visible frames. */
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .card.hero{padding:14px 15px 11px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .hring,html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .hring svg{width:62px;height:62px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .wkd,html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .hrow2{margin-top:10px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .wkd{grid-template-columns:repeat(6,minmax(0,1fr))!important;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .wkd button{min-width:0;min-height:52px;border-radius:12px;}
+@media(max-width:360px){html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .wkd{gap:3px;}html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .wkd button small{font-size:clamp(12px,4vw,15px);}}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .hrow2 .btn,html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .dayopt>summary{min-height:44px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .hrow2 .btn svg.ic{width:17px;height:17px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .dayopt{margin-top:4px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .hero .dayopt :is(input,select,.btn){min-height:44px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main > .sech{margin-block:17px 8px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .stulist .card.sc{margin-block-end:7px;border-radius:14px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .stulist .card.sc:last-child{margin-block-end:0;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .sc .sum{min-height:52px;padding:7px 12px;gap:10px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] #app #main .sc .sum[data-l]::before{width:34px;height:34px;}
+html.v2 body[data-reel-style][data-reel-extra="today"] nav.bot button svg{width:20px;height:20px;}
+/* Weekly goal panel only. Keep field types, values, and labels unchanged. */
+html body #app #main .weekly-goal-card{padding:10px 12px;}
+html body #app #main .weekly-goal-card > b .weekly-goal-icon{font-size:.8em;}
+html body #app #main .weekly-goal-card .gwr{margin-top:7px;padding-top:6px;}
+html body #app #main .weekly-goal-card .gwr .row2{gap:6px;margin-top:4px!important;}
+html body #app #main .weekly-goal-card .gwr .row2 :is(input,select){min-height:44px;padding-block:5px;border-color:transparent;background:transparent;box-shadow:inset 0 0 0 1px var(--bd);}
+html body #app #main .weekly-goal-card .gwr .pbar{margin-block:4px;}
+
 </style>
 </head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
@@ -1167,7 +1206,9 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!
 
 /* ---- render ---- */
 let scrollKeep=null;
-function render(keep){const y=window.scrollY;const m=$("#main");if(!m)return;const reelScreen=ui.tab==="today"||ui.tab==="students"&&!ui.prof&&(!ui.sub.students||ui.sub.students==="list")||ui.tab==="reports"&&(!ui.sub.reports||ui.sub.reports==="daily"||ui.sub.reports==="parent");const reelLight=!S.theme||S.theme==="light"||S.theme==="auto"&&!window.matchMedia("(prefers-color-scheme: dark)").matches;document.body.toggleAttribute("data-reel-style",reelScreen&&reelLight);m.innerHTML=({today:vToday,students:vStudents,reports:vReports,portal:vPortal,settings:vSettings}[ui.tab]||vToday)();
+function reelExtra(){const b=document.body,t=ui.tab,extra=t==="settings"||t==="portal";if(t==="today"){b.dataset.reelExtra=t;return;}if(extra){b.dataset.reelExtra=t;b.toggleAttribute("data-reel-style",!S.theme||S.theme==="light"||S.theme==="auto"&&!matchMedia("(prefers-color-scheme: dark)").matches);}else b.removeAttribute("data-reel-extra");}
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",reelExtra);
+function render(keep){const y=window.scrollY;const m=$("#main");if(!m)return;const reelScreen=ui.tab==="today"||ui.tab==="students"&&!ui.prof&&(!ui.sub.students||ui.sub.students==="list")||ui.tab==="reports"&&(!ui.sub.reports||ui.sub.reports==="daily"||ui.sub.reports==="parent");const reelLight=!S.theme||S.theme==="light"||S.theme==="auto"&&!window.matchMedia("(prefers-color-scheme: dark)").matches;document.body.toggleAttribute("data-reel-style",reelScreen&&reelLight);reelExtra();m.innerHTML=({today:vToday,students:vStudents,reports:vReports,portal:vPortal,settings:vSettings}[ui.tab]||vToday)();
  $$("nav.bot button").forEach(b=>b.classList.toggle("on",b.dataset.t===ui.tab));renderBars();if(keep!==false)window.scrollTo(0,y);afterRender()}
 function dkAnim(){const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;$$("[data-cnt]").forEach(e=>{const n=+e.dataset.cnt;if(rm||!n){e.textContent=n;return}const t0=performance.now();e.textContent=0;const f=t=>{const p=Math.min(1,(t-t0)/800);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});setTimeout(()=>$$(".dkbar i[data-w]").forEach(e=>e.style.width=e.dataset.w+"%"),60)}
 function afterRender(){bkBar();if(ui.tab==="reports"&&ui.sub.reports==="daily")dkAnim();if(ui.tab==="reports"&&ui.sub.reports==="exams")cu();}
@@ -1738,7 +1779,7 @@ function goalCard(){const r=wrange(),wk=r[0],roster_=weekRoster();
  const rows=roster_.map(s=>{const id=s.id,G=goalOf(id),g=G.pg,ov=!!gOv(id,wk),a=ach(id),p=g>0?Math.round(a/g*100):0,ok=g>0&&a>=g,c=ok?"#1f6b4a":(p>=50?"#c9a24b":"#c0392b");
   return'<div class="gwr"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap"><span class="nm">'+esc(s.name)+'</span><span class="sm">'+(g>0?pgf(a)+" من "+pgf(g)+' · <b style="color:'+c+'">'+(p>100?"تجاوز الخطة (+"+pgf(a-g)+")":p+"%")+"</b>"+(ok?" ✅":""):"بدون هدف")+'</span></div>'+(g>0?'<div class="pbar"><i style="width:'+Math.min(100,p)+"%;background:"+c+'"></i></div>':"")+
   '<div class="row2" style="margin-top:6px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)"><input type="number" inputmode="decimal" min="0" step="0.25" data-c="gwp" data-id="'+id+'" value="'+(g||"")+'" placeholder="صفحات" aria-label="هدف هذا الأسبوع لـ '+esc(s.name)+'"><select data-c="gwt" data-id="'+id+'" aria-label="نوع الخطة"><option value="hifz"'+(G.type=="hifz"?" selected":"")+'>حفظ جديد</option><option value="review"'+(G.type=="review"?" selected":"")+'>مراجعة</option></select></div><div class="mu" style="margin-top:2px">الإنجاز يقارَن بصفحات '+GTN[G.type]+(ov?' · <b>معدّلة لهذا الأسبوع فقط</b> <a href="#" data-a="gwRst" data-id="'+id+'">↺ الافتراضية</a>':"")+"</div></div>"}).join("");
- return'<div class="card"><b>🎯 الحفظ مقابل الهدف الأسبوعي</b><div class="mu">أسبوع '+fdm(r[0])+" إلى "+fdm(r[1])+" · الإنجاز يُقارن بصفحات نوع الخطة (حفظ جديد أو مراجعة). التعديل هنا يخص هذا الأسبوع فقط، والخطة الافتراضية من ملف الطالب.</div>"+(rows||'<div class="mu">لا يوجد طلاب.</div>')+"</div>"}
+ return'<div class="card weekly-goal-card"><b><span class="weekly-goal-icon" aria-hidden="true">🎯</span> الحفظ مقابل الهدف الأسبوعي</b><div class="mu">أسبوع '+fdm(r[0])+" إلى "+fdm(r[1])+" · الإنجاز يُقارن بصفحات نوع الخطة (حفظ جديد أو مراجعة). التعديل هنا يخص هذا الأسبوع فقط، والخطة الافتراضية من ملف الطالب.</div>"+(rows||'<div class="mu">لا يوجد طلاب.</div>')+"</div>"}
 C.gwp=el=>{const id=el.dataset.id,v=+el.value;setGoalWk(id,v>0?v:0,goalOf(id).type);sv();render()};
 C.gwt=el=>{const id=el.dataset.id;setGoalWk(id,goalOf(id).pg,el.value);sv();render()};
 A.gwRst=el=>{const id=el.dataset.id,wk=wrange()[0],o=gOv(id,wk);if(S.gwk[wk]){delete S.gwk[wk][id];if(!Object.keys(S.gwk[wk]).length)delete S.gwk[wk]}sv();render();toast("عادت الخطة الافتراضية لهذا الأسبوع",()=>{if(o){(S.gwk[wk]=S.gwk[wk]||{})[id]=o;sv();render()}})};
@@ -2573,7 +2614,7 @@ function vSettings(){const d=lastBackupDays(),inSw=location.protocol.startsWith(
  h+=cardOpen("p","📱 التثبيت والعمل بدون إنترنت (PWA)",'<div class="mu" style="line-height:1.9">التطبيق يعمل مباشرة من الملف. لتثبيته كتطبيق والعمل بلا إنترنت يلزم ملف <b>sw.js</b> بجانب الصفحة، وهذا <b>يتطلب استضافة https</b> (مثل GitHub Pages أو Netlify مجاناً) أو localhost؛ لا يعمل service worker من file://. الخطوات: ارفع الملف باسم index.html مع sw.js في نفس المجلد.'+(inSw?"":"<br>الوضع الحالي: ملف محلي، لذلك لا يُسجَّل service worker.")+'</div><button type="button" class="btn s" style="margin-top:8px" data-a="swDl">⬇️ تنزيل sw.js</button>');
  h+='<div class="mu" style="text-align:center;margin:10px 0">إدارة الحلقة · الإصدار 3</div>';return h}
 C.hl=el=>{S.hl=el.value;sv();renderHeader()};C.center=el=>{S.center=el.value;sv();renderHeader()};
-C.theme=el=>{S.theme=el.value;sv();applyTheme()};
+C.theme=el=>{S.theme=el.value;sv();applyTheme();reelExtra()};
 C.uitheme=el=>{try{localStorage.setItem("halaqa3_ui",el.value)}catch(e){}location.reload()};
 C.dir=el=>{S.dir=S.dir||{h:"d",r:"d"};S.dir[el.dataset.k]=el.value;sv()};
 
