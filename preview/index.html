@@ -1270,9 +1270,10 @@ const blank=()=>({att:0,sur:-1,pg:0,hf:0,nt:""});
 const rd=(k,id)=>(S.days[k]||{})[id];
 const dget=(id,k)=>rd(k||S.dt,id)||blank();
 function ED(id,k){k=k||S.dt;const dd=S.days[k]||(S.days[k]={});const r=dd[id]||(dd[id]=blank());r.m=Date.now();return r}
-const offd=k=>((S.dm||{})[k]||{}).t==1;
+const isFriday=k=>dOf(k||S.dt).getDay()==5;
+const offd=k=>isFriday(k)||((S.dm||{})[k]||{}).t==1;
 const DT=["حلقة عادية (تسميع)","لا دوام","يوم ترفيهي","درس دعوي","درس تربوي"];
-const dmk=k=>((S.dm||{})[k||S.dt])||{t:0,n:""};
+const dmk=k=>{const m=((S.dm||{})[k||S.dt])||{t:0,n:""};return isFriday(k)?Object.assign({},m,{t:1}):m};
 const T=k=>S.texts[k]!=null?S.texts[k]:DEF_TEXTS[k];
 const isAbs=(id,k)=>dget(id,k).att==3;
 const rgE=e=>{if(!e||e.sur<0)return null;const Tt=AYC[e.sur],f=e.fa||1,t=e.ta||Tt;return(f<=1&&t>=Tt)?null:[f,t]};
