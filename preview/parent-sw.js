@@ -15,9 +15,19 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
+  if (!d || typeof d !== "object") d = {};
+  const summaries = new Map([
+    ["daily_report", "نُشر تقرير يومي جديد. افتح التطبيق للاطّلاع عليه."],
+    ["weekly_report", "نُشر تقرير أسبوعي جديد. افتح التطبيق للاطّلاع عليه."],
+    ["week_table", "نُشر تقرير أسبوعي جديد. افتح التطبيق للاطّلاع عليه."],
+    ["monthly_report", "نُشر تقرير شهري جديد. افتح التطبيق للاطّلاع عليه."],
+    ["chat", "وصلتك رسالة جديدة من المحفّظ. افتح التطبيق لقراءتها."],
+    ["tilawa", "فيه تحديث جديد في قسم التلاوة. افتح التطبيق للتفاصيل."],
+    ["follow_alert", "فيه تنبيه متابعة جديد. افتح التطبيق للتفاصيل."]
+  ]);
   const icon = new URL("parent-icon2-192.png", self.location.href).href;
-  e.waitUntil(self.registration.showNotification(d.title || "تقرير الحلقة", {
-    body: d.body || "", tag: d.tag || undefined, icon: icon, badge: icon,
+  e.waitUntil(self.registration.showNotification("حلقتي", {
+    body: summaries.get(d.kind) || "فيه تحديث جديد في حلقتي. افتح التطبيق للتفاصيل.", tag: d.tag || undefined, icon: icon, badge: icon,
     dir: "rtl", lang: "ar", requireInteraction: false,
     data: { url: self.registration.scope, kind: d.kind || "", ws: d.ws || "", sid: d.sid || "" }
   }));
