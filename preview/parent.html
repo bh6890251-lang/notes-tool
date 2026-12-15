@@ -377,7 +377,9 @@ html .qc .ac button{min-height:36px}
 #app{animation:tasteIn .42s ease both}
 @media(prefers-reduced-motion:reduce){#app{animation:none}}
 </style>
-</head><body><div id="app"><div class="top" id="top"><header><img src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
+<style>
+.aeng{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd,#dbe5dc);display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.aeng b{font-size:12px}.aeng small{font-size:11px;line-height:1.45;flex-basis:100%;color:var(--mu,#54635a)}.aeng-like{border:1px solid var(--bd,#dbe5dc);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;min-height:44px;padding:4px 12px;cursor:pointer}.aeng-like[aria-pressed=true]{border-color:#6fac88;background:#e4f2e8;color:#16553d}.aeng-like:focus-visible{outline:2px solid #438363;outline-offset:2px}.aeng-like:disabled{opacity:.65}
+</style></head><body><div id="app"><div class="top" id="top"><header><img src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
 <script>
 "use strict";
 const URL_="https://tcvlffipaxrxvlmaliaq.supabase.co",KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b";
@@ -889,6 +891,48 @@ function drawFu(){const M=$("#main"),kid=ST.kids.find(k=>k.student_id==ST.sid)||
 /* ===== CHAT with the teacher (parent side, preview, 2026-11-30). Uses ONLY the new parent_chat_* functions. ===== */
 const CHP={items:[],loaded:false,busy:false,draft:"",sending:false,blocked:false,teacher:"",err:"",timer:0,n:0};
 function chWhen(s){const x=new Date(s),t=new Date(),hm=String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0");return x.toDateString()==t.toDateString()?hm:x.getDate()+"/"+(x.getMonth()+1)+" "+hm}
+/* Announcement views and optional thumbs-up. Existing messages and cards remain in their original locations. */
+const AE={meta:new Map(),sig:"",metaAt:0,known:new Set(),shown:new Map(),pending:new Set(),busy:new Set(),inflight:false, retryAt:0, failures:0, metaRun:0};
+function aeTarget(x){return x&&x.engagement_id?' data-ann-view="'+esc(x.engagement_id)+'"':''}
+function aeMarkup(x,chat){if(!x||!x.engagement_id)return"";const id=esc(x.engagement_id),liked=x.engagement_liked===true;
+ if(x.engagement_viewed)AE.known.add(x.engagement_id);
+ return '<div class="aeng">'+(chat?'<b>إعلان الحلقة</b>':'')+'<small>يظهر للمحفّظ إذا عُرض لك الإعلان أو تفاعلت معه.</small>'+(x.engagement_can_like===true?'<button type="button" class="aeng-like" data-ann-like="'+id+'" aria-pressed="'+liked+'"'+(AE.busy.has(x.engagement_id)?' disabled':'')+'>'+ (liked?'👍 أعجبني ✓':'👍 أعجبني')+'</button>':'')+'</div>';
+}
+async function aeLoadChat(items){const ids=items.filter(m=>m.id&&m.from==='teacher').map(m=>m.id);const sig=ids.join(',');
+ if(sig===AE.sig&&Date.now()-AE.metaAt<30000)return false;
+ const seq=++AE.metaRun;
+ if(!ids.length){const had=AE.meta.size>0;AE.meta.clear();AE.sig=sig;return had;}
+ try{const j=await rpc0('parent_announcement_chat_meta',{p_token:TOKEN,p_message_ids:ids});if(seq!==AE.metaRun)return false;const next=new Map((j.items||[]).map(x=>[String(x.message_id),x])), changed=JSON.stringify([...AE.meta])!==JSON.stringify([...next]);AE.meta=next;AE.sig=sig;AE.metaAt=Date.now();return changed;}
+ catch(e){if(seq===AE.metaRun&&e&&['revoked','expired','bad_token','locked'].includes(e.code)){const had=AE.meta.size>0;AE.meta.clear();return had;}}
+}
+function aeViewTick(){if(document.visibilityState!=='visible'||ST.tab!=='fu'||ST.view==='notes'||!TOKEN){AE.shown.clear();return;}
+ const now=performance.now(),onscreen=new Set();for(const e of document.querySelectorAll('[data-ann-view]')){
+   const id=e.dataset.annView;if(AE.known.has(id)||AE.pending.has(id))continue;
+   const b=e.getBoundingClientRect(),clip=e.closest('#chm')?.getBoundingClientRect(), h=Math.min(b.bottom,innerHeight,clip?.bottom??Infinity)-Math.max(b.top,0,clip?.top??0);
+   if(b.width<20||h<Math.min(88,b.height*.55)||b.height<20||e.closest('[hidden],.hid')||document.querySelector('.pstz,#cmx'))continue;
+   onscreen.add(id);if(!AE.shown.has(id))AE.shown.set(id,now);else if(now-AE.shown.get(id)>=850)AE.pending.add(id);
+ }
+ for(const id of AE.shown.keys())if(!onscreen.has(id))AE.shown.delete(id);
+}
+async function aeFlush(){if(AE.inflight||!AE.pending.size||navigator.onLine===false||!TOKEN||Date.now()<AE.retryAt)return;AE.inflight=true;const ids=[...AE.pending].slice(0,20);
+ try{const j=await rpc0('parent_announcement_record',{p_token:TOKEN,p_engagement_ids:ids,p_liked:null});AE.failures=0;AE.retryAt=0;for(const id of ids){AE.pending.delete(id);AE.known.add(id);}}
+ catch(e){if(e&&['revoked','expired','bad_token','locked'].includes(e.code)){AE.pending.clear();AE.shown.clear();}else{AE.failures++;AE.retryAt=Date.now()+Math.min(60000,3500*2**AE.failures);}} 
+ finally{AE.inflight=false;}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)AE.shown.clear()});
+window.addEventListener('online',()=>{AE.retryAt=0;aeFlush()});
+setInterval(aeViewTick,350);setInterval(aeFlush,3500);
+document.addEventListener('click',async ev=>{const b=ev.target.closest?.('[data-ann-like]');if(!b||!TOKEN||b.disabled)return;const id=b.dataset.annLike;if(AE.busy.has(id))return;
+ if(navigator.onLine===false){toast('اتصل بالإنترنت لتسجيل التفاعل.');return;}
+ const liked=b.getAttribute('aria-pressed')!=='true';AE.busy.add(id);b.disabled=true;
+ try{const j=await rpc0('parent_announcement_record',{p_token:TOKEN,p_engagement_ids:[id],p_liked:liked});
+ if(!(j.accepted||[]).includes(id))throw Error('not_available');AE.known.add(id);AE.pending.delete(id);
+ for(const x of [...PST.items,...AE.meta.values()])if(x.engagement_id===id){x.engagement_liked=liked;x.engagement_viewed=true;}
+ for(const e of document.querySelectorAll('[data-ann-like]'))if(e.dataset.annLike===id){e.setAttribute('aria-pressed',String(liked));e.textContent=liked?'👍 أعجبني ✓':'👍 أعجبني';}
+ }catch(e){toast(e&&e.code==='blocked'?'التفاعل غير متاح لهذا الحساب.':'تعذّر تسجيل التفاعل. جرّب مرة ثانية.');}
+ finally{AE.busy.delete(id);for(const e of document.querySelectorAll('[data-ann-like]'))if(e.dataset.annLike===id)e.disabled=false;}
+});
+
 /* ===== announcements feed (posts with optional image) ===== */
 const PST={items:[],loaded:false,ex:{},prev:false,open:null};
 /* load the feed (was missing in 875cd6f6). Direct fetch, no localStorage cache because posts can carry an image. Redraws only when the list changed. */
@@ -896,7 +940,7 @@ async function postsLoad(){if(!TOKEN||PST.busy)return;PST.busy=true;try{const r=
 
 function pstWhen(s){const x=new Date(s);return x.getDate()+"/"+(x.getMonth()+1)+"/"+x.getFullYear()}
 function pstOne(p){const body=p.body||"",long=body.length>160||(body.match(/\n/g)||[]).length>3,ex=PST.ex[p.id];
- return'<div class="sc pst"><div class="pstclose">'+esc(CHP.teacher||"المعلم")+' · '+pstWhen(p.created_at)+'</div>'+(p.image?'<img class="psti" data-a="psZoom" data-id="'+esc(p.id)+'" src="'+esc(p.image)+'" alt="صورة الإعلان (اضغط للتكبير)" loading="lazy">':"")+(body?'<div class="pstb'+(long&&!ex?" cl":"")+'">'+esc(body).replace(/\n/g,"<br>")+'</div>'+(long?'<button type="button" class="pstmore" data-a="psMore" data-id="'+esc(p.id)+'">'+(ex?"أقل":"المزيد")+'</button>':""):"")+'</div>'}
+ return'<div class="sc pst"'+aeTarget(p)+'><div class="pstclose">'+esc(CHP.teacher||"المعلم")+' · '+pstWhen(p.created_at)+'</div>'+(p.image?'<img class="psti" data-a="psZoom" data-id="'+esc(p.id)+'" src="'+esc(p.image)+'" alt="صورة الإعلان (اضغط للتكبير)" loading="lazy">':"")+(body?'<div class="pstb'+(long&&!ex?" cl":"")+'">'+esc(body).replace(/\n/g,"<br>")+'</div>'+(long?'<button type="button" class="pstmore" data-a="psMore" data-id="'+esc(p.id)+'">'+(ex?"أقل":"المزيد")+'</button>':""):"")+aeMarkup(p,false)+'</div>'}
 function postsInner(){const L=PST.items;if(!L.length)return"";return'<div class="sec">📢 إعلانات الحلقة</div>'+L.slice(0,5).map(pstOne).join("")}
 function postsH(){return'<div id="pst">'+postsInner()+"</div>"}
 function pstPaint(){const e=document.getElementById("pst");if(e)e.innerHTML=postsInner()}
@@ -904,11 +948,11 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a^=ps]")
 function chSeen(m){const pr=CHP.peer;if(!pr||new Date(m.created_at)>new Date(pr))return'<small class="chsn">✓ أُرسلت</small>';let last=null;CHP.items.forEach(x=>{if(x.from=="parent"&&!x.pending&&new Date(x.created_at)<=new Date(pr))last=x});return'<small class="chsn on">✓✓ شاهدها المعلم'+(last&&last.id===m.id?" "+chWhen(pr):"")+'</small>'}
 function chMsgsH(){if(!CHP.loaded)return'<div class="mu" style="text-align:center">'+(CHP.err?esc(CHP.err):"جاري التحميل...")+'</div>';
  if(!CHP.items.length)return'<div class="mu" style="text-align:center">لا توجد رسائل بعد. اكتب رسالتك للمعلم.</div>';
- return CHP.items.map(m=>'<div class="chb '+(m.from=="parent"?"me":"th")+'"'+(m.id&&!m.pending?' data-mid="'+esc(m.id)+'"':"")+'>'+esc(m.body).replace(/\n/g,"<br>")+'<small>'+(m.failed?'⚠️ تعذّر الإرسال':(m.pending?(navigator.onLine===false?'🕓 بالانتظار · بانتظار الإنترنت':'🕓 بالانتظار · جاري الإرسال…'):chWhen(m.created_at)))+'</small>'+(m.failed?'<button type="button" class="lnk" data-a="chRetry" data-cid="'+esc(m.cid||"")+'">إعادة المحاولة</button>':"")+(m.from=="parent"&&!m.pending&&!m.failed?chSeen(m):"")+((m.pending||m.failed)?"":chRxBar(m))+'</div>').join("")}
+ return CHP.items.map(m=>'<div class="chb '+(m.from=="parent"?"me":"th")+'"'+(m.id&&!m.pending?' data-mid="'+esc(m.id)+'"':"")+aeTarget(AE.meta.get(String(m.id)))+'>'+esc(m.body).replace(/\n/g,"<br>")+'<small>'+(m.failed?'⚠️ تعذّر الإرسال':(m.pending?(navigator.onLine===false?'🕓 بالانتظار · بانتظار الإنترنت':'🕓 بالانتظار · جاري الإرسال…'):chWhen(m.created_at)))+'</small>'+(m.failed?'<button type="button" class="lnk" data-a="chRetry" data-cid="'+esc(m.cid||"")+'">إعادة المحاولة</button>':"")+(m.from=="parent"&&!m.pending&&!m.failed?chSeen(m):"")+((m.pending||m.failed)?"":chRxBar(m))+aeMarkup(AE.meta.get(String(m.id)),true)+'</div>').join("")}
 function chatH(){return'<div class="sec">✉️ محادثة مع محفظ الحلقة</div><div class="sc" id="chp"><div class="chm" id="chm">'+chMsgsH()+'</div>'+
  (CHP.blocked?'<div class="mu" style="text-align:center;margin-top:8px">أوقف المعلم المحادثة مؤقتاً.</div>':'<textarea class="cm" id="chd" maxlength="2000" placeholder="اكتب رسالتك للمعلم..." rows="2" aria-label="رسالة للمعلم">'+esc(CHP.draft)+'</textarea><button class="btn" data-a="chSend" id="chs"'+(CHP.sending?" disabled":"")+' style="width:100%;margin-top:8px">إرسال</button>')+'</div>'}
 function chPaint(stick){const e=document.getElementById("chm");if(!e)return;const near=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.innerHTML=chMsgsH();if(stick||near)e.scrollTop=e.scrollHeight}
-async function chLoad(quiet){if(CHP.busy||!TOKEN)return;CHP.busy=true;try{const j=await rpc0("parent_chat_list",{p_token:TOKEN,p_after:null,p_limit:60});CHP.err="";CHP.teacher=j.teacher||"";CHP.peer=j.peer_read_at||null;const wb=CHP.blocked;CHP.blocked=!!j.blocked;if(wb!==CHP.blocked&&ST.tab=="fu"&&CHP.loaded){draw();return}const pend=CHP.items.filter(x=>x.pending);CHP.items=(j.items||[]).concat(pend.filter(x=>!(j.items||[]).some(y=>y.body==x.body&&y.from=="parent"&&Math.abs(new Date(y.created_at)-x.t)<120000)));const first=!CHP.loaded;CHP.loaded=true;chPaint(first);
+async function chLoad(quiet){if(CHP.busy||!TOKEN)return;CHP.busy=true;try{const j=await rpc0("parent_chat_list",{p_token:TOKEN,p_after:null,p_limit:60});CHP.err="";CHP.teacher=j.teacher||"";CHP.peer=j.peer_read_at||null;const wb=CHP.blocked;CHP.blocked=!!j.blocked;if(wb!==CHP.blocked&&ST.tab=="fu"&&CHP.loaded){draw();return}const pend=CHP.items.filter(x=>x.pending);CHP.items=(j.items||[]).concat(pend.filter(x=>!(j.items||[]).some(y=>y.body==x.body&&y.from=="parent"&&Math.abs(new Date(y.created_at)-x.t)<120000)));const items=CHP.items;void aeLoadChat(items).then(changed=>{if(changed&&CHP.items===items&&ST.tab==="fu"&&ST.view!=="notes")chPaint(false)});const first=!CHP.loaded;CHP.loaded=true;chPaint(first);
   if(j.unread>0&&document.visibilityState!="hidden"){rpc0("parent_chat_mark_read",{p_token:TOKEN}).catch(()=>{})}}
  catch(e){if(!CHP.loaded){CHP.err=fail(e);chPaint()}}CHP.busy=false}
 function chInit(){clearInterval(CHP.timer);const t=document.getElementById("chd");if(t){t.oninput=()=>{CHP.draft=t.value}}
@@ -977,7 +1021,7 @@ function cmxErr(x){return x&&(x.code=="net"||x.message=="net")?"يلزم اتص�
 function cmxOpen(id){const m=cmxMsgs().find(x=>x.id==id);if(!m)return;cmxClose();
  const mine=m.from=="parent",my=((m.reactions||[]).find(r=>r.role=="parent")||{}).emoji||"";
  const d=document.createElement("div");d.id="cmx";d.className="cmx";
- d.innerHTML='<div class="cmb" role="dialog" aria-label="خيارات الرسالة"><div class="cmr">'+CMX_E.map(e=>'<button type="button" class="cme'+(my==e?" on":"")+'" data-e="'+e+'" aria-label="تفاعل">'+e+'</button>').join("")+'</div><button type="button" class="cmi" data-x="copy">📋 نسخ النص</button>'+(mine?'<button type="button" class="cmi bad" data-x="del">🗑 حذف الرسالة</button>':"")+'<button type="button" class="cmi" data-x="close">إغلاق</button></div>';
+ d.innerHTML='<div class="cmb" role="dialog" aria-label="خيارات الرسالة"><div class="cmr">'+(AE.meta.has(String(id))?[]:CMX_E).map(e=>'<button type="button" class="cme'+(my==e?" on":"")+'" data-e="'+e+'" aria-label="تفاعل">'+e+'</button>').join("")+'</div><button type="button" class="cmi" data-x="copy">📋 نسخ النص</button>'+(mine?'<button type="button" class="cmi bad" data-x="del">🗑 حذف الرسالة</button>':"")+'<button type="button" class="cmi" data-x="close">إغلاق</button></div>';
  d.addEventListener("click",ev=>{const b=ev.target.closest("button");
   if(!b){if(ev.target===d&&Date.now()-d._t>700)cmxClose();return}
   if(b.dataset.e){cmxClose();cmxReact(id,b.dataset.e==my?"":b.dataset.e);return}
@@ -987,7 +1031,7 @@ function cmxOpen(id){const m=cmxMsgs().find(x=>x.id==id);if(!m)return;cmxClose()
   else if(x=="del"){d.querySelector(".cmb").innerHTML='<div class="cmq">حذف هذه الرسالة؟ ستختفي عند الطرفين.</div><button type="button" class="cmi bad" data-x="ok">نعم، احذف</button><button type="button" class="cmi" data-x="close">إلغاء</button>'}
   else if(x=="ok"){cmxClose();cmxDel(id)}});
  d._t=Date.now();document.body.appendChild(d)}
-async function cmxReact(id,e){if(navigator.onLine===false){toast("يلزم اتصال بالإنترنت لهذا الإجراء");return}
+async function cmxReact(id,e){if(AE.meta.has(String(id)))return;if(navigator.onLine===false){toast("يلزم اتصال بالإنترنت لهذا الإجراء");return}
  try{const j=await rpc0("parent_chat_react",{p_token:TOKEN,p_message_id:id,p_emoji:e});const m=cmxMsgs().find(x=>x.id==id);if(m){m.reactions=(j&&j.reactions)||[];cmxPaint()}}catch(x){toast(cmxErr(x))}}
 async function cmxDel(id){if(navigator.onLine===false){toast("يلزم اتصال بالإنترنت لهذا الإجراء");return}
  try{await rpc0("parent_chat_delete",{p_token:TOKEN,p_message_id:id});CHP.items=CHP.items.filter(x=>x.id!=id);cmxPaint();toast("تم حذف الرسالة")}catch(x){toast(cmxErr(x))}}
@@ -997,7 +1041,7 @@ document.addEventListener("pointermove",e=>{if(CMX_T&&CMX_P&&(Math.abs(e.clientX
 document.addEventListener("contextmenu",e=>{const b=e.target.closest&&e.target.closest(".chb[data-mid]");if(b&&b.dataset.mid){e.preventDefault();clearTimeout(CMX_T);CMX_T=0;if(!document.getElementById("cmx"))cmxOpen(b.dataset.mid)}});
 function rxH(m){const r=m.reactions||[];return r.length?'<span class="rxs">'+r.map(x=>esc(x.emoji)).join("")+'</span>':""}
 const CH_RXE=["\uD83D\uDC4D","\u2764\uFE0F"];
-function chRxBar(m){const rx=m.reactions||[];const set=CH_RXE.slice();rx.forEach(function(r){if(r&&r.emoji&&set.indexOf(r.emoji)<0)set.push(r.emoji)});const chip=function(e){const l=rx.filter(function(r){return r.emoji==e}),mine=l.some(function(r){return r.role=="parent"});return'<button type="button" class="rxc'+(mine?" on":"")+'" data-a="chRx" data-id="'+esc(m.id)+'" data-e="'+e+'" aria-label="تفاعل">'+e+(l.length?" "+l.length:"")+"</button>"};return'<div class="rxb">'+set.map(chip).join("")+"</div>"}
+function chRxBar(m){if(AE.meta.has(String(m.id)))return "";const rx=m.reactions||[];const set=CH_RXE.slice();rx.forEach(function(r){if(r&&r.emoji&&set.indexOf(r.emoji)<0)set.push(r.emoji)});const chip=function(e){const l=rx.filter(function(r){return r.emoji==e}),mine=l.some(function(r){return r.role=="parent"});return'<button type="button" class="rxc'+(mine?" on":"")+'" data-a="chRx" data-id="'+esc(m.id)+'" data-e="'+e+'" aria-label="تفاعل">'+e+(l.length?" "+l.length:"")+"</button>"};return'<div class="rxb">'+set.map(chip).join("")+"</div>"}
 document.addEventListener("click",function(ev){const b=ev.target.closest&&ev.target.closest("[data-a=chRx]");if(!b)return;const m=CHP.items.find(function(x){return x.id==b.dataset.id});if(!m)return;const my=((m.reactions||[]).find(function(r){return r.role=="parent"})||{}).emoji||"";cmxReact(b.dataset.id,b.dataset.e==my?"":b.dataset.e)});
 function drawX(){if(ST.tab=="tl")drawTl();else if(ST.tab=="gen")drawGen();else if(ST.tab=="qa")drawQa();else drawFu()}
 /* ---- image + PDF download ---- */
