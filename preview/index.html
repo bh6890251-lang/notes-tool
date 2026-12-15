@@ -1110,7 +1110,7 @@ html:not(.dk):not(.auto) .dkb[data-k],html.auto .dkb[data-k],html.dk .dkb[data-k
 <style id="teacher-reel-design">
 html body[data-reel-style]{--g:#147751;--gd:#12563f;--gl:#e5f3eb;--au:#efce91;--bg:#f8f7f3;--cd:#fff;--tx:#172b2e;--mu:#506762;--bd:#dce8e2;--surface2:#f1f7f4;--sh-m:0 7px 24px #1c493010;--ft:'IBM Plex Sans Arabic',Arial,sans-serif;}
 html body[data-reel-style],html body[data-reel-style] input,html body[data-reel-style] select,html body[data-reel-style] textarea,html body[data-reel-style] button{font-family:'IBM Plex Sans Arabic',Arial,sans-serif!important}
-html body[data-reel-style]{background:linear-gradient(90deg,#32674f0a 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#32674f0a 1px,transparent 1px) 0 0/24px 24px,radial-gradient(ellipse at 105% 17%,#e2f3e9 0%,transparent 61%),radial-gradient(ellipse at 8% 83%,#f7efdf 0%,transparent 62%),#f7f8f5!important;}
+html body[data-reel-style],html body[data-student-grid-bg]{background:linear-gradient(90deg,#32674f0a 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#32674f0a 1px,transparent 1px) 0 0/24px 24px,radial-gradient(ellipse at 105% 17%,#e2f3e9 0%,transparent 61%),radial-gradient(ellipse at 8% 83%,#f7efdf 0%,transparent 62%),#f7f8f5!important;}
 html.v2 body[data-reel-style] header.top{padding:16px 3px 14px;gap:12px;}
 html.v2 body[data-reel-style] header.top img{background:#fff;border:1px solid #dce9e0;border-radius:14px;}
 html.v2 body[data-reel-style] #hdr .t b{font-size:23px;font-weight:700;line-height:1.35;color:#182c2d;}
@@ -1130,6 +1130,7 @@ html body[data-reel-style] #app .fbar{background:transparent;}
 html body[data-reel-style] nav.bot{background:#fff;border-color:#dce8e2;}
 html body[data-reel-style] #app .fbar{gap:5px;mask-image:none;}
 html body[data-reel-style]{min-height:100dvh;box-sizing:border-box}
+html body[data-student-grid-bg]{min-height:100dvh;box-sizing:border-box}
 html body[data-reel-style] #app .chips button.on,html body[data-reel-style] #app .chips button[aria-selected=true]{background:#e5f3eb;border-color:#b6d8c7;color:#12563f;box-shadow:none;}
 html body[data-reel-style] #app .srow{background:#fff;border:1px solid #dce8e2;box-shadow:0 4px 14px #254e3d0a;}
 @media (max-width:600px){html body[data-reel-style] #app .fchip{padding-inline:9px;font-size:12px;}html body[data-reel-style] .fab{bottom:calc(80px + env(safe-area-inset-bottom,0px));}}
@@ -1498,7 +1499,9 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!
 
 /* ---- render ---- */
 let scrollKeep=null;
-function render(keep){const y=window.scrollY;const m=$("#main");if(!m)return;const reelScreen=ui.tab==="today"||ui.tab==="students"&&!ui.prof&&(!ui.sub.students||ui.sub.students==="list")||ui.tab==="reports"&&(!ui.sub.reports||ui.sub.reports==="daily"||ui.sub.reports==="parent");const reelLight=!S.theme||S.theme==="light"||S.theme==="auto"&&!window.matchMedia("(prefers-color-scheme: dark)").matches;document.body.toggleAttribute("data-reel-style",reelScreen&&reelLight);m.innerHTML=({today:vToday,students:vStudents,reports:vReports,portal:vPortal,settings:vSettings}[ui.tab]||vToday)();
+function studentGridBg(){const light=!S.theme||S.theme==="light"||S.theme==="auto"&&!window.matchMedia("(prefers-color-scheme: dark)").matches;document.body.toggleAttribute("data-student-grid-bg",light&&ui.tab==="students"&&!ui.prof&&["honor","follow","archive"].includes(ui.sub.students));}
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(S)studentGridBg()});
+function render(keep){const y=window.scrollY;const m=$("#main");if(!m)return;const reelScreen=ui.tab==="today"||ui.tab==="students"&&!ui.prof&&(!ui.sub.students||ui.sub.students==="list")||ui.tab==="reports"&&(!ui.sub.reports||ui.sub.reports==="daily"||ui.sub.reports==="parent");const reelLight=!S.theme||S.theme==="light"||S.theme==="auto"&&!window.matchMedia("(prefers-color-scheme: dark)").matches;document.body.toggleAttribute("data-reel-style",reelScreen&&reelLight);studentGridBg();m.innerHTML=({today:vToday,students:vStudents,reports:vReports,portal:vPortal,settings:vSettings}[ui.tab]||vToday)();
  $$("nav.bot button").forEach(b=>b.classList.toggle("on",b.dataset.t===ui.tab));renderBars();if(keep!==false)window.scrollTo(0,y);afterRender()}
 function dkAnim(){const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;$$("[data-cnt]").forEach(e=>{const n=+e.dataset.cnt;if(rm||!n){e.textContent=n;return}const t0=performance.now();e.textContent=0;const f=t=>{const p=Math.min(1,(t-t0)/800);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});setTimeout(()=>$$(".dkbar i[data-w]").forEach(e=>e.style.width=e.dataset.w+"%"),60)}
 function afterRender(){bkBar();pcDrawAll();if(ui.tab==="reports"&&ui.sub.reports==="daily")dkAnim();if(ui.tab==="reports"&&ui.sub.reports==="exams")cu();if(ui.tab==="students"&&ui.sub.students==="honor")drawHb();}
