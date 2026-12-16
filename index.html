@@ -2070,8 +2070,12 @@ async function tRpc(fn,args,ms){const c=pubCfg();if(!pubReady(c))throw new Error
  const h={"Content-Type":"application/json",apikey:c.key};if(c.key.split(".").length==3)h.Authorization="Bearer "+c.key;
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||25000);let r,j;
  try{r=await fetch(pubUrl(c.url)+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(Object.assign({p_secret:c.pw},args||{})),signal:ctl.signal})}catch(e){clearTimeout(tm);throw new Error("net")}
- clearTimeout(tm);j=await r.json().catch(()=>null);
- if(!r.ok||!j||j.ok===false){const m=((j&&j.message)||"")+"";throw new Error(/forbidden/.test(m)?"pw":/Could not find the function|schema cache/i.test(m)?"nofn":"other")}
+ clearTimeout(tm);const audioRead=fn==="teacher_tilawa_audio";let readError;
+ try{j=await r.json()}catch(e){readError=e;j=null}
+ if(!r.ok||!j||j.ok===false){const m=((j&&j.message)||"")+"";
+  const c=/forbidden/.test(m)?"pw":/Could not find the function|schema cache/i.test(m)?"nofn":"other";
+  if(audioRead&&c==="other")throw new Error(!r.ok?"tt_http_"+Math.floor(r.status/100):readError?(readError.name==="SyntaxError"?"tt_response_format":"tt_response_read"):!j?"tt_response_format":"tt_response_refused");
+  throw new Error(c)}
  return j}
 function tErr(e){const m=e&&e.message;return m=="cfg"?"أكمل إعدادات النشر أولاً (أسفل هذه الصفحة)":m=="pw"?"كلمة سر النشر غير صحيحة":m=="net"?"تعذّر الاتصال بالإنترنت":m=="nofn"?"دالة ناقصة في قاعدة البيانات. نفّذ ملف SQL المحدّث":"تعذّر تنفيذ الطلب"}
 ui.par=ui.par||{list:null,busy:false,err:"",edit:null,sel:{},nw:null,nn:"",ns:{}};
@@ -2856,7 +2860,7 @@ function wvTick(){if(document.visibilityState=="hidden")return;document.querySel
  document.querySelectorAll("[data-wvb]").forEach(b=>{const id=b.dataset.wvb,pl=WV.id==id&&WV.a&&!WV.a.paused,t=pl?"⏸":"▶";if(b.textContent!=t)b.textContent=t});
  document.querySelectorAll("[data-wvt]").forEach(s=>{const id=s.dataset.wvt,cur=WV.id==id&&WV.a,t=wvFmt(cur?WV.a.currentTime:0)+" / "+wvFmt(WV.dur[id]||0);if(s.textContent!=t)s.textContent=t})}
 setInterval(wvTick,150);
-async function wvPlay(id,getBlob){id=String(id);
+async function wvPlay(id,getBlob,explain){id=String(id);
  if(WV.id==id&&WV.a){if(WV.a.paused)WV.a.play().catch(()=>{});else WV.a.pause();return}
  if(WV.a){try{WV.a.pause()}catch(e){}}
  const a=new Audio();a.preload="auto";a.src=WVSIL;a.play().catch(()=>{});WV.a=a;WV.id=id;
@@ -2864,7 +2868,7 @@ async function wvPlay(id,getBlob){id=String(id);
   if(WV.a!==a)return;const u=URL.createObjectURL(bl);a.onloadedmetadata=()=>{if(!isFinite(a.duration)){const h=()=>{a.removeEventListener('timeupdate',h);try{a.currentTime=0}catch(e){}};a.addEventListener('timeupdate',h);try{a.currentTime=1e101}catch(e){}}};a.src=u;a.onended=()=>{if(WV.a===a){a.currentTime=0}};await a.play()}
  catch(e){if(WV.a===a){WV.a=null;WV.id=null}const nm=e&&e.name?e.name:"err";
   if(WV.bl[id]&&nm=="NotAllowedError"){WV.fb[id]=URL.createObjectURL(WV.bl[id])}
-  toast("تعذّر تشغيل التسجيل ("+nm+")"+(navigator.onLine===false&&nm=="nodata"?": افتحه مرة وأنت متصل":""),null,4000)}}
+  toast((explain&&nm!=="NotAllowedError")?explain(e):"تعذّر تشغيل التسجيل ("+nm+")"+(navigator.onLine===false&&nm=="nodata"?": افتحه مرة وأنت متصل":""),null,4000)}}
 function wvSeekF(id,f){const a=WV.a;if(!a||WV.id!=id)return;const d=(isFinite(a.duration)&&a.duration>0?a.duration:WV.dur[id])||0;if(d)try{a.currentTime=Math.min(Math.max(0,f),1)*d}catch(e){}}
 function wvF(cv,ev){const r=cv.getBoundingClientRect();return Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width))}
 document.addEventListener("pointerdown",ev=>{const cv=ev.target.closest&&ev.target.closest("canvas.wvc");if(!cv)return;const id=cv.dataset.wv;if(WV.id!=id||!WV.a)return;WV.dg={id,f:wvF(cv,ev),cv};try{cv.setPointerCapture(ev.pointerId)}catch(e){}ev.preventDefault()});
@@ -2881,8 +2885,23 @@ function rwDraw(){const cv=document.getElementById(RW.id);if(!cv)return;const c=
  for(let k=1;k<=Math.floor(mid/gap);k++){const x=mid+k*gap;c.fillStyle=WVF;c.fillRect(x-1.5,cy-2,3,4)}
  c.fillStyle=WVY;c.fillRect(mid-1,2,2,H-18);c.beginPath();c.arc(mid,3,3,0,7);c.arc(mid,H-16,3,0,7);c.fill()}
 
-async function ttGetBlob(id){const j=await tRpc("teacher_tilawa_audio",{p_id:id},120000);if(!j.audio)return null;return wvB64Blob(j.audio)}
-A.ttPlay=el=>wvPlay(el.dataset.id,ttGetBlob);
+async function ttGetBlob(id){const j=await tRpc("teacher_tilawa_audio",{p_id:id},120000);if(!j.audio&&j.audio_path)throw new Error("tt_path_only");if(!j.audio)return null;return wvB64Blob(j.audio)}
+function ttPlaybackMessage(e){
+ const n=e&&e.name,m=e&&e.message;
+ if(m==="net")return "لم يكتمل تحميل التسجيل. تأكّد من الإنترنت ثم اضغط تشغيل مرة أخرى.";
+ if(m==="cfg"||m==="pw"||m==="t2auth")return "لم يتم التحقق من صلاحية تشغيل التسجيل. تحقّق من الحساب داخل التطبيق.";
+ if(m==="tt_response_read")return "لم يكتمل وصول ردّ خدمة الصوت. جرّب مرة أخرى وأنت متصل. (ص١)";
+ if(m==="tt_response_format")return "خدمة الصوت أرسلت ردًّا لم يتعرّف عليه التطبيق. (ص٢)";
+ if(m==="tt_response_refused")return "خدمة الصوت لم ترسل التسجيل المطلوب. (ص٣)";
+ if(/^tt_http_[1-5]$/.test(m||""))return "خدمة الصوت تعذّر عليها إكمال الطلب. (ص٤)";
+ if(m==="nofn")return "خدمة تحميل التلاوات غير متاحة في هذه النسخة من التطبيق.";
+ if(m==="tt_storage")return "تعذّر تحميل ملف التسجيل. جرّب تشغيله مرة أخرى وأنت متصل.";
+ if(m==="tt_path_only")return "هذه النسخة لا تدعم تشغيل هذا التسجيل. افتح النسخة المحدّثة من نفس التطبيق.";
+ if(n==="nodata")return "لم يصل ملف الصوت مع الرسالة. ظهور المدة لا يعني أن الملف جاهز.";
+ if(n==="NotSupportedError"||n==="InvalidCharacterError")return "وصل ملف الصوت لكن تعذّر تشغيل صيغته على هذا الجهاز.";
+ return "تعذّر تشغيل التسجيل. جرّب تسجيلاً آخر لتعرف إن كانت المشكلة في هذا التسجيل فقط.";
+}
+A.ttPlay=el=>wvPlay(el.dataset.id,ttGetBlob,ttPlaybackMessage);
 
 /* ===== v5 teacher: day separators, reactions, attach audio file ===== */
 function ttDayL(s){const x=new Date(s),t=new Date(),y=new Date(t.getTime()-864e5);if(x.toDateString()==t.toDateString())return"اليوم";if(x.toDateString()==y.toDateString())return"أمس";try{return x.toLocaleDateString("ar",{weekday:"long",day:"numeric",month:"long"})}catch(e){return x.getDate()+"/"+(x.getMonth()+1)}}
