@@ -379,7 +379,11 @@ html .qc .ac button{min-height:36px}
 </style>
 <style>
 .aeng{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd,#dbe5dc);display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.aeng b{font-size:12px}.aeng small{font-size:11px;line-height:1.45;flex-basis:100%;color:var(--mu,#54635a)}.aeng-like{border:1px solid var(--bd,#dbe5dc);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;min-height:44px;padding:4px 12px;cursor:pointer}.aeng-like[aria-pressed=true]{border-color:#6fac88;background:#e4f2e8;color:#16553d}.aeng-like:focus-visible{outline:2px solid #438363;outline-offset:2px}.aeng-like:disabled{opacity:.65}
-</style></head><body><div id="app"><div class="top" id="top"><header><img src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
+</style><style id="circle-header-logo-style">
+.top header #circleHeaderLogo{width:39px;height:39px;flex:0 0 39px;object-fit:contain;border-radius:9px;background:#fff;padding:3px;border:1px solid var(--gold);margin-inline-start:2px}
+.top header #circleHeaderLogo[hidden]{display:none!important}
+@media(max-width:350px){.top header #circleHeaderLogo{width:34px;height:34px;flex-basis:34px}}
+</style></head><body><div id="app"><div class="top" id="top"><header><img src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><img id="circleHeaderLogo" alt="شعار حلقة الطالب" hidden><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
 <script>
 "use strict";
 const URL_="https://tcvlffipaxrxvlmaliaq.supabase.co",KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b";
@@ -507,8 +511,44 @@ function qBody(){const L=ST.qTab?HM_H:HM_Q,x=L[Q_KEY()%L.length];
 function qCard(){return'<div class="qc'+(ST.qOpen?" open":"")+'" id="qc"><button type="button" class="qh" data-a="qtg"><span>📖 آية اليوم وأذكار</span><span class="cv">▾</span></button><div class="qw"><div class="qi"><div class="qb" id="qbd">'+(ST.qOpen?qBody():"")+'</div></div></div></div>'}
 function qFill(){const e=document.getElementById("qbd");if(e)e.innerHTML=qBody()}
 let CSHOW=false,CBUSY=false;
+/* The circle mark never enters the shared report cache or the installed app icon. */
+const HC_PARENT_BRAND={validated:null,token:null,student:null,seq:0,request:null};
+function hcParentBrandHide(){const el=$('#circleHeaderLogo');if(!el)return;el.hidden=true;el.onload=null;el.onerror=null;el.removeAttribute('src')}
+function hcParentBrandReset(){
+ ++HC_PARENT_BRAND.seq;HC_PARENT_BRAND.validated=null;HC_PARENT_BRAND.token=null;HC_PARENT_BRAND.student=null;HC_PARENT_BRAND.request?.abort();HC_PARENT_BRAND.request=null;hcParentBrandHide();
+}
+function hcParentBrandValidImage(v){return typeof v==='string'&&v.length<=40023&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)}
+async function hcParentBrandUpdate(force=false){
+ const t=TOKEN,id=ST.sid,B=HC_PARENT_BRAND;
+ if(!t||B.validated!==t||CSHOW||!id||!ST.kids.some(k=>k.student_id===id)||navigator.onLine===false){
+  if(B.token||B.student){++B.seq;B.request?.abort();B.request=null;B.token=null;B.student=null;hcParentBrandHide()}
+  return;
+ }
+ if(!force&&B.token===t&&B.student===id)return;
+ B.request?.abort();B.token=t;B.student=id;hcParentBrandHide();const seq=++B.seq;
+ const controller=new AbortController();B.request=controller;
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ const current=()=>B.seq===seq&&TOKEN===t&&B.validated===t&&ST.sid===id&&!CSHOW&&navigator.onLine!==false;
+ try{
+  const r=await fetch(URL_+'/rest/v1/rpc/parent_circle_header_logo',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({p_token:t,p_student_id:id}),signal:controller.signal,cache:'no-store'});
+  if(!r.ok||!current())return;
+  const j=await r.json();if(!current()||j?.ok!==true||j.student_id!==id||!hcParentBrandValidImage(j.image))return;
+  const img=$('#circleHeaderLogo');if(!img)return;
+  img.onload=()=>{if(current())img.hidden=false};
+  img.onerror=()=>{if(current())hcParentBrandHide()};
+  img.src=j.image;
+ }catch(_){}finally{clearTimeout(timeout);if(B.seq===seq)B.request=null}
+}
+function hcParentBrandAuth(t){
+ if(TOKEN!==t||navigator.onLine===false)return;
+ HC_PARENT_BRAND.validated=t;hcParentBrandUpdate(true);
+}
+addEventListener('online',()=>{hcParentBrandUpdate(true)});
+addEventListener('offline',()=>{hcParentBrandUpdate()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hcParentBrandUpdate(true)});
+
 function codeScreen(msg){
- CSHOW=true;CBUSY=false;const sb=$("#sub");if(sb)sb.textContent="";const kb=$("#kb");if(kb)kb.innerHTML="";
+ hcParentBrandReset();CSHOW=true;CBUSY=false;const sb=$("#sub");if(sb)sb.textContent="";const kb=$("#kb");if(kb)kb.innerHTML="";
  $("#main").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 150px)"><div class="sc" style="text-align:center;padding:30px 18px;margin:0;width:100%;max-width:430px"><div style="line-height:1;margin-bottom:6px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8A6A1F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="#FAF0D0"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4" fill="#8A6A1F" stroke="none"/></svg></div><div style="font-size:21px;font-weight:700;margin:10px 0 4px">أدخل رمز الدخول</div><div class="mu" style="margin-bottom:14px">الرمز (٨ خانات) الذي أرسله لك المحفظ. يمكنك أيضاً فتح الرابط الذي أرسله لك من جديد.</div><input id="cin" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="300" placeholder="XXXXXXXX" aria-label="رمز الدخول" autofocus style="width:100%;max-width:300px;font-size:28px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:12px 8px;caret-color:var(--primary);border:2px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--tx)"><div id="cer" role="alert" style="color:var(--rd);min-height:24px;margin:10px 0 4px;font-weight:600"></div><button class="btn" id="cgo" type="button" style="min-width:160px">دخول</button></div></div>';
  const inp=$("#cin"),er=$("#cer"),go=$("#cgo");if(msg)er.textContent=msg;
  const reset=m=>{CBUSY=false;go.disabled=false;go.textContent="دخول";inp.readOnly=false;er.textContent=m||"";try{inp.focus();inp.select()}catch(e){}};
@@ -539,6 +579,7 @@ function codeScreen(msg){
 function navTo(kd,ws,sid){try{if(!ST.kids.length)return;let w=ws||"";if(kd=="daily_report"&&w)w=fd(satOf(pd(w)));if(kd=="monthly_report"&&w)w=String(w).slice(0,7)+"-01";const b=document.createElement("button");b.dataset.a="note";b.dataset.k=kd||"";b.dataset.w=w;if(sid)b.dataset.sid=sid;document.body.appendChild(b);b.click();b.remove()}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="nav")navTo(d.kind,d.ws,d.sid)});
 async function init(){
+ const brandToken=TOKEN;
  if(!TOKEN||TOKEN.length<16){if(!CSHOW)codeScreen("");return}
  try{const o=localStorage.getItem("hq_tok");if(o&&o!==TOKEN)cpurge()}catch(e){}
  try{const c1=cget("parent_login",{}),c2=c1&&cget("parent_weekly",{p_week_start:curWeek()});if(c1&&c1.v&&(c1.v.children||[]).length&&c2){ST.parent=c1.v.parent;ST.kids=c1.v.children;ST.sid=ST.kids[0].student_id;ST.week=curWeek();ST.reps=c2.v.reports||[];ST.err="";ST.busy=false;hnSet();showApp();draw()}}catch(e){}
@@ -549,7 +590,7 @@ async function init(){
   hnSet();showApp();
   swReg();
   if(!ST.kids.length){$("#main").innerHTML='<div class="card">لا يوجد أبناء مرتبطون بهذا الرابط بعد. تواصل مع معلم الحلقة.</div>';return}
-  ST.sid=ST.kids[0].student_id;ST.week=curWeek();loadWeeks();
+  ST.sid=ST.kids[0].student_id;ST.week=curWeek();hcParentBrandAuth(brandToken);loadWeeks();
   try{const q=/[?&]n=([^&#]+)/.exec(location.search);if(q){const p=decodeURIComponent(q[1]).split("|");history.replaceState(null,"",location.pathname+location.hash);setTimeout(()=>navTo(p[0],p[1],p[2]),300)}}catch(e){}
   setTimeout(()=>{obFlush();loadAl();probeGen();loadNotes();pushSync().then(()=>{if(ST.view=="rep")draw()})},1500);
   await load();setTimeout(warm,2500)}
@@ -654,7 +695,7 @@ function nxCard(r){
  else{const g=r.goal_pages,a=r.achieved_pages;if(!(g>0))return"";const rem=Math.max(0,Math.round((g-(a==null?0:a))*10)/10);if(rem<=0)return"";const d=new Date();d.setDate(d.getDate()+1);day=d.getDay();tom=1;txt="المتبقي من خطة الأسبوع: "+nm(rem)+" صفحة"}
  return'<div class="sc nxd" style="margin-top:10px;padding:14px 16px"><div class="mu" style="font-size:15px">📌 واجب '+(tom?'الغد':'يوم')+' · '+DAY[day]+'</div><div style="font-size:19px;font-weight:700;line-height:1.6">'+esc(txt)+'</div>'+(typeof late!="undefined"&&late?'<div class="mu" style="font-size:14px;margin-top:4px">⏳ لم يُسجَّل بعد</div>':'')+'</div>'}
 function draw(){
- const M=$("#main"),KB=$("#kb");bell();hnSet();
+ const M=$("#main"),KB=$("#kb");bell();hnSet();hcParentBrandUpdate();
  if(ST.view=="notes"&&ST.kids.length){KB.innerHTML="";drawNotes();return}
  KB.innerHTML=ST.kids.length>1?'<div class="chips" role="tablist">'+ST.kids.map(k=>'<button class="chip'+(k.student_id==ST.sid?" on":"")+'" role="tab" aria-selected="'+(k.student_id==ST.sid)+'" data-a="kid" data-id="'+esc(k.student_id)+'"><span class="av">'+esc(String(k.first_name||"").trim().charAt(0))+'</span>'+esc(k.first_name)+'</button>').join("")+'</div>':"";KB.innerHTML+=tabsBar();if(ST.tab&&ST.tab!="wk"){drawX();return}
  let h=pushCard();const QC="";
