@@ -2095,7 +2095,7 @@ const exgButton=(action, label, attrs='', kind='s')=>`<button type="button" clas
 const exgSig=()=>{const q=cs();return q.ty===0?'s:'+q.su:q.ty===1?'j:'+q.jz:'j:'+q.f+':'+q.e};
 function exgClear(){Object.assign(EXGEN,{deck:[],at:0,shown:0,ran:false,err:false,keyShown:false,repeatOpen:null,modeReason:""})}
 function exgScope(){const sig=exgSig();if(EXGEN.scope!==sig){EXGEN.scope=sig;exgClear()}}
-function exgStart(){const q=exmActivePassage();return q.kind!=='repeat'&&q.kind!=='continuation'&&q.start===q.end?-1:q.start}
+function exgStart(){const q=exmActivePassage();if(!q.kind)return q.start;return q.kind!=='repeat'&&q.kind!=='continuation'&&q.start===q.end?-1:q.start}
 
 /* Original exam word marking: interactive spans preserve source text exactly. */
 const EXMARK={active:false,pick:new Set(),groups:[],scope:'',message:'',target:null,serial:0,confirming:false};
