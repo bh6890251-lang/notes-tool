@@ -1616,7 +1616,7 @@ function vToday(){const m=dmk(),L=act(),pi=progInfo(L),tk=todayK();
  (!ui.flt&&n0&&m.t!=1?'<div class="hrow2"><button type="button" class="btn" data-a="allp"'+(pi.r==pi.n?" disabled":"")+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> الكل حاضر</button><button type="button" class="btn s" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>':'')+
  '<details class="dayopt"><summary>خيارات اليوم والتاريخ</summary><div class="dayhead" style="margin-top:8px"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
  (S.dt!==tk?'<button type="button" class="btn s" data-a="dtoday" style="margin-top:8px">فتح اليوم</button>':'')+
- '<div class="dtrow"><label for="dtp">نوع اليوم</label><select id="dtp" data-c="dtype">'+optL(DT,m.t||0)+'</select></div>'+(m.t?'<label>الموضوع / الملاحظة</label><input data-c="dtn" data-on="input" value="'+esc(m.n||"")+'" aria-label="الموضوع">':"")+'</details></div>';
+ '<div class="dtrow"><label for="dtp">نوع اليوم</label><select id="dtp" data-c="dtype">'+optL(DT,m.t||0)+'</select></div>'+(m.t===4?parentTitleInput(m):'')+(m.t?'<label>الموضوع / الملاحظة</label><input data-c="dtn" data-on="input" value="'+esc(m.n||"")+'" aria-label="الموضوع">':"")+'</details></div>';
   
  if(ui.flt){h+='<div class="bar"><span class="sp">يعرض طالباً واحداً: <b>'+esc(sname(ui.flt))+'</b></span><button type="button" class="btn s" data-a="unflt">كل الطلاب</button></div>'}
  if(!L.length){return h+'<div class="card empty est"><b>ابدأ هنا</b><div class="estp"><div><i>1</i>أضف طلاب الحلقة من الزر أدناه.</div><div><i>2</i>سجّل الحالة بالسحب على صف الطالب، أو اضغط اسمه للتفاصيل.</div><div><i>3</i>شارك الملخص من زر «تقرير اليوم».</div></div><button type="button" class="btn" style="margin-top:10px" data-a="addStu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة طالب</button></div>'}
@@ -1637,6 +1637,8 @@ A.dgo=el=>setDay(el.dataset.k);
 function setDay(k){S.dt=k;S.wf=S.wt=null;ui.wvb=null;sv();if((dOf(k)-dOf(todayK()))/864e5>7)toast("⚠️ التاريخ المفتوح بعيد في المستقبل ("+dlab(k)+") — تأكد أنه مقصود");render()}
 C.dt=el=>{if(!el.value)return;setDay(el.value)};
 C.dtype=el=>{S.dm=S.dm||{};S.dm[S.dt]=Object.assign({t:0,n:""},S.dm[S.dt]);S.dm[S.dt].t=+el.value;if(!S.dm[S.dt].t&&!S.dm[S.dt].n)delete S.dm[S.dt];sv();render()};
+function parentTitleInput(m){return '<label>عنوان الدرس التربوي للأهالي<input data-c="parentLessonTitle" data-on="input" maxlength="160" value="'+esc(m.parentLessonTitle||'')+'" aria-label="عنوان الدرس التربوي للأهالي"></label>';}
+C.parentLessonTitle=el=>{const m=S.dm&&S.dm[S.dt];if(!m||m.t!==4)return;const v=el.value.slice(0,160);if(v.trim())m.parentLessonTitle=v;else delete m.parentLessonTitle;sv()};
 C.dtn=el=>{S.dm=S.dm||{};S.dm[S.dt]=Object.assign({t:0,n:""},S.dm[S.dt]);S.dm[S.dt].n=el.value;sv()};
 A.unflt=()=>{ui.flt=null;render()};
 // Today's editor is a one-card accordion. Keep the open card if input is invalid.
@@ -2874,6 +2876,7 @@ function pubPayload(){const[a,b]=wrange(),ks=pubDays(a,b);
   const days=[];D.days.forEach((y,i)=>{if(y.none)return;const st=stm[y.st];if(!st)return;if(st=="heard")pr++;else if(st=="absent")ab++;else if(st=="excused")ex++;
    const t=dmk(ks[i]).t, dt=t===3?"dawah":t===4?"tarbiyah":null, rr=dt?rd(ks[i],s.id):null;
    const lesson=dt?{lesson_type:dt,lesson_attendance:rr&&rr.att===3?"absent":rr&&rr.att===0&&rr.ok?"present":null}:{};
+   if(dt==="tarbiyah"){const title=String(dmk(ks[i]).parentLessonTitle||"").trim().slice(0,160);if(title)lesson.lesson_title=title;}
    days.push({day_date:ks[i],status:st,...lesson,items:y.it.map(x=>x.ex?{name:x.nm,ay:null,pages:0,type:null,ex:true}:({name:x.nm,ay:x.ay||null,pages:x.pg||0,type:x.ty=="مراجعة"?"review":x.ty=="حفظ جديد"?"hifz":null})),note:y.nt||null})});
   return{app_id:String(s.id),first_name:firstName(s),group_name:s.grp||null,
    goal_pages:G.pg>0?G.pg:null,goal_type:G.pg>0?G.type:null,achieved_pages:G.pg>0?D.ac:null,hifz_pages:D.hp,review_pages:D.rp,
