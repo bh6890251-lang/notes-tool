@@ -379,11 +379,7 @@ html .qc .ac button{min-height:36px}
 </style>
 <style>
 .aeng{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd,#dbe5dc);display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.aeng b{font-size:12px}.aeng small{font-size:11px;line-height:1.45;flex-basis:100%;color:var(--mu,#54635a)}.aeng-like{border:1px solid var(--bd,#dbe5dc);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;min-height:44px;padding:4px 12px;cursor:pointer}.aeng-like[aria-pressed=true]{border-color:#6fac88;background:#e4f2e8;color:#16553d}.aeng-like:focus-visible{outline:2px solid #438363;outline-offset:2px}.aeng-like:disabled{opacity:.65}
-</style><style id="circle-header-logo-style">
-.top header #circleHeaderLogo{width:39px;height:39px;flex:0 0 39px;object-fit:contain;border-radius:9px;background:#fff;padding:3px;border:1px solid var(--gold);margin-inline-start:2px}
-.top header #circleHeaderLogo[hidden]{display:none!important}
-@media(max-width:350px){.top header #circleHeaderLogo{width:34px;height:34px;flex-basis:34px}}
-</style></head><body><div id="app"><div class="top" id="top"><header><img src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><img id="circleHeaderLogo" alt="شعار حلقة الطالب" hidden><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
+</style></head><body><div id="app"><div class="top" id="top"><header><img id="circleHeaderLogo" src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
 <script>
 "use strict";
 const URL_="https://tcvlffipaxrxvlmaliaq.supabase.co",KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b";
@@ -513,7 +509,8 @@ function qFill(){const e=document.getElementById("qbd");if(e)e.innerHTML=qBody()
 let CSHOW=false,CBUSY=false;
 /* The circle mark never enters the shared report cache or the installed app icon. */
 const HC_PARENT_BRAND={validated:null,token:null,student:null,seq:0,request:null};
-function hcParentBrandHide(){const el=$('#circleHeaderLogo');if(!el)return;el.hidden=true;el.onload=null;el.onerror=null;el.removeAttribute('src')}
+const HC_BRAND_DEFAULT='parent-icon2-192.png';
+function hcParentBrandHide(){const el=$('#circleHeaderLogo');if(!el)return;el.onerror=null;el.alt='';if(el.getAttribute('src')!==HC_BRAND_DEFAULT)el.setAttribute('src',HC_BRAND_DEFAULT)}
 function hcParentBrandReset(){
  ++HC_PARENT_BRAND.seq;HC_PARENT_BRAND.validated=null;HC_PARENT_BRAND.token=null;HC_PARENT_BRAND.student=null;HC_PARENT_BRAND.request?.abort();HC_PARENT_BRAND.request=null;hcParentBrandHide();
 }
@@ -534,9 +531,10 @@ async function hcParentBrandUpdate(force=false){
   if(!r.ok||!current())return;
   const j=await r.json();if(!current()||j?.ok!==true||j.student_id!==id||!hcParentBrandValidImage(j.image))return;
   const img=$('#circleHeaderLogo');if(!img)return;
-  img.onload=()=>{if(current())img.hidden=false};
+  const ready=new Image();ready.src=j.image;
+  await ready.decode();if(!current())return;
   img.onerror=()=>{if(current())hcParentBrandHide()};
-  img.src=j.image;
+  img.alt='شعار حلقة الطالب';img.src=j.image;
  }catch(_){}finally{clearTimeout(timeout);if(B.seq===seq)B.request=null}
 }
 function hcParentBrandAuth(t){
