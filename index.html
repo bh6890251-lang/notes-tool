@@ -951,6 +951,24 @@ body.exb-on::after{content:"";position:fixed;z-index:46;inset-inline:0;bottom:0;
 .exb-start small{font-size:12px;color:var(--exg-muted)}
 .exb-start .exm-toggle{min-height:42px;box-shadow:none;color:#214433;background:#fffdf4;border:1px solid #bea66a;padding:5px 11px;font-size:13px}
 .exb-start .exm-toggle[aria-pressed=true]{background:#cfe5d7;border-color:#659179;color:#183d29;font-weight:800}
+</style><style id="exr-style">
+/* Optional modes, scoped to the exam generator. */
+.exr-options{margin:10px 0;padding:10px;border:1px solid var(--bd);border-radius:11px;background:var(--bg)}
+.exr-options>div>label{margin:0 0 5px}
+.exr-options select{width:100%;min-height:42px}
+.exr-options .mu{margin:5px 0 8px;line-height:1.6;font-size:12px}
+.exr-options #exr-repeat-info{margin:3px 0 0}
+.exr-options .exr-checkbox{display:flex;align-items:center;min-height:42px;gap:8px;margin:0;color:var(--tx);font-weight:750;cursor:pointer}
+.exr-checkbox input{width:20px;height:20px;margin:0;accent-color:var(--g)}
+.exr-instruction,.exr-rule{font-size:13px;line-height:1.65;color:var(--exg-muted);margin:9px 0 0}
+.exr-rule strong{display:block;color:var(--exg-ink)}
+.exr-matches{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+.exr-matches li{background:#fffef8;border:1px solid var(--exg-border);border-radius:10px;padding:8px 9px}
+.exr-ref{font-size:12px;font-weight:800;color:var(--exg-ink);line-height:1.5}
+.exr-next-ref{font-weight:650;color:var(--exg-muted);margin-top:3px}
+.exr-next{font:400 clamp(22px,6.5vw,32px)/1.9 HalaqaExamQuran,serif;letter-spacing:normal;color:var(--exg-ink);text-align:center;overflow-wrap:break-word;margin:4px 0 0}
+.exr-repeat .exg-ar{padding:5px 0}
+.exr-sura-divider{display:block;margin:7px 0 0;font:700 13px/1.5 var(--ft),sans-serif;color:var(--exg-muted)}
 </style></head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
 const LOGO="data:image/jpeg;base64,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";
@@ -2022,7 +2040,7 @@ C.mo=el=>{S.mo=el.value||null;sv();render()};
 
 /* ---- exams calculator ---- */
 /* Exam prompts (Original only). Separate from calculator results, sync and persistence. */
-const EXGEN={open:false,count:4,min:2,max:5,scope:"",deck:[],at:0,shown:0,ran:false,err:false,data:null};
+const EXGEN={open:false,count:4,min:2,max:5,scope:"",deck:[],at:0,shown:0,ran:false,err:false,data:null,link:"",repeat:false,keyShown:false,modeReason:""};
 function exgData(){
  if(EXGEN.data)return EXGEN.data;
  const {version,juz,surah,bounds,linePageStarts,intro}=JSON.parse($("#exg-layout-data").textContent);
@@ -2042,7 +2060,7 @@ function exgRange(d,q){
 function exgFirstAfter(bound,v,first,last){ // First index whose monotonic bound is strictly greater than v.
  while(first<last){const mid=(first+last)>>>1;if(bound[mid]<=v)first=mid+1;else last=mid}return first;
 }
-function exgDraw(d,f,e,count,min,max,rng=Math.random){
+function exgDraw(d,f,e,count,min,max,rng=Math.random,blocks=null){
  if(![f,e,count,min,max].every(Number.isInteger)||f<0||e>=d.text.length||e<f||count<1||count>12||min<1||min>max||max>15)return [];
  // Candidate passages start and end on complete verses of one surah. Two questions cannot share even a printed line.
  const eligible=Array.from({length:e-f+1},()=>[]), cap=new Uint16Array(e-f+2);
@@ -2050,7 +2068,7 @@ function exgDraw(d,f,e,count,min,max,rng=Math.random){
   const at=i-f,start=d.lo[i]; cap[at]=cap[at+1];
   for(let j=i;j<=e&&d.text[j].s===d.text[i].s;j++){
    const end=d.hi[j],len=end-start+1;if(len>max)break;
-   if(len<min||(i===0&&j===0))continue; // Do not use the Fatiha's basmalah as a standalone prompt.
+   if(len<min||(i===0&&j===0)||(blocks&&exrBlocked(blocks,start,end)))continue; // Do not use the Fatiha's basmalah as a standalone prompt.
    const next=exgFirstAfter(d.lo,end,j+1,e+1);
    eligible[at].push({start:i,end:j,lo:start,hi:end,next});
    cap[at]=Math.max(cap[at],1+cap[next-f]);
@@ -2075,9 +2093,9 @@ const exgArabic=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false});
 const exgOptions=(first,last,current)=>Array.from({length:last-first+1},(_,k)=>{const n=k+first;return `<option value="${n}"${n===current?' selected':''}>${exgArabic(n)}</option>`}).join('');
 const exgButton=(action, label, attrs='', kind='s')=>`<button type="button" class="btn ${kind}" data-a="${action}" ${attrs}>${label}</button>`;
 const exgSig=()=>{const q=cs();return q.ty===0?'s:'+q.su:q.ty===1?'j:'+q.jz:'j:'+q.f+':'+q.e};
-function exgClear(){Object.assign(EXGEN,{deck:[],at:0,shown:0,ran:false,err:false})}
+function exgClear(){Object.assign(EXGEN,{deck:[],at:0,shown:0,ran:false,err:false,keyShown:false,modeReason:""})}
 function exgScope(){const sig=exgSig();if(EXGEN.scope!==sig){EXGEN.scope=sig;exgClear()}}
-function exgStart(){const {deck,at}=EXGEN;return deck[at].start===deck[at].end?-1:deck[at].start}
+function exgStart(){const {deck,at}=EXGEN;return deck[at].kind!=='repeat'&&deck[at].start===deck[at].end?-1:deck[at].start}
 
 /* Original exam word marking: interactive spans preserve source text exactly. */
 const EXMARK={active:false,pick:new Set(),groups:[],scope:'',message:'',target:null,serial:0,confirming:false};
@@ -2280,26 +2298,179 @@ function exmContextChange(el,old,next,apply){
 function exmActionsLocked(){return EXMARK.groups.length>0&&EXMARK.scope===exmContext()}
 function exmRepaintDeckSettings(){
  const locked=exmActionsLocked(),panel=$('#exg-panel');if(!panel)return;
- for(const el of panel.querySelectorAll('#exg-count,#exg-min,#exg-max'))el.disabled=locked;
+ for(const el of panel.querySelectorAll('#exg-count,#exg-min,#exg-max,#exr-link,#exr-repeat'))el.disabled=locked;
  const lock=$('#exm-lock');if(lock)lock.hidden=!locked;
 }
 function exmRefreshCategories(){if(exmActionsLocked()||EXMARK.active)exmRepaintCard()}
+
+
+/* Two optional prompt kinds. Ordinary generation still uses the unchanged draw unless opted in. */
+function exrPage(d,line){return exgFirstAfter(d.linePageStarts,line,1,d.linePageStarts.length)}
+function exrJuz(d,i){return exgFirstAfter(d.juz,i,1,d.juz.length)}
+function exrBlocks(intervals){
+ const out=[];
+ for(const x of intervals.slice().sort((a,b)=>a.lo-b.lo||a.hi-b.hi)){
+  const last=out[out.length-1];if(last&&x.lo<=last.hi+1)last.hi=Math.max(last.hi,x.hi);else out.push({lo:x.lo,hi:x.hi});
+ }
+ return out;
+}
+function exrBlocked(intervals,lo,hi){
+ let a=0,b=intervals.length;
+ while(a<b){const m=(a+b)>>>1;if(intervals[m].hi<lo)a=m+1;else b=m}
+ return a<intervals.length&&intervals[a].lo<=hi;
+}
+function exrLinkCandidates(d,f,e,min,max,mode){
+ const out=[];
+ for(let i=f;i<e;i++){
+  const s=d.text[i].s,sLast=d.surah[s]-1,first=d.lo[i],pg=exrPage(d,first);
+  const pageCut=d.linePageStarts[pg],nextPageEnd=d.linePageStarts[pg+1]-1;
+  const aroundPage=pg<604&&pageCut-first<=4&&mode!=='surah';
+  const aroundSurah=s<114&&d.hi[sLast]-first+1<=4&&mode!=='page';
+  if(!aroundPage&&!aroundSurah)continue;
+  let pageFound=!aroundPage,surahFound=!aroundSurah;
+  for(let j=i+1;j<=e;j++){
+   const z=d.text[j].s,finish=d.hi[j],len=finish-first+1;
+   if(len>max)break;
+   if(finish>nextPageEnd)pageFound=true;
+   if(z>s+1)surahFound=true;
+   if(len>=min){
+    if(!pageFound&&d.lo[j]>=pageCut){out.push({kind:'page',start:i,end:j,lo:first,hi:finish});pageFound=true}
+    if(!surahFound&&z===s+1){out.push({kind:'surah',start:i,end:j,lo:first,hi:finish});surahFound=true}
+   }
+   if(pageFound&&surahFound)break;
+  }
+ }
+ return out;
+}
+function exrRepeatedCandidates(d,f,e){
+ const hits=new Map();
+ for(let i=f;i<=e;i++){
+  const cue=d.text[i].t;let positions=hits.get(cue);if(!positions){positions=[];hits.set(cue,positions)}positions.push(i);
+ }
+ const out=[];
+ for(const positions of hits.values()){
+  // Never offer a cue if any matching occurrence lacks an immediate continuation inside the selected bounds.
+  if(positions.length<2||positions[positions.length-1]>=e||new Set(positions.map(i=>d.text[i+1].t)).size<2)continue;
+  const start=positions[0];
+  const blocks=exrBlocks(positions.map(i=>({lo:d.lo[i],hi:d.hi[i+1]})));
+  out.push({kind:'repeat',start,end:start,lo:d.lo[start],hi:d.hi[start],positions,blocks});
+ }
+ return out;
+}
+function exrMixed(a,rng){
+ const out=a.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out;
+}
+function exrOrdCapacity(d,f,e,min,max){
+ const lo=d.lo[f],hi=d.hi[e],inf=hi+2,next=new Uint16Array(hi+3);next.fill(inf);
+ for(let i=f;i<=e;i++)for(let j=i;j<=e&&d.text[j].s===d.text[i].s;j++){
+  const len=d.hi[j]-d.lo[i]+1;if(len>max)break;
+  if(len>=min&&(i!==0||j!==0)){next[d.lo[i]]=Math.min(next[d.lo[i]],d.hi[j]+1);break}
+ }
+ for(let i=hi;i>=lo;i--)next[i]=Math.min(next[i],next[i+1]);
+ return (blocks,limit)=>{
+  let n=0,from=lo;function take(until){while(n<limit&&from<=until&&next[from]<=until+1){from=next[from];n++}}
+  for(const b of blocks){take(b.lo-1);from=Math.max(from,b.hi+1);if(n>=limit)return n}
+  take(hi);return n;
+ };
+}
+function exrPlan(d,f,e,count,min,max,link,repeat,rng=Math.random){
+ const k=(link?1:0)+(repeat?1:0);
+ if(!k)return {deck:exgDraw(d,f,e,count,min,max,rng)};
+ if(k>count)return {deck:[],reason:'count'};
+ const l=link?exrMixed(exrLinkCandidates(d,f,e,min,max,link),rng):[null];
+ const r=repeat?exrMixed(exrRepeatedCandidates(d,f,e),rng):[null];
+ if(!l.length||!r.length)return {deck:[],reason:!l.length&&!r.length?'both':!l.length?'link':'repeat'};
+ const remaining=count-k, capacity=exrOrdCapacity(d,f,e,min,max);let best=null;
+ outer:for(const a of l)for(const b of r){
+  if(a&&b&&exrBlocked(b.blocks,a.lo,a.hi))continue;
+  const blocks=exrBlocks([...(a?[a]:[]),...(b?b.blocks:[])]);
+  const n=capacity(blocks,remaining);if(!best||n>best.n)best={a,b,blocks,n};
+  if(n===remaining)break outer;
+ }
+ if(!best)return {deck:[],reason:'overlap'};
+ const ordinary=best.n?exgDraw(d,f,e,best.n,min,max,rng,best.blocks):[];
+ const deck=[...ordinary,...[best.a,best.b].filter(Boolean)].sort((a,b)=>a.start-b.start);
+ return {deck};
+}
+const EXR_LINK_NAMES=['بدون سؤال ربط','ربط صفحتين أو سورتين','ربط صفحتين','ربط سورتين'];
+const EXR_LINK_VALUES=['','any','page','surah'];
+const EXR_REASONS={
+ count:'فعّلت سؤال ربط وسؤال متشابهات. اختر سؤالين على الأقل أو أوقف أحد الخيارين.',
+ link:'لم نجد انتقالًا مناسبًا لنوع الربط والطول والنطاق المحدّدة. غيّر النوع أو الطول، أو وسّع النطاق.',
+ repeat:'لا يوجد ضمن هذا النطاق سؤال من آية كاملة تتطابق حرفيًا في موضعين أو أكثر، ولكل المواضع آية تالية ضمن النطاق وتكملتان مختلفتان على الأقل.',
+ both:'لا يوجد في الإعدادات الحالية انتقال مناسب ولا متشابه حرفي مؤهل. جرّب تغيير نطاق الاختبار أو إعداداته.',
+ overlap:'توجد أسئلة ربط ومتشابهات، لكن لا يمكن جمع سؤال من كل نوع هنا دون مشاركة الأسطر. وسّع النطاق أو أوقف أحد الخيارين.'
+};
+function exrOptions(locked){
+ const options=EXR_LINK_VALUES.map((v,i)=>`<option value="${v}"${EXGEN.link===v?' selected':''}>${EXR_LINK_NAMES[i]}</option>`).join('');
+ return `<div class="exr-options" aria-label="أنواع أسئلة اختيارية">
+ <div><label for="exr-link">أسئلة الربط</label><select id="exr-link" data-c="exrLink" aria-describedby="exr-link-info"${locked}>${options}</select>
+ <p id="exr-link-info" class="mu">سؤال واحد يبدأ قرب نهاية صفحة أو سورة ويكمل في الصفحة أو السورة التالية، داخل النطاق والطول المحدّدين.</p></div>
+ <label class="exr-checkbox" for="exr-repeat"><input type="checkbox" id="exr-repeat" data-c="exrRepeat" aria-describedby="exr-repeat-info"${EXGEN.repeat?' checked':''}${locked}> <span>أسئلة المتشابهات</span></label>
+ <p id="exr-repeat-info" class="mu">سؤال واحد من آية كاملة مكررة حرفيًا، مع تكملات داخل النطاق للمحفّظ. لا يشمل التشابه الجزئي ولا يتقيّد بطول المقاطع بالأسطر.</p>
+ </div>`;
+}
+C.exrLink=el=>{
+ if(exmActionsLocked()){el.value=EXGEN.link;return}
+ if(!EXR_LINK_VALUES.includes(el.value))return;
+ EXGEN.link=el.value;exmCancelSelection();exgClear();exgRefresh('#exr-link');
+};
+C.exrRepeat=el=>{
+ if(exmActionsLocked()){el.checked=EXGEN.repeat;return}
+ EXGEN.repeat=el.checked;exmCancelSelection();exgClear();exgRefresh('#exr-repeat');
+};
+function exrCite(v){return `سورة ${esc(SUR[v.s-1])} · الآية ${exgArabic(v.a)}`}
+function exrPassageTitle(a,z){
+ if(a.s!==z.s)return `من ${exrCite(a)} إلى ${exrCite(z)}`;
+ return `سورة ${esc(SUR[a.s-1])} · ${a.a===z.a?'الآية '+exgArabic(a.a):'من الآية '+exgArabic(a.a)+' إلى الآية '+exgArabic(z.a)}`;
+}
+function exrDivider(c,d,i,p){
+ if(!i||!c.kind)return '';
+ const index=c.start+i,v=d.text[index];let html='';
+ if(c.kind==='page'&&d.lo[index]>=d.linePageStarts[p]&&d.lo[index-1]<d.linePageStarts[p])html+='<span class="exr-sura-divider">أول آية تبدأ في صفحة '+exgArabic(p+1)+'</span>';
+ if(v.a===1&&d.text[index-1].s!==v.s)html+='<span class="exr-sura-divider">سورة '+esc(SUR[v.s-1])+'</span>';
+ return html;
+}
+function exrRepeatCard(c,short){
+ const {at,deck,data}=EXGEN,n=exgArabic,open=EXGEN.keyShown;
+ const matches=open?c.positions.map(i=>{
+  const v=data.text[i],z=data.text[i+1];
+  return `<li><div class="exr-ref">موضع السؤال: ${exrCite(v)}</div><div class="exr-ref exr-next-ref">التكملة: ${exrCite(z)}</div>
+  <div class="exr-next" lang="ar" dir="rtl">${z.b?'<span class="exg-basmalah">'+esc(z.b)+'</span>':''}<span class="exr-answer-text">${esc(z.t)}</span> <span class="exg-ayah-mark" aria-label="الآية ${n(z.a)}">﴿${n(z.a)}﴾</span></div></li>`;
+ }).join(''):'';
+ return `${short}<section class="exg-question exr-repeat" aria-label="سؤال المتشابهات">
+ <div class="exg-qbar"><strong tabindex="-1" id="exg-question-label">السؤال ${n(at+1)} من ${n(deck.length)}</strong><span>متشابهات حرفية</span></div>
+ <p class="exr-instruction">اقرأ الآية واطلب من الطالب الآية التي تليها.</p>
+ ${exbStartButton()}
+ <div class="exg-ar" lang="ar" dir="rtl"><span class="exg-ayah">${exmWordHTML(data.text[c.start].t,c.start)}</span></div>
+ <div class="exg-actions">${exgButton('exgPrev','السابق',at===0?'disabled':'')}${exgButton('exrKey',open?'إخفاء التكملات':'التكملات للمحفّظ',`aria-expanded="${open}" aria-controls="exr-key"`,'exg-reveal')}${exgButton('exgNext','التالي',at>=deck.length-1?'disabled':'')}</div>
+ <section id="exr-key" aria-label="التكملات للمحفّظ"${open?'':' hidden'}>
+ ${open?`<p class="exr-rule"><strong>${c.positions.length===2?'موضعان مطابقان':n(c.positions.length)+(c.positions.length<=10?' مواضع مطابقة':' موضعًا مطابقًا')} في هذا النطاق.</strong> إذا لم تسمِّ موضعًا في السؤال، تقبل أي تكملة صحيحة من القائمة. وإذا حددت موضعًا، فاعتمد تكملته. المحفّظ يقيّم الجواب.</p><ol class="exr-matches">${matches}</ol>`:''}
+ </section>${exmTools()}
+ </section>`;
+}
+A.exrKey=()=>{
+ if(EXGEN.deck[EXGEN.at]?.kind!=='repeat')return;
+ EXGEN.keyShown=!EXGEN.keyShown;exgRenderCard('exrKey');
+};
 
 function exgCard(){
  const {deck,at,shown,data,ran,err,count}=EXGEN;
  if(err)return '<p class="exg-note exg-warn" role="alert">تعذّر تحميل بيانات المصحف أو قراءة نطاق الاختبار. حدّث الصفحة وحاول مجدداً.</p>';
  if(!ran)return '';
+ if(EXGEN.modeReason)return '<p class="exg-note exg-warn" role="status">'+esc(EXR_REASONS[EXGEN.modeReason]||'لا يمكن جمع الخيارات في هذا النطاق.')+'</p>';
  if(!deck.length)return '<p class="exg-note exg-warn" role="status">لا توجد مقاطع بهذا الطول داخل النطاق. جرّب تقليل الحد الأدنى أو توسيع نطاق الاختبار.</p>';
- const c=deck[at],a=data.text[c.start],z=data.text[c.end],name=esc(SUR[a.s-1]),n=exgArabic;
+ const c=deck[at],a=data.text[c.start],z=data.text[c.end],n=exgArabic;
  const p=exgFirstAfter(data.linePageStarts,c.lo,1,605),pe=exgFirstAfter(data.linePageStarts,c.hi,1,605);
  const J=cs().ty===2?[exgFirstAfter(data.juz,c.start,1,31),exgFirstAfter(data.juz,c.end,1,31)]:null;
  const part=J?(J[0]===J[1]?'الجزء '+n(J[0]):'من الجزء '+n(J[0])+' إلى الجزء '+n(J[1]))+' · ':'';
- const span=c.start===c.end?'الآية '+n(a.a):'من الآية '+n(a.a)+' إلى الآية '+n(z.a);
- const texts=shown>=c.start?data.text.slice(c.start,shown+1).map((v,i)=>`${v.b?'<span class="exg-basmalah">'+esc(v.b)+'</span>':''}<span class="exg-ayah">${exmWordHTML(v.t,c.start+i)} <span class="exg-ayah-mark" aria-label="الآية ${n(v.a)}">﴿${n(v.a)}﴾</span></span>`).join(' '):'<span class="exg-hidden-text">الآية مخفية. اكشفها عند الحاجة.</span>';
+ const passage=exrPassageTitle(a,z),kind=c.kind==='page'?'ربط صفحتين':c.kind==='surah'?'ربط سورتين':'';
+ const texts=shown>=c.start?data.text.slice(c.start,shown+1).map((v,i)=>`${exrDivider(c,data,i,p)}${v.b?'<span class="exg-basmalah">'+esc(v.b)+'</span>':''}<span class="exg-ayah">${exmWordHTML(v.t,c.start+i)} <span class="exg-ayah-mark" aria-label="الآية ${n(v.a)}">﴿${n(v.a)}﴾</span></span>`).join(' '):'<span class="exg-hidden-text">الآية مخفية. اكشفها عند الحاجة.</span>';
  const short=deck.length<count?`<p class="exg-note exg-warn" role="status">توفّر ${n(deck.length)} من أصل ${n(count)} ضمن المدى والطول المطلوبين، من دون تداخل.</p>`:'';
+ if(c.kind==='repeat')return exrRepeatCard(c,short);
  return `${short}<section class="exg-question" aria-label="مقطع التسميع الحالي">
-  <div class="exg-qbar"><strong tabindex="-1" id="exg-question-label">السؤال ${n(at+1)} من ${n(deck.length)}</strong><span>حفص عن عاصم</span></div>
-  <div class="exg-locus">سورة ${name} · ${span}</div><p class="exg-location">${part}${p===pe?'صفحة '+n(p):'من صفحة '+n(p)+' إلى صفحة '+n(pe)} · ${n(c.hi-c.lo+1)} من أسطر المصحف</p>
+  <div class="exg-qbar"><strong tabindex="-1" id="exg-question-label">السؤال ${n(at+1)} من ${n(deck.length)}</strong><span>${kind||'حفص عن عاصم'}</span></div>
+  <div class="exg-locus">${passage}</div><p class="exg-location">${part}${p===pe?'صفحة '+n(p):'من صفحة '+n(p)+' إلى صفحة '+n(pe)} · ${n(c.hi-c.lo+1)} من أسطر المصحف</p>
   ${exbStartButton()}
   <div class="exg-ar" lang="ar" dir="rtl" aria-live="polite">${texts}</div>
   <div class="exg-actions">${exgButton('exgPrev','السابق',at===0?'disabled':'')}${exgButton('exgReveal',shown<c.start?'كشف الآية':'كشف الآية التالية',shown>=c.end?'disabled':'','exg-reveal')}${exgButton('exgNext','التالي',at>=deck.length-1?'disabled':'')}</div>
@@ -2324,6 +2495,7 @@ function exgPanel(){
  return `<p class="exg-note">النطاق: <strong>${esc(cs().ty===2?exjDisplayScope(cs()):cTitle())}</strong> <span>· من نوع الاختبار أعلاه</span></p>
  <div class="exg-fields"><div><label for="exg-count">عدد الأسئلة</label><select id="exg-count" data-c="exgCount"${locked}>${exgOptions(1,12,count)}</select></div><div><label for="exg-min">من (أسطر)</label><select id="exg-min" data-c="exgMin"${locked}>${exgOptions(1,15,min)}</select></div><div><label for="exg-max">إلى (أسطر)</label><select id="exg-max" data-c="exgMax"${locked}>${exgOptions(1,15,max)}</select></div></div>
  <p class="exg-note exg-hint">توزيع على النطاق بلا تداخل، والطول محسوب بأسطر مصحف المدينة (طبعة ١٤٤١هـ). توليد الأسئلة وحده لا يغيّر العلامة.</p>
+ ${exrOptions(locked)}
  ${exgButton('exgRun',ran?'توليد مجموعة جديدة':'ولّد الأسئلة','','exg-run')}
  <p id="exm-lock" class="exm-lock-note"${locked?'':' hidden'}>لتغيير عدد الأسئلة أو طولها، اعتمد النتيجة أو أزل خصومات الكلمات أولاً.</p>
  <div class="exg-results" id="exg-results">${exgCard()}</div>
@@ -2344,20 +2516,20 @@ function exgRenderCard(action){
  next?.focus({preventScroll:true});
  if(action!=='exgReveal')el.querySelector('#exg-question-label')?.scrollIntoView({block:'nearest'});
 }
-A.exgToggle=()=>{EXGEN.open=!EXGEN.open;if(!EXGEN.open)exmCancelSelection();exgRefresh('#exg [data-a=exgToggle]')};
+A.exgToggle=()=>{EXGEN.open=!EXGEN.open;if(!EXGEN.open){exmCancelSelection();EXGEN.keyShown=false}exgRefresh('#exg [data-a=exgToggle]')};
 C.exgCount=el=>{if(exmActionsLocked()){el.value=String(EXGEN.count);return}exmCancelSelection();EXGEN.count=+el.value;exgClear();exgRefresh('#exg-count')};
 C.exgMin=el=>{if(exmActionsLocked()){el.value=String(EXGEN.min);return}exmCancelSelection();EXGEN.min=+el.value;if(EXGEN.max<EXGEN.min)EXGEN.max=EXGEN.min;exgClear();exgRefresh('#exg-min')};
 C.exgMax=el=>{if(exmActionsLocked()){el.value=String(EXGEN.max);return}exmCancelSelection();EXGEN.max=+el.value;if(EXGEN.min>EXGEN.max)EXGEN.min=EXGEN.max;exgClear();exgRefresh('#exg-max')};
 A.exgRun=()=>exmConfirmDiscard('خصومات كلمات غير معتمدة','توليد مجموعة جديدة يلغي خصومات الكلمات غير المحفوظة في المجموعة الحالية. الخصومات اليدوية تبقى كما هي.<br>هل تريد المتابعة؟','ولّد مجموعة جديدة وألغِ الخصومات',exmDrawNew);
 function exmDrawNew(){
  exmClear();cu();exgScope();exgClear();EXGEN.ran=true;
- try{const d=exgData(),r=exgRange(d,cs());if(!r)throw Error('Invalid exam range');EXGEN.deck=exgDraw(d,...r,EXGEN.count,EXGEN.min,EXGEN.max);if(EXGEN.deck.length)EXGEN.shown=exgStart()}
+ try{const d=exgData(),r=exgRange(d,cs());if(!r)throw Error('Invalid exam range');const result=exrPlan(d,...r,EXGEN.count,EXGEN.min,EXGEN.max,EXGEN.link,EXGEN.repeat);EXGEN.deck=result.deck;EXGEN.modeReason=result.reason||"";if(EXGEN.deck.length)EXGEN.shown=exgStart()}
  catch(e){EXGEN.err=true}
  exgRefresh(EXGEN.deck.length?'#exg-question-label':'#exg [data-a=exgRun]');
  ($('#exg-question-label')||$('#exg-results .exg-warn'))?.scrollIntoView({block:'nearest'});
 }
-A.exgPrev=()=>{if(EXGEN.at<=0)return;exmCancelSelection();EXGEN.at--;EXGEN.shown=exgStart();exgRenderCard('exgPrev')};
-A.exgNext=()=>{if(EXGEN.at>=EXGEN.deck.length-1)return;exmCancelSelection();EXGEN.at++;EXGEN.shown=exgStart();exgRenderCard('exgNext')};
+A.exgPrev=()=>{if(EXGEN.at<=0)return;exmCancelSelection();EXGEN.keyShown=false;EXGEN.at--;EXGEN.shown=exgStart();exgRenderCard('exgPrev')};
+A.exgNext=()=>{if(EXGEN.at>=EXGEN.deck.length-1)return;exmCancelSelection();EXGEN.keyShown=false;EXGEN.at++;EXGEN.shown=exgStart();exgRenderCard('exgNext')};
 A.exgReveal=()=>{const c=EXGEN.deck[EXGEN.at];if(!c||EXGEN.shown>=c.end)return;EXGEN.shown=Math.max(c.start,EXGEN.shown+1);exgRenderCard('exgReveal')};
 
 const CC_=()=>{if(!S.cc||S.cc.v!==2)S.cc=clone(CCD);return S.cc};
