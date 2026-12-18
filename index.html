@@ -2040,7 +2040,7 @@ C.mo=el=>{S.mo=el.value||null;sv();render()};
 
 /* ---- exams calculator ---- */
 /* Exam prompts (Original only). Separate from calculator results, sync and persistence. */
-const EXGEN={open:false,count:4,min:2,max:5,scope:"",deck:[],at:0,shown:0,ran:false,err:false,data:null,link:"",repeat:false,keyShown:false,modeReason:""};
+const EXGEN={open:false,count:4,min:2,max:5,scope:"",deck:[],at:0,shown:0,ran:false,err:false,data:null,link:"",repeat:false,keyShown:false,repeatOpen:null,modeReason:""};
 function exgData(){
  if(EXGEN.data)return EXGEN.data;
  const {version,juz,surah,bounds,linePageStarts,intro}=JSON.parse($("#exg-layout-data").textContent);
@@ -2060,32 +2060,32 @@ function exgRange(d,q){
 function exgFirstAfter(bound,v,first,last){ // First index whose monotonic bound is strictly greater than v.
  while(first<last){const mid=(first+last)>>>1;if(bound[mid]<=v)first=mid+1;else last=mid}return first;
 }
+const EXG_MAX_LINES=36;
 function exgDraw(d,f,e,count,min,max,rng=Math.random,blocks=null){
- if(![f,e,count,min,max].every(Number.isInteger)||f<0||e>=d.text.length||e<f||count<1||count>12||min<1||min>max||max>15)return [];
- // Candidate passages start and end on complete verses of one surah. Two questions cannot share even a printed line.
+ if(![f,e,count,min,max].every(Number.isInteger)||f<0||e>=d.text.length||e<f||count<1||count>12||min<1||min>max||max>EXG_MAX_LINES)return [];
  const eligible=Array.from({length:e-f+1},()=>[]), cap=new Uint16Array(e-f+2);
  for(let i=e;i>=f;i--){
-  const at=i-f,start=d.lo[i]; cap[at]=cap[at+1];
-  for(let j=i;j<=e&&d.text[j].s===d.text[i].s;j++){
-   const end=d.hi[j],len=end-start+1;if(len>max)break;
-   if(len<min||(i===0&&j===0)||(blocks&&exrBlocked(blocks,start,end)))continue; // Do not use the Fatiha's basmalah as a standalone prompt.
+  const at=i-f,start=d.lo[i];cap[at]=cap[at+1];
+  for(let j=i;j<=e;j++){
+   const end=d.hi[j],len=end-start+1;
+   if(len>max||(blocks&&exrBlocked(blocks,start,end)))break;
+   if(len<min||(i===0&&j===0))continue;
    const next=exgFirstAfter(d.lo,end,j+1,e+1);
-   eligible[at].push({start:i,end:j,lo:start,hi:end,next});
-   cap[at]=Math.max(cap[at],1+cap[next-f]);
+   eligible[at].push({start:i,end:j,lo:start,hi:end,next});cap[at]=Math.max(cap[at],1+cap[next-f]);
   }
  }
- // Plan across equally spaced positions, keeping enough capacity for every remaining question.
- const deck=[], n=Math.min(count,cap[0]), width=d.hi[e]-d.lo[f]+1, block=width/Math.max(1,n);
+ const deck=[],n=Math.min(count,cap[0]),width=d.hi[e]-d.lo[f]+1,step=width/Math.max(1,n);
  let from=f;
  for(let k=0;k<n;k++){
-  const center=d.lo[f]+block*(k+.5+(rng()-.5)*.36);let best=null,bs=Infinity;
-  for(let i=from;i<=e&&cap[i-f]>=n-k;i++)for(const c of eligible[i-f]){
-   if(cap[c.next-f]<n-k-1)continue;
-   const score=Math.abs((c.hi+c.lo)/2-center)+(max-(c.hi-c.lo+1))*.28+rng()*.25;
+  const aim=d.lo[f]+step*(k+.5+(rng()-.5)*.36);let best=null,bs=Infinity;
+  for(let i=from;i<=e&&cap[i-f]>=n-k;i++){
+   const candidates=eligible[i-f];let c=null;
+   for(let j=candidates.length-1;j>=0;j--){if(cap[candidates[j].next-f]>=n-k-1){c=candidates[j];break}}
+   if(!c)continue;
+   const len=c.hi-c.lo+1,score=Math.abs((c.hi+c.lo)/2-aim)+(max-len)*1.15+rng()*.2;
    if(score<bs){best=c;bs=score}
   }
-  if(!best)throw Error('Exam draw capacity invariant');
-  deck.push(best);from=best.next;
+  if(!best)throw Error('Exam draw capacity invariant');deck.push(best);from=best.next;
  }
  return deck;
 }
@@ -2093,9 +2093,9 @@ const exgArabic=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false});
 const exgOptions=(first,last,current)=>Array.from({length:last-first+1},(_,k)=>{const n=k+first;return `<option value="${n}"${n===current?' selected':''}>${exgArabic(n)}</option>`}).join('');
 const exgButton=(action, label, attrs='', kind='s')=>`<button type="button" class="btn ${kind}" data-a="${action}" ${attrs}>${label}</button>`;
 const exgSig=()=>{const q=cs();return q.ty===0?'s:'+q.su:q.ty===1?'j:'+q.jz:'j:'+q.f+':'+q.e};
-function exgClear(){Object.assign(EXGEN,{deck:[],at:0,shown:0,ran:false,err:false,keyShown:false,modeReason:""})}
+function exgClear(){Object.assign(EXGEN,{deck:[],at:0,shown:0,ran:false,err:false,keyShown:false,repeatOpen:null,modeReason:""})}
 function exgScope(){const sig=exgSig();if(EXGEN.scope!==sig){EXGEN.scope=sig;exgClear()}}
-function exgStart(){const {deck,at}=EXGEN;return deck[at].kind!=='repeat'&&deck[at].start===deck[at].end?-1:deck[at].start}
+function exgStart(){const q=exmActivePassage();return q.kind!=='repeat'&&q.kind!=='continuation'&&q.start===q.end?-1:q.start}
 
 /* Original exam word marking: interactive spans preserve source text exactly. */
 const EXMARK={active:false,pick:new Set(),groups:[],scope:'',message:'',target:null,serial:0,confirming:false};
@@ -2131,7 +2131,7 @@ function exmCancelSelection(){EXMARK.active=false;EXMARK.pick.clear();EXMARK.mes
 function exmPickReset(){EXMARK.pick.clear();EXMARK.message=''}
 function exmVisibleKey(raw){
  if(!EXMARK.active||!/^\d+:\d+$/.test(raw))return false;
- const [v,i]=raw.split(':').map(Number),c=EXGEN.deck[EXGEN.at];
+ const [v,i]=raw.split(':').map(Number),c=exmActivePassage();
  if(!c||v<c.start||v>c.end||v>EXGEN.shown||exmWordMarks().has(raw))return false;
  return exmWordParts(EXGEN.data.text[v].t).some(x=>x.word===i);
 }
@@ -2206,7 +2206,7 @@ function exbShowUndo(group){
  EXBAR.timer=setTimeout(()=>{if(EXBAR.recent!==group.id)return;if(EXBAR.node?.contains(document.activeElement))return;exbClearNotice();exbSync()},8000);
 }
 function exbStartButton(){
- const q=EXGEN.deck[EXGEN.at];
+ const q=exmActivePassage();
  if(!q||EXGEN.shown<q.start||!CC_().types.length)return '';
  return `<div class="exb-start">${exgButton('exmToggle',EXMARK.active?'إلغاء التحديد':'تحديد كلمات',`aria-pressed="${EXMARK.active}"`,'exm-toggle')}</div>`;
 }
@@ -2240,7 +2240,7 @@ function exmTools(){
 }
 A.exmToggle=()=>{
  if(EXMARK.active)exmCancelSelection();
- else{const q=EXGEN.deck[EXGEN.at];if(!q||EXGEN.shown<q.start||!CC_().types.length)return;EXMARK.active=true;EXMARK.message=''}
+ else{const q=exmActivePassage();if(!q||EXGEN.shown<q.start||!CC_().types.length)return;EXMARK.active=true;EXMARK.message=''}
  exmRepaintCard('[data-a=exmToggle]');
 };
 A.exmApply=el=>{
@@ -2304,7 +2304,7 @@ function exmRepaintDeckSettings(){
 function exmRefreshCategories(){if(exmActionsLocked()||EXMARK.active)exmRepaintCard()}
 
 
-/* Two optional prompt kinds. Ordinary generation still uses the unchanged draw unless opted in. */
+/* Optional single-transition and exact-match prompt kinds. */
 function exrPage(d,line){return exgFirstAfter(d.linePageStarts,line,1,d.linePageStarts.length)}
 function exrJuz(d,i){return exgFirstAfter(d.juz,i,1,d.juz.length)}
 function exrBlocks(intervals){
@@ -2362,7 +2362,7 @@ function exrMixed(a,rng){
 }
 function exrOrdCapacity(d,f,e,min,max){
  const lo=d.lo[f],hi=d.hi[e],inf=hi+2,next=new Uint16Array(hi+3);next.fill(inf);
- for(let i=f;i<=e;i++)for(let j=i;j<=e&&d.text[j].s===d.text[i].s;j++){
+ for(let i=f;i<=e;i++)for(let j=i;j<=e;j++){
   const len=d.hi[j]-d.lo[i]+1;if(len>max)break;
   if(len>=min&&(i!==0||j!==0)){next[d.lo[i]]=Math.min(next[d.lo[i]],d.hi[j]+1);break}
  }
@@ -2407,7 +2407,7 @@ function exrOptions(locked){
  <div><label for="exr-link">أسئلة الربط</label><select id="exr-link" data-c="exrLink" aria-describedby="exr-link-info"${locked}>${options}</select>
  <p id="exr-link-info" class="mu">سؤال واحد يبدأ قرب نهاية صفحة أو سورة ويكمل في الصفحة أو السورة التالية، داخل النطاق والطول المحدّدين.</p></div>
  <label class="exr-checkbox" for="exr-repeat"><input type="checkbox" id="exr-repeat" data-c="exrRepeat" aria-describedby="exr-repeat-info"${EXGEN.repeat?' checked':''}${locked}> <span>أسئلة المتشابهات</span></label>
- <p id="exr-repeat-info" class="mu">سؤال واحد من آية كاملة مكررة حرفيًا، مع تكملات داخل النطاق للمحفّظ. لا يشمل التشابه الجزئي ولا يتقيّد بطول المقاطع بالأسطر.</p>
+ <p id="exr-repeat-info" class="mu">سؤال واحد من آية كاملة مكررة حرفيًا، مع تكملات داخل النطاق للمحفّظ. لا يشمل التشابه الجزئي. بعد فتح موضع صحيح، يمتد التسميع إلى حدّ الأسطر المختار، داخل النطاق ومن دون تداخل مع الأسئلة الأخرى.</p>
  </div>`;
 }
 C.exrLink=el=>{
@@ -2424,28 +2424,77 @@ function exrPassageTitle(a,z){
  if(a.s!==z.s)return `من ${exrCite(a)} إلى ${exrCite(z)}`;
  return `سورة ${esc(SUR[a.s-1])} · ${a.a===z.a?'الآية '+exgArabic(a.a):'من الآية '+exgArabic(a.a)+' إلى الآية '+exgArabic(z.a)}`;
 }
-function exrDivider(c,d,i,p){
- if(!i||!c.kind)return '';
+function exrDivider(c,d,i){
+ if(!i)return '';
  const index=c.start+i,v=d.text[index];let html='';
- if(c.kind==='page'&&d.lo[index]>=d.linePageStarts[p]&&d.lo[index-1]<d.linePageStarts[p])html+='<span class="exr-sura-divider">أول آية تبدأ في صفحة '+exgArabic(p+1)+'</span>';
+ const page=exrPage(d,d.lo[index]);if(page!==exrPage(d,d.lo[index-1]))html+='<span class="exr-sura-divider">أول آية تبدأ في صفحة '+exgArabic(page)+'</span>';
  if(v.a===1&&d.text[index-1].s!==v.s)html+='<span class="exr-sura-divider">سورة '+esc(SUR[v.s-1])+'</span>';
  return html;
 }
+function exrContinuation(d,c,position,e,max,blocks){
+ if(!c.positions.includes(position)||!Number.isInteger(max)||max<1||max>EXG_MAX_LINES)return null;
+ const start=position+1,lo=d.lo[start];let end=start-1;
+ for(let i=start;i<=e;i++){
+  const hi=d.hi[i];if(hi-lo+1>max||exrBlocked(blocks,lo,hi))break;
+  end=i;
+ }
+ if(end<start)return null;
+ return {kind:'continuation',position,start,end,lo,hi:d.hi[end]};
+}
+function exrCurrent(){
+ const q=EXGEN.deck[EXGEN.at],branch=EXGEN.repeatOpen;
+ return q?.kind==='repeat'&&branch?.q===q?branch.p:null;
+}
+function exmActivePassage(){return exrCurrent()||EXGEN.deck[EXGEN.at]}
+function exrRepeatContext(q){
+ const r=exgRange(EXGEN.data,cs());if(!r)return null;
+ const blocks=exrBlocks(EXGEN.deck.filter(x=>x!==q).flatMap(x=>x.kind==='repeat'?x.blocks:[x]));return {r,blocks};
+}
+function exrRepeatMotion(next,action){
+ const at=EXGEN.at, q=EXGEN.deck[at],ctx=exmContext(),old=exrCurrent();
+ if(q?.kind!=='repeat'||next?.position===old?.position&&old)return;
+ const prior=old&&EXMARK.scope===ctx?EXMARK.groups.filter(group=>group.keys.some(key=>{
+  const v=Number(key.split(':',1)[0]);return v>=old.start&&v<=old.end;
+ })):[];
+ const run=()=>{
+  if(at!==EXGEN.at||q!==EXGEN.deck[at]||exmContext()!==ctx||old!==exrCurrent())return;
+  if(prior.length)EXMARK.groups=EXMARK.groups.filter(g=>!prior.includes(g));
+  exmCancelSelection();EXGEN.repeatOpen=next?{q,p:next}:null;EXGEN.shown=next?next.start:q.start;
+  EXGEN.keyShown=!next;cu();exmRepaintDeckSettings();exgRenderCard(next?'exgReveal':action);
+  if(next)$('#exr-recitation')?.scrollIntoView({block:'start'});
+ };
+ if(!prior.length){run();return}
+ exmConfirmDiscard('خصومات على التكملة الحالية','الانتقال يلغي خصومات الكلمات غير المعتمدة على هذه التكملة فقط. باقي خصومات الأسئلة والخصومات اليدوية تبقى كما هي.<br>هل تريد المتابعة؟','الانتقال وإلغاء خصومات هذه التكملة',run);
+}
+A.exrPick=el=>{
+ const q=EXGEN.deck[EXGEN.at];if(q?.kind!=='repeat'||!EXGEN.keyShown)return;
+ const c=exrRepeatContext(q);if(!c)return;
+ const p=exrContinuation(EXGEN.data,q,+el.dataset.position,c.r[1],EXGEN.max,c.blocks);if(p)exrRepeatMotion(p,'exrKey');
+};
+A.exrBack=()=>{if(exrCurrent())exrRepeatMotion(null,'exrKey')};
 function exrRepeatCard(c,short){
- const {at,deck,data}=EXGEN,n=exgArabic,open=EXGEN.keyShown;
+ const {at,deck,data,shown}=EXGEN,n=exgArabic,open=EXGEN.keyShown,branch=exrCurrent(),context=open?exrRepeatContext(c):null;
  const matches=open?c.positions.map(i=>{
-  const v=data.text[i],z=data.text[i+1];
+  const v=data.text[i],z=data.text[i+1],p=context&&exrContinuation(data,c,i,context.r[1],EXGEN.max,context.blocks);
+  const selection=p?exgButton('exrPick',branch?.position===i?'المقطع المفتوح':'افتح مقطع التسميع',`data-position="${i}"${branch?.position===i?' disabled':''}`):'<p class="exg-note">التكملة صحيحة، لكن أول آية منها تتجاوز حدّ الأسطر الحالي.</p>';
   return `<li><div class="exr-ref">موضع السؤال: ${exrCite(v)}</div><div class="exr-ref exr-next-ref">التكملة: ${exrCite(z)}</div>
-  <div class="exr-next" lang="ar" dir="rtl">${z.b?'<span class="exg-basmalah">'+esc(z.b)+'</span>':''}<span class="exr-answer-text">${esc(z.t)}</span> <span class="exg-ayah-mark" aria-label="الآية ${n(z.a)}">﴿${n(z.a)}﴾</span></div></li>`;
+  <div class="exr-next" lang="ar" dir="rtl">${z.b?'<span class="exg-basmalah">'+esc(z.b)+'</span>':''}<span class="exr-answer-text">${esc(z.t)}</span> <span class="exg-ayah-mark" aria-label="الآية ${n(z.a)}">﴿${n(z.a)}﴾</span></div>${selection}</li>`;
  }).join(''):'';
+ const passage=branch?`<div id="exr-recitation" class="exr-recitation" style="scroll-margin-top:4.5rem">
+ <div class="exg-locus">${exrPassageTitle(data.text[branch.start],data.text[branch.end])}</div>
+ <p class="exg-location">${n(branch.hi-branch.lo+1)} من أسطر المصحف · الموضع المختار</p>
+ ${exbStartButton()}
+ <div class="exg-ar" lang="ar" dir="rtl" aria-live="polite">${exgPassageTexts(branch,data,shown)}</div>
+ <div class="exg-actions">${exgButton('exrBack','العودة للسؤال')}${exgButton('exgReveal','كشف الآية التالية',shown>=branch.end?'disabled':'','exg-reveal')}</div>
+ ${shown>=branch.end?'<p class="exg-end" role="status">نهاية المقطع المحدّد.</p>':''}
+ </div>`:`<p class="exr-instruction">اقرأ الآية واطلب من الطالب أن يبدأ بإحدى التكملات الصحيحة.</p>
+ ${exbStartButton()}<div class="exg-ar" lang="ar" dir="rtl"><span class="exg-ayah">${exmWordHTML(data.text[c.start].t,c.start)}</span></div>`;
  return `${short}<section class="exg-question exr-repeat" aria-label="سؤال المتشابهات">
  <div class="exg-qbar"><strong tabindex="-1" id="exg-question-label">السؤال ${n(at+1)} من ${n(deck.length)}</strong><span>متشابهات حرفية</span></div>
- <p class="exr-instruction">اقرأ الآية واطلب من الطالب الآية التي تليها.</p>
- ${exbStartButton()}
- <div class="exg-ar" lang="ar" dir="rtl"><span class="exg-ayah">${exmWordHTML(data.text[c.start].t,c.start)}</span></div>
+ ${passage}
  <div class="exg-actions">${exgButton('exgPrev','السابق',at===0?'disabled':'')}${exgButton('exrKey',open?'إخفاء التكملات':'التكملات للمحفّظ',`aria-expanded="${open}" aria-controls="exr-key"`,'exg-reveal')}${exgButton('exgNext','التالي',at>=deck.length-1?'disabled':'')}</div>
  <section id="exr-key" aria-label="التكملات للمحفّظ"${open?'':' hidden'}>
- ${open?`<p class="exr-rule"><strong>${c.positions.length===2?'موضعان مطابقان':n(c.positions.length)+(c.positions.length<=10?' مواضع مطابقة':' موضعًا مطابقًا')} في هذا النطاق.</strong> إذا لم تسمِّ موضعًا في السؤال، تقبل أي تكملة صحيحة من القائمة. وإذا حددت موضعًا، فاعتمد تكملته. المحفّظ يقيّم الجواب.</p><ol class="exr-matches">${matches}</ol>`:''}
+ ${open?`<p class="exr-rule"><strong>${c.positions.length===2?'موضعان مطابقان':n(c.positions.length)+(c.positions.length<=10?' مواضع مطابقة':' موضعًا مطابقًا')} في هذا النطاق.</strong> إذا لم تسمِّ موضعًا في السؤال، تقبل أي تكملة صحيحة من القائمة. وإذا حددت موضعًا، فاعتمد تكملته. افتح الموضع الذي بدأ به الطالب لتتابع التسميع. المحفّظ يقيّم الجواب.</p><ol class="exr-matches">${matches}</ol>`:''}
  </section>${exmTools()}
  </section>`;
 }
@@ -2454,6 +2503,7 @@ A.exrKey=()=>{
  EXGEN.keyShown=!EXGEN.keyShown;exgRenderCard('exrKey');
 };
 
+function exgPassageTexts(c,data,shown){return shown>=c.start?data.text.slice(c.start,shown+1).map((v,i)=>`${exrDivider(c,data,i)}${v.b?'<span class="exg-basmalah">'+esc(v.b)+'</span>':''}<span class="exg-ayah">${exmWordHTML(v.t,c.start+i)} <span class="exg-ayah-mark" aria-label="الآية ${exgArabic(v.a)}">﴿${exgArabic(v.a)}﴾</span></span>`).join(' '):'<span class="exg-hidden-text">الآية مخفية. اكشفها عند الحاجة.</span>'}
 function exgCard(){
  const {deck,at,shown,data,ran,err,count}=EXGEN;
  if(err)return '<p class="exg-note exg-warn" role="alert">تعذّر تحميل بيانات المصحف أو قراءة نطاق الاختبار. حدّث الصفحة وحاول مجدداً.</p>';
@@ -2465,7 +2515,7 @@ function exgCard(){
  const J=cs().ty===2?[exgFirstAfter(data.juz,c.start,1,31),exgFirstAfter(data.juz,c.end,1,31)]:null;
  const part=J?(J[0]===J[1]?'الجزء '+n(J[0]):'من الجزء '+n(J[0])+' إلى الجزء '+n(J[1]))+' · ':'';
  const passage=exrPassageTitle(a,z),kind=c.kind==='page'?'ربط صفحتين':c.kind==='surah'?'ربط سورتين':'';
- const texts=shown>=c.start?data.text.slice(c.start,shown+1).map((v,i)=>`${exrDivider(c,data,i,p)}${v.b?'<span class="exg-basmalah">'+esc(v.b)+'</span>':''}<span class="exg-ayah">${exmWordHTML(v.t,c.start+i)} <span class="exg-ayah-mark" aria-label="الآية ${n(v.a)}">﴿${n(v.a)}﴾</span></span>`).join(' '):'<span class="exg-hidden-text">الآية مخفية. اكشفها عند الحاجة.</span>';
+ const texts=exgPassageTexts(c,data,shown);
  const short=deck.length<count?`<p class="exg-note exg-warn" role="status">توفّر ${n(deck.length)} من أصل ${n(count)} ضمن المدى والطول المطلوبين، من دون تداخل.</p>`:'';
  if(c.kind==='repeat')return exrRepeatCard(c,short);
  return `${short}<section class="exg-question" aria-label="مقطع التسميع الحالي">
@@ -2493,8 +2543,8 @@ function exgPanel(){
  if(!EXGEN.open)return '';
  const {count,min,max,ran}=EXGEN, locked=exmActionsLocked()?' disabled':'';
  return `<p class="exg-note">النطاق: <strong>${esc(cs().ty===2?exjDisplayScope(cs()):cTitle())}</strong> <span>· من نوع الاختبار أعلاه</span></p>
- <div class="exg-fields"><div><label for="exg-count">عدد الأسئلة</label><select id="exg-count" data-c="exgCount"${locked}>${exgOptions(1,12,count)}</select></div><div><label for="exg-min">من (أسطر)</label><select id="exg-min" data-c="exgMin"${locked}>${exgOptions(1,15,min)}</select></div><div><label for="exg-max">إلى (أسطر)</label><select id="exg-max" data-c="exgMax"${locked}>${exgOptions(1,15,max)}</select></div></div>
- <p class="exg-note exg-hint">توزيع على النطاق بلا تداخل، والطول محسوب بأسطر مصحف المدينة (طبعة ١٤٤١هـ). توليد الأسئلة وحده لا يغيّر العلامة.</p>
+ <div class="exg-fields"><div><label for="exg-count">عدد الأسئلة</label><select id="exg-count" data-c="exgCount"${locked}>${exgOptions(1,12,count)}</select></div><div><label for="exg-min">من (أسطر)</label><select id="exg-min" data-c="exgMin"${locked}>${exgOptions(1,EXG_MAX_LINES,min)}</select></div><div><label for="exg-max">إلى (أسطر)</label><select id="exg-max" data-c="exgMax"${locked}>${exgOptions(1,EXG_MAX_LINES,max)}</select></div></div>
+ <p class="exg-note exg-hint">يمكن للمقطع أن يكمل في الصفحة أو السورة التالية ضمن النطاق، بلا تداخل. الحد الأعلى للاختيار ٣٦ سطرًا من مصحف المدينة (طبعة ١٤٤١هـ). توليد الأسئلة وحده لا يغيّر العلامة.</p>
  ${exrOptions(locked)}
  ${exgButton('exgRun',ran?'توليد مجموعة جديدة':'ولّد الأسئلة','','exg-run')}
  <p id="exm-lock" class="exm-lock-note"${locked?'':' hidden'}>لتغيير عدد الأسئلة أو طولها، اعتمد النتيجة أو أزل خصومات الكلمات أولاً.</p>
@@ -2530,7 +2580,7 @@ function exmDrawNew(){
 }
 A.exgPrev=()=>{if(EXGEN.at<=0)return;exmCancelSelection();EXGEN.keyShown=false;EXGEN.at--;EXGEN.shown=exgStart();exgRenderCard('exgPrev')};
 A.exgNext=()=>{if(EXGEN.at>=EXGEN.deck.length-1)return;exmCancelSelection();EXGEN.keyShown=false;EXGEN.at++;EXGEN.shown=exgStart();exgRenderCard('exgNext')};
-A.exgReveal=()=>{const c=EXGEN.deck[EXGEN.at];if(!c||EXGEN.shown>=c.end)return;EXGEN.shown=Math.max(c.start,EXGEN.shown+1);exgRenderCard('exgReveal')};
+A.exgReveal=()=>{const c=exmActivePassage();if(!c||c.kind==='repeat'||EXGEN.shown>=c.end)return;EXGEN.shown=Math.max(c.start,EXGEN.shown+1);exgRenderCard('exgReveal')};
 
 const CC_=()=>{if(!S.cc||S.cc.v!==2)S.cc=clone(CCD);return S.cc};
 const cs=()=>ui.csel;
