@@ -2872,7 +2872,9 @@ function pubPayload(){const[a,b]=wrange(),ks=pubDays(a,b);
  const stm={"سمّع":"heard","لم يسمّع":"not_heard","لم يسمّع (معذور)":"excused","غائب":"absent","غائب بعذر":"excused","إجازة":"off"};
  return{halaqa_name:(S.hl||"").trim()||null,center_name:(S.center||"").trim()||null,week_start:a,week_end:b,honor:honOn(a)?pubHonor(a):null,honor_ok:honOn(a),students:weekRoster().map(s=>{const D=pwData(s.id),G=goalOf(s.id);let pr=0,ab=0,ex=0;
   const days=[];D.days.forEach((y,i)=>{if(y.none)return;const st=stm[y.st];if(!st)return;if(st=="heard")pr++;else if(st=="absent")ab++;else if(st=="excused")ex++;
-   days.push({day_date:ks[i],status:st,items:y.it.map(x=>x.ex?{name:x.nm,ay:null,pages:0,type:null,ex:true}:({name:x.nm,ay:x.ay||null,pages:x.pg||0,type:x.ty=="مراجعة"?"review":x.ty=="حفظ جديد"?"hifz":null})),note:y.nt||null})});
+   const t=dmk(ks[i]).t, dt=t===3?"dawah":t===4?"tarbiyah":null, rr=dt?rd(ks[i],s.id):null;
+   const lesson=dt?{lesson_type:dt,lesson_attendance:rr&&rr.att===3?"absent":rr&&rr.att===0&&rr.ok?"present":null}:{};
+   days.push({day_date:ks[i],status:st,...lesson,items:y.it.map(x=>x.ex?{name:x.nm,ay:null,pages:0,type:null,ex:true}:({name:x.nm,ay:x.ay||null,pages:x.pg||0,type:x.ty=="مراجعة"?"review":x.ty=="حفظ جديد"?"hifz":null})),note:y.nt||null})});
   return{app_id:String(s.id),first_name:firstName(s),group_name:s.grp||null,
    goal_pages:G.pg>0?G.pg:null,goal_type:G.pg>0?G.type:null,achieved_pages:G.pg>0?D.ac:null,hifz_pages:D.hp,review_pages:D.rp,
    present_days:pr,absent_days:ab,excused_days:ex,rating:D.sc!=null?D.sc:null,teacher_note:D.tn||null,juz_done:Object.keys((S.jz||{})[s.id]||{}).filter(j=>S.jz[s.id][j]).map(Number).sort((x,y)=>x-y),days}})}}
