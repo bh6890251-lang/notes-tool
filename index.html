@@ -1510,7 +1510,7 @@ A.cpGrp=async el=>{const s=stu(el.dataset.id);if(!s||!s.grp)return;const L=act()
 /* ########## MODULE: Views: Students ########## */
 /* ================= Views: Students ================= */
 const groupsList=()=>{const o={};act().forEach(s=>{if(s.grp)o[s.grp]=1});return Object.keys(o).sort((a,b)=>a.localeCompare(b,"ar"))};
-const SUBS_ST=[["list","الطلاب"],["certificates","الشهادات"],["honor","لوحة الشرف"],["follow","المتابعة"],["archive","الأرشيف"]];
+const SUBS_ST=[["list","الطلاب"],["honor","لوحة الشرف"],["follow","المتابعة"],["certificates","الشهادات"],["archive","الأرشيف"]];
 const chipsH=(tab,subs,cur)=>'<div class="chips" role="tablist">'+subs.map(([v,l])=>'<button type="button" role="tab" aria-selected="'+(v===cur)+'" class="chip'+(v===cur?" on":"")+'" data-a="sub" data-tab="'+tab+'" data-v="'+v+'">'+l+(v==="follow"&&tab==="students"&&alertList().length?' <span class="badge rd">'+alertList().length+"</span>":"")+"</button>").join("")+"</div>";
 function vStudents(){if(ui.prof&&stu(ui.prof))return vProfile(stu(ui.prof));const c=ui.sub.students;
  return chipsH("students",SUBS_ST,c)+({list:vList,honor:vHonor,follow:vFollow,archive:vArchive,certificates:excGateView}[c]||vList)()}
