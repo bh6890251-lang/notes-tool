@@ -2249,8 +2249,8 @@ A.exmApply=el=>{
  const type=+el.dataset.i, category=CC_().types[type];
  if(!EXMARK.active||!category)return;
  const keys=[...EXMARK.pick];if(!keys.length||!keys.every(exmVisibleKey))return;
- exsBegin();const q=exsQ();if(!q)return;const group={cat:category,q,keys,id:++EXMARK.serial};EXMARK.groups.push(group);
- exmCancelSelection();EXMARK.message=`أُضيف خصم واحد (${category.n}) إلى الحاسبة.`;exbShowUndo(group);
+ exsBegin();const q=exsQ();if(!q)return;const group={cat:category,q,keys,id:++EXMARK.serial};EXMARK.groups.push(group);EXASSESS.done.add(q);
+ exmCancelSelection();EXMARK.message=`أُضيف خصم واحد (${category.n}) واعتُمد السؤال.`;exbShowUndo(group);
  cu();exmRepaintCard();exmRepaintDeckSettings();
 };
 function exmUndoAt(i){
@@ -2290,13 +2290,17 @@ function exmSync(){
 function exsMissing(){return EXGEN.deck.flatMap((q,i)=>EXASSESS.done.has(q)?[]:[i+1])}
 function exsBegin(){EXASSESS.started=true;EXASSESS.approved=null}
 function exsButton(q){
- const done=EXASSESS.done.has(q);return `<div class="exs-assess">${exgButton('exsAssess',done?'تم تقييم السؤال · تراجع':'تم تقييم هذا السؤال',`aria-pressed="${done}"`)}<small class="mu">${done?'مسجّل كتقييم في هذا الاختبار.':'اضغط بعد سماع الإجابة، حتى إن لم يكن هناك خصم.'}</small></div>`;
+ const done=EXASSESS.done.has(q);return `<div class="exs-assess">${exgButton('exsAssess',done?'✓ معتمد':'اعتمد السؤال',`aria-pressed="${done}" aria-label="${done?'إلغاء اعتماد السؤال':'اعتماد السؤال'}"`)}<small class="mu" role="status">${done?'تم اعتماد هذا السؤال · اضغط لإلغاء اعتماده.':'لم يُعتمد بعد. يمكنك اعتماده أو تسجيل خطأ أو تنبيه عليه.'}</small></div>`;
 }
 A.exsAssess=()=>{
  const q=EXGEN.deck[EXGEN.at],key=EXASSESS.key;exmSync();if(EXASSESS.busy||!q||key!==EXASSESS.key)return;
  if(EXMARK.pick.size){toast('طبّق خصم التحديد الحالي أو ألغِه أولاً.');return}
- exsBegin();if(EXASSESS.done.has(q))EXASSESS.done.delete(q);else EXASSESS.done.add(q);
- cu();exmRepaintDeckSettings();exgRenderCard('exsAssess');
+ const redraw=()=>{cu();exmRepaintDeckSettings();exgRenderCard('exsAssess')};
+ if(!EXASSESS.done.has(q)){exsBegin();EXASSESS.done.add(q);redraw();return}
+ const hasMarks=EXMARK.groups.some(m=>m.q===q)||Object.values(exsCounts(q)).some(x=>x>0);
+ const revoke=()=>{if(exsQ()!==q)return;EXASSESS.done.delete(q);redraw()};
+ if(!hasMarks){revoke();return}
+ return exsDiscard('إلغاء اعتماد السؤال؟','سيُستبعد السؤال وخصوماته من النتيجة ومن الدفعة التالية. ما دام في هذه الدفعة يمكنك اعتماده مجددًا.','إلغاء الاعتماد',revoke);
 };
 function exmMarkCount(i,accepted=false){if(EXMARK.scope!==exmContext())return 0;const cat=CC_().types[i];if(!cat)return 0;let n=0;for(const m of EXMARK.groups)if(m.cat===cat&&(EXASSESS.done.has(m.q)||(!accepted&&m.q===exsQ())))n++;return n}
 function exmClear(){exmCancelSelection();EXMARK.groups=[]}
@@ -2591,7 +2595,7 @@ function exgPanel(){
  <div class="exg-fields"><div><label for="exg-count">عدد الأسئلة</label><select id="exg-count" data-c="exgCount"${locked}>${exgOptions(1,12,count)}</select></div><div><label for="exg-min">من (أسطر)</label><select id="exg-min" data-c="exgMin"${locked}>${exgOptions(1,EXG_MAX_LINES,min)}</select></div><div><label for="exg-max">إلى (أسطر)</label><select id="exg-max" data-c="exgMax"${locked}>${exgOptions(1,EXG_MAX_LINES,max)}</select></div></div>
  <p class="exg-note exg-hint">يمكن للمقطع أن يكمل في الصفحة أو السورة التالية ضمن النطاق، بلا تداخل. الحد الأعلى للاختيار ٣٦ سطرًا من مصحف المدينة (طبعة ١٤٤١هـ). توليد الأسئلة وحده لا يغيّر العلامة.</p>
  ${exrOptions(locked)}
- ${exgButton('exgRun',ran?'توليد مجموعة جديدة':'ولّد الأسئلة','','exg-run')}
+ ${exgButton('exgRun',ran?'ولّد أسئلة أخرى':'ولّد الأسئلة','','exg-run')}
  <p class="exg-note">قيّم فقط ما سمعته من الطالب. يمكنك توليد دفعة أخرى من دون فقد تقييمات الدفعات السابقة.</p>
  ${EXASSESS.drawWarning?`<p class="exg-note exg-warn" role="status">${esc(EXASSESS.drawWarning)}</p>`:''}
  <div class="exg-results" id="exg-results">${exgCard()}</div>
@@ -2671,7 +2675,7 @@ C.cjz=el=>exmContextChange(el,cs().jz,+el.value,n=>{cs().jz=n});
 C.cf=el=>{const q=cs();exmContextChange(el,q.f,+el.value,n=>{q.f=n;if(q.e<q.f)q.e=q.f;render();$("#exj-first")?.focus({preventScroll:true})})};
 C.ce=el=>{const q=cs();exmContextChange(el,q.e,+el.value,n=>{q.e=n;if(q.f>q.e)q.f=q.e;render();$("#exj-last")?.focus({preventScroll:true})})};
 C.cdt=el=>exmContextChange(el,cs().dt||S.dt,el.value||S.dt,n=>{cs().dt=n});
-A.cm=el=>{exmSync();if(EXASSESS.busy)return;const q=cs(),i=+el.dataset.i;if(!CC_().types[i])return;const counts=exsCounts(exsQ()),before=counts[i]||0,next=Math.max(0,before+ +el.dataset.v);if(next===before)return;counts[i]=next;exsBegin();cu();exmRepaintDeckSettings()};
+A.cm=el=>{exmSync();if(EXASSESS.busy)return;const q=cs(),i=+el.dataset.i;if(!CC_().types[i])return;const counts=exsCounts(exsQ()),before=counts[i]||0,next=Math.max(0,before+ +el.dataset.v);if(next===before)return;counts[i]=next;exsBegin();const active=exsQ();if(active&&next>before)EXASSESS.done.add(active);cu();exmRepaintCard();exmRepaintDeckSettings()};
 A.crs=()=>exsDiscard('تصفير الاختبار؟','سيمحو هذا تقييمات الأسئلة والخصومات غير المحفوظة. لن يغيّر أي نتيجة في السجل.','تصفير الاختبار',()=>{cs().c={};exsReset();exmClear();cu();exmRepaintCard();exmRepaintDeckSettings()});
 A.ced=()=>{cs().ed=!cs().ed;render()};
 C.cpass=el=>{CC_().pass=+el.value||0;sv();cu()};
