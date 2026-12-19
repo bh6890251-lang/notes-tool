@@ -988,13 +988,54 @@ function postsH(){return'<div id="pst">'+postsInner()+"</div>"}
 function pstPaint(){const e=document.getElementById("pst");if(e)e.innerHTML=postsInner()}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a^=ps]");if(!b)return;const a=b.dataset.a;if(a=="psOpen"){PST.open=PST.open==b.dataset.id?null:b.dataset.id;pstPaint()}else if(a=="psPrev"){PST.prev=!PST.prev;pstPaint()}else if(a=="psMore"){PST.ex[b.dataset.id]=!PST.ex[b.dataset.id];pstPaint()}else if(a=="psZoom"){const p=PST.items.find(x=>x.id==b.dataset.id);if(!p||!p.image)return;const d=document.createElement("div");d.className="pstz";d.innerHTML='<img src="'+esc(p.image)+'" alt="صورة الإعلان"><span>اضغط للإغلاق</span>';d.onclick=()=>d.remove();document.body.appendChild(d)}});
 function chSeen(m){const pr=CHP.peer;if(!pr||new Date(m.created_at)>new Date(pr))return'<small class="chsn">✓ أُرسلت</small>';let last=null;CHP.items.forEach(x=>{if(x.from=="parent"&&!x.pending&&new Date(x.created_at)<=new Date(pr))last=x});return'<small class="chsn on">✓✓ شاهدها المعلم'+(last&&last.id===m.id?" "+chWhen(pr):"")+'</small>'}
+(()=>{const s=document.createElement("style");s.textContent='.p-cert-file{display:grid;gap:6px;min-width:165px}.p-cert-file small{margin:0}.p-cert-file button{width:100%;margin:4px 0}';document.head.appendChild(s)})();
+const cpEndpoint=op=>URL_+"/functions/v1/halaqa-cert-v1/parent/"+op;
+// Typed online certificate metadata stays in memory and is never put in parent_chat_list's cache.
+const CPD={map:new Map(),key:null,ids:'',at:0,seq:0};
+const cpUUID=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+function cpReset(){const changed=CPD.map.size>0;CPD.key=null;CPD.ids='';CPD.at=0;CPD.seq++;CPD.map.clear();return changed}
+async function cpFetch(token,op,data){
+ if(!token||TOKEN!==token||navigator.onLine===false)throw Error('unavailable');
+ const r=await fetch(cpEndpoint(op),{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({token,...data}),signal:AbortSignal.timeout(20000),cache:'no-store',redirect:'error',credentials:'omit'});
+ if(!r.ok||TOKEN!==token)throw Error('unavailable');return r;
+}
+async function cpLoad(items){
+ const token=TOKEN;if(!token||navigator.onLine===false||CHP.blocked)return cpReset();
+ if(CPD.key!==token)cpReset();
+ const ids=items.filter(m=>m.from==='teacher'&&m.body==='شهادة حفظ القرآن'&&cpUUID(m.id)).map(m=>m.id).slice(-60),signature=ids.join(',');
+ if(!ids.length)return cpReset();
+ if(signature===CPD.ids&&Date.now()-CPD.at<30000)return false;
+ const seq=++CPD.seq;
+ try{const r=await cpFetch(token,'metadata',{messages:ids}),obj=await r.json();
+  if(TOKEN!==token||CHP.items!==items||seq!==CPD.seq||CHP.blocked)return false;
+  const accepted=new Set(ids),next=new Map((obj.items||[]).filter(m=>accepted.has(m.message)&&cpUUID(m.id)&&['png','pdf'].includes(m.format)).map(m=>[m.message,m]));
+  const changed=JSON.stringify([...CPD.map])!==JSON.stringify([...next]);CPD.map=next;CPD.key=token;CPD.ids=signature;CPD.at=Date.now();return changed;
+ }catch(_){return seq===CPD.seq&&cpReset()}
+}
+function cpCard(m){
+ const c=TOKEN===CPD.key&&m.from==='teacher'&&navigator.onLine!==false&&!CHP.blocked?CPD.map.get(m.id):null;if(!c)return '';
+ return '<div class="p-cert-file"><b>شهادة حفظ القرآن</b><small>'+c.format.toUpperCase()+' · من المحفّظ</small><button type="button" class="btn s" data-cert-msg="'+esc(m.id)+'">تنزيل الشهادة ('+c.format.toUpperCase()+')</button></div>';
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest?.('[data-cert-msg]');if(!b||b.disabled||CPD.key!==TOKEN||CHP.blocked)return;
+ const msg=b.dataset.certMsg,c=CPD.map.get(msg),token=TOKEN;if(!c||!CHP.items.some(m=>m.id===msg&&m.from==='teacher'))return;
+ b.disabled=true;try{
+  const r=await cpFetch(token,'file',{id:c.id}),blob=await r.blob();
+  if(TOKEN!==token||CPD.map.get(msg)?.id!==c.id||CHP.blocked||!b.isConnected||blob.size<9||blob.size>3000000||blob.type!==(c.format==='pdf'?'application/pdf':'image/png'))throw Error('unavailable');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='شهادة الحفظ.'+c.format;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ }catch(_){cpReset();chPaint(false);toast('لم تُفتح الشهادة. تحقق من الاتصال أو اطلب من المحفّظ مراجعة الرابط.')}
+ finally{b.disabled=false}
+});
+window.addEventListener('offline',()=>{if(cpReset())chPaint(false)});
+window.addEventListener('pagehide',cpReset);
+
 function chMsgsH(){if(!CHP.loaded)return'<div class="mu" style="text-align:center">'+(CHP.err?esc(CHP.err):"جاري التحميل...")+'</div>';
  if(!CHP.items.length)return'<div class="mu" style="text-align:center">لا توجد رسائل بعد. اكتب رسالتك للمعلم.</div>';
- return CHP.items.map(m=>'<div class="chb '+(m.from=="parent"?"me":"th")+'"'+(m.id&&!m.pending?' data-mid="'+esc(m.id)+'"':"")+aeTarget(AE.meta.get(String(m.id)))+'>'+esc(m.body).replace(/\n/g,"<br>")+'<small>'+(m.failed?'⚠️ تعذّر الإرسال':(m.pending?(navigator.onLine===false?'🕓 بالانتظار · بانتظار الإنترنت':'🕓 بالانتظار · جاري الإرسال…'):chWhen(m.created_at)))+'</small>'+(m.failed?'<button type="button" class="lnk" data-a="chRetry" data-cid="'+esc(m.cid||"")+'">إعادة المحاولة</button>':"")+(m.from=="parent"&&!m.pending&&!m.failed?chSeen(m):"")+((m.pending||m.failed)?"":chRxBar(m))+aeMarkup(AE.meta.get(String(m.id)),true)+'</div>').join("")}
+ return CHP.items.map(m=>'<div class="chb '+(m.from=="parent"?"me":"th")+'"'+(m.id&&!m.pending?' data-mid="'+esc(m.id)+'"':"")+aeTarget(AE.meta.get(String(m.id)))+'>'+(cpCard(m)||esc(m.body).replace(/\n/g,"<br>"))+'<small>'+(m.failed?'⚠️ تعذّر الإرسال':(m.pending?(navigator.onLine===false?'🕓 بالانتظار · بانتظار الإنترنت':'🕓 بالانتظار · جاري الإرسال…'):chWhen(m.created_at)))+'</small>'+(m.failed?'<button type="button" class="lnk" data-a="chRetry" data-cid="'+esc(m.cid||"")+'">إعادة المحاولة</button>':"")+(m.from=="parent"&&!m.pending&&!m.failed?chSeen(m):"")+((m.pending||m.failed)?"":chRxBar(m))+aeMarkup(AE.meta.get(String(m.id)),true)+'</div>').join("")}
 function chatH(){return'<div class="sec">✉️ محادثة مع محفظ الحلقة</div><div class="sc" id="chp"><div class="chm" id="chm">'+chMsgsH()+'</div>'+
  (CHP.blocked?'<div class="mu" style="text-align:center;margin-top:8px">أوقف المعلم المحادثة مؤقتاً.</div>':'<textarea class="cm" id="chd" maxlength="2000" placeholder="اكتب رسالتك للمعلم..." rows="2" aria-label="رسالة للمعلم">'+esc(CHP.draft)+'</textarea><button class="btn" data-a="chSend" id="chs"'+(CHP.sending?" disabled":"")+' style="width:100%;margin-top:8px">إرسال</button>')+'</div>'}
 function chPaint(stick){const e=document.getElementById("chm");if(!e)return;const near=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.innerHTML=chMsgsH();if(stick||near)e.scrollTop=e.scrollHeight}
-async function chLoad(quiet){if(CHP.busy||!TOKEN)return;CHP.busy=true;try{const j=await rpc0("parent_chat_list",{p_token:TOKEN,p_after:null,p_limit:60});CHP.err="";CHP.teacher=j.teacher||"";CHP.peer=j.peer_read_at||null;const wb=CHP.blocked;CHP.blocked=!!j.blocked;if(wb!==CHP.blocked&&ST.tab=="fu"&&CHP.loaded){draw();return}const pend=CHP.items.filter(x=>x.pending);CHP.items=(j.items||[]).concat(pend.filter(x=>!(j.items||[]).some(y=>y.body==x.body&&y.from=="parent"&&Math.abs(new Date(y.created_at)-x.t)<120000)));const items=CHP.items;void aeLoadChat(items).then(changed=>{if(changed&&CHP.items===items&&ST.tab==="fu"&&ST.view!=="notes")chPaint(false)});const first=!CHP.loaded;CHP.loaded=true;chPaint(first);
+async function chLoad(quiet){if(CHP.busy||!TOKEN)return;CHP.busy=true;try{const j=await rpc0("parent_chat_list",{p_token:TOKEN,p_after:null,p_limit:60});CHP.err="";CHP.teacher=j.teacher||"";CHP.peer=j.peer_read_at||null;const wb=CHP.blocked;CHP.blocked=!!j.blocked;if(wb!==CHP.blocked&&ST.tab=="fu"&&CHP.loaded){draw();return}const pend=CHP.items.filter(x=>x.pending);CHP.items=(j.items||[]).concat(pend.filter(x=>!(j.items||[]).some(y=>y.body==x.body&&y.from=="parent"&&Math.abs(new Date(y.created_at)-x.t)<120000)));const items=CHP.items;void cpLoad(items).then(changed=>{if(changed&&CHP.items===items)chPaint(false)});void aeLoadChat(items).then(changed=>{if(changed&&CHP.items===items&&ST.tab==="fu"&&ST.view!=="notes")chPaint(false)});const first=!CHP.loaded;CHP.loaded=true;chPaint(first);
   if(j.unread>0&&document.visibilityState!="hidden"){rpc0("parent_chat_mark_read",{p_token:TOKEN}).catch(()=>{})}}
  catch(e){if(!CHP.loaded){CHP.err=fail(e);chPaint()}}CHP.busy=false}
 function chInit(){clearInterval(CHP.timer);const t=document.getElementById("chd");if(t){t.oninput=()=>{CHP.draft=t.value}}
