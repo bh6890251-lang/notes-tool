@@ -2472,13 +2472,14 @@ async function t2Refresh(){const s=t2Ses();if(!s||!s.rt)throw new Error("auth");
 async function t2Tok(){const s=t2Ses();if(!s||!s.at)throw new Error("auth");if(s.exp&&Date.now()>s.exp-60000)await t2Refresh();return t2Ses().at}
 function t2Fn(fn){if(fn.indexOf("teacher_")===0)return"t2_"+fn.slice(8);if(fn.indexOf("parent_")===0)return"t2_parent_"+fn.slice(7);return fn}
 const pubReady=c=>!!(pubUrl(c.url)&&c.key&&!pubKeyErr(c.key)&&(c.pw||t2Active()));
-function pubSetCard(){const c=pubCfg(),ok=pubReady(c);
+function pubSetCard(){
+ const HALREG_ENTRY='<a class="btn s" href="../teacher-access.html">حساب محفّظ جديد بالاسم فقط</a>';const c=pubCfg(),ok=pubReady(c);
  const nm=c.name&&c.pw&&c.pw!==undefined;const t2on=t2Active(),ses=t2Ses();
  return'<div class="card"><b>☁️ نشر الأسبوع لأولياء الأمور</b>'+
  '<div class="mgh" style="margin-top:10px">🔐 الدخول بالحساب (البريد وكلمة المرور)</div>'+
  (t2on?'<div style="margin:8px 0">✅ مسجّل بحساب: <b>'+esc(ses.em)+'</b></div><div class="mu">وضع الحساب مفعّل: النشر والمحادثات والتلاوة والتقارير تُدار بصلاحية حسابك فقط، ولا يراها محفظ آخر.</div><div style="margin-top:8px"><button type="button" class="btn s" data-a="t2Out">تسجيل الخروج من الحساب</button></div>'
  :'<div class="mu">للمحفظ الذي ربط حسابه. أول مرة؟ اربط حسابك من <a href="join.html" style="color:var(--g);font-weight:600">صفحة الانضمام</a> ثم ادخل هنا ببريدك وكلمة مرورك.</div><label>البريد الإلكتروني</label><input id="t2_em" dir="ltr" inputmode="email" autocomplete="username"><label>كلمة المرور</label><input id="t2_pw" type="password" dir="ltr" autocomplete="current-password"><div style="margin-top:8px"><button type="button" class="btn" data-a="t2In">دخول بالحساب</button></div>')+
- '<div class="mgh" style="margin-top:14px">🔑 أو بالاسم وكلمة السر (الوضع الحالي)</div>'+
+ '<div class="mgh" style="margin-top:14px">🔑 أو بالاسم وكلمة السر (الوضع الحالي)</div>'+(!nm?HALREG_ENTRY:'')+
  (nm?'<div style="margin:10px 0">✅ مسجّل باسم: <b>'+esc(c.name)+'</b></div><div class="mu">طلابك وأولياء أمرك ظاهرين لك فقط. لتسجيل الدخول على جهاز آخر اكتب نفس الاسم وكلمة السر.</div><div style="margin-top:8px"><button type="button" class="btn s" data-a="pubLogout">تسجيل الخروج من هذا الجهاز</button></div>'+tpushBox():
  '<div class="mu">اكتب اسمك وكلمة سرك. أول مرة ينشأ حسابك، وبعدها بنفس الاسم وكلمة السر تدخل من أي جهاز. طلابك لا يراهم محفظ آخر.</div>'+
  '<label>الاسم</label><input id="pr_nm" autocomplete="username">'+
