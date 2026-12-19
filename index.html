@@ -2039,8 +2039,9 @@ A.mrUnp=async()=>{const mk=mrKey();{const a=apGet();if(a[mk]){a[mk].on=0;apPut(a
 C.mo=el=>{S.mo=el.value||null;sv();render()};
 
 /* ---- exams calculator ---- */
+(()=>{const st=document.createElement('style');st.textContent='.exs-assess{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:10px 0}.exs-assess button[aria-pressed="true"]{border-color:var(--g);font-weight:700}.exs-missing{text-align:center;margin:6px 0}.exs-external{margin-top:8px}.exs-parts{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:8px 0}.exs-parts label{display:inline-flex;align-items:center;gap:5px;padding:4px 8px}.exs-parts input{width:auto;margin:0}.exs-parts p{margin:4px 0}';document.head.appendChild(st)})();
 /* Exam prompts (Original only). Separate from calculator results, sync and persistence. */
-const EXGEN={open:false,count:4,min:2,max:5,scope:"",deck:[],at:0,shown:0,ran:false,err:false,data:null,link:"",repeat:false,keyShown:false,repeatOpen:null,modeReason:""};
+const EXGEN={open:false,count:4,min:2,max:5,scope:"",deck:[],at:0,shown:0,ran:false,err:false,data:null,link:"",repeat:false,keyShown:false,repeatOpen:null,modeReason:"",drawMax:0};
 function exgData(){
  if(EXGEN.data)return EXGEN.data;
  const {version,juz,surah,bounds,linePageStarts,intro}=JSON.parse($("#exg-layout-data").textContent);
@@ -2093,7 +2094,7 @@ const exgArabic=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false});
 const exgOptions=(first,last,current)=>Array.from({length:last-first+1},(_,k)=>{const n=k+first;return `<option value="${n}"${n===current?' selected':''}>${exgArabic(n)}</option>`}).join('');
 const exgButton=(action, label, attrs='', kind='s')=>`<button type="button" class="btn ${kind}" data-a="${action}" ${attrs}>${label}</button>`;
 const exgSig=()=>{const q=cs();return q.ty===0?'s:'+q.su:q.ty===1?'j:'+q.jz:'j:'+q.f+':'+q.e};
-function exgClear(){Object.assign(EXGEN,{deck:[],at:0,shown:0,ran:false,err:false,keyShown:false,repeatOpen:null,modeReason:""})}
+function exgClear(){Object.assign(EXGEN,{deck:[],at:0,shown:0,ran:false,err:false,keyShown:false,repeatOpen:null,modeReason:"",drawMax:0,drawCount:0})}
 function exgScope(){const sig=exgSig();if(EXGEN.scope!==sig){EXGEN.scope=sig;exgClear()}}
 function exgStart(){const q=exmActivePassage();if(!q.kind)return q.start;return q.kind!=='repeat'&&q.kind!=='continuation'&&q.start===q.end?-1:q.start}
 
@@ -2124,7 +2125,7 @@ function exmWordHTML(s,verse){
 }
 function exmWordMarks(){
  const out=new Map();
- for(const m of EXMARK.groups)for(const k of m.keys)out.set(k,m);
+ for(const m of EXMARK.groups)if(m.q===exsQ())for(const k of m.keys)out.set(k,m);
  return out;
 }
 function exmCancelSelection(){EXMARK.active=false;EXMARK.pick.clear();EXMARK.message='';EXMARK.target=null;exbClearNotice()}
@@ -2227,7 +2228,7 @@ function exmStatusText(){
  return n?`المحدّد: ${exmWordsLabel(n)}. اختر نوع الخصم.`:'اضغط على الكلمات التي تريد جمعها في خصم واحد.';
 }
 function exmTools(){
- const {active,groups,message}=EXMARK;
+ const {active,message}=EXMARK,groups=EXMARK.groups.filter(m=>m.q===exsQ());
  const undo=groups.length?exgButton('exmUndo','تراجع عن آخر خصم','','exm-undo'):'';
  const status=active?exmStatusText():message;
  const target=groups.find(g=>g.id===EXMARK.target);
@@ -2244,10 +2245,11 @@ A.exmToggle=()=>{
  exmRepaintCard('[data-a=exmToggle]');
 };
 A.exmApply=el=>{
+ exmSync();if(EXASSESS.busy)return;
  const type=+el.dataset.i, category=CC_().types[type];
  if(!EXMARK.active||!category)return;
  const keys=[...EXMARK.pick];if(!keys.length||!keys.every(exmVisibleKey))return;
- const group={cat:category,keys,id:++EXMARK.serial};EXMARK.groups.push(group);
+ exsBegin();const q=exsQ();if(!q)return;const group={cat:category,q,keys,id:++EXMARK.serial};EXMARK.groups.push(group);
  exmCancelSelection();EXMARK.message=`أُضيف خصم واحد (${category.n}) إلى الحاسبة.`;exbShowUndo(group);
  cu();exmRepaintCard();exmRepaintDeckSettings();
 };
@@ -2270,15 +2272,36 @@ A.exmRemove=()=>{
  cu();exmRepaintCard('[data-a=exmToggle]');exmRepaintDeckSettings();
 };
 A.exmUndo=()=>{
- if(!exmUndoAt(EXMARK.groups.length-1))return;
+ if(!exmUndoAt(EXMARK.groups.map(g=>g.q).lastIndexOf(exsQ())))return;
  cu();const focus=EXMARK.groups.length?'[data-a=exmUndo]':'[data-a=exmToggle]';exmRepaintCard(focus);exmRepaintDeckSettings();
 };
 function exmContext(){const q=cs();return JSON.stringify([act()[q.st]?.id||'',q.dt||S.dt,exgSig()])}
-function exmSync(){const key=exmContext();if(EXMARK.scope!==key){exmClear();EXMARK.scope=key}}
-function exmMarkCount(i){if(EXMARK.scope!==exmContext())return 0;const cat=CC_().types[i];if(!cat)return 0;let n=0;for(const m of EXMARK.groups)if(m.cat===cat)n++;return n}
+const EXASSESS={key:null,started:false,done:new Set(),manual:new Map(),approved:null,busy:false,drawWarning:''};
+function exsReset(){EXASSESS.started=false;EXASSESS.done.clear();EXASSESS.manual.clear();EXASSESS.approved=null;EXASSESS.drawWarning=''}
+function exsDraft(){return EXASSESS.started||EXASSESS.done.size>0||EXMARK.groups.length>0||EXMARK.pick.size>0||Object.values(cs().c).some(n=>n>0)}
+function exsQ(){return EXGEN.deck[EXGEN.at]||null}
+function exsCounts(q){if(!q)return cs().c;let c=EXASSESS.manual.get(q);if(!c){c={};EXASSESS.manual.set(q,c)}return c}
+function exsPending(){return EXMARK.pick.size||EXMARK.groups.some(m=>!EXASSESS.done.has(m.q))||[...EXASSESS.manual].some(([q,c])=>!EXASSESS.done.has(q)&&Object.values(c).some(n=>n>0))||Object.values(cs().c).some(n=>n>0)}
+function exsManualTotal(i,accepted){let n=accepted?0:cs().c[i]||0;for(const[q,c]of EXASSESS.manual)if(EXASSESS.done.has(q)||!accepted&&q===exsQ())n+=c[i]||0;return n}
+function exmSync(){
+ const key=exmContext();if(EXASSESS.key===key)return;
+ exmClear();cs().c={};exsReset();exgClear();EXASSESS.key=key;EXMARK.scope=key;
+}
+function exsMissing(){return EXGEN.deck.flatMap((q,i)=>EXASSESS.done.has(q)?[]:[i+1])}
+function exsBegin(){EXASSESS.started=true;EXASSESS.approved=null}
+function exsButton(q){
+ const done=EXASSESS.done.has(q);return `<div class="exs-assess">${exgButton('exsAssess',done?'تم تقييم السؤال · تراجع':'تم تقييم هذا السؤال',`aria-pressed="${done}"`)}<small class="mu">${done?'مسجّل كتقييم في هذا الاختبار.':'اضغط بعد سماع الإجابة، حتى إن لم يكن هناك خصم.'}</small></div>`;
+}
+A.exsAssess=()=>{
+ const q=EXGEN.deck[EXGEN.at],key=EXASSESS.key;exmSync();if(EXASSESS.busy||!q||key!==EXASSESS.key)return;
+ if(EXMARK.pick.size){toast('طبّق خصم التحديد الحالي أو ألغِه أولاً.');return}
+ exsBegin();if(EXASSESS.done.has(q))EXASSESS.done.delete(q);else EXASSESS.done.add(q);
+ cu();exmRepaintDeckSettings();exgRenderCard('exsAssess');
+};
+function exmMarkCount(i,accepted=false){if(EXMARK.scope!==exmContext())return 0;const cat=CC_().types[i];if(!cat)return 0;let n=0;for(const m of EXMARK.groups)if(m.cat===cat&&(EXASSESS.done.has(m.q)||(!accepted&&m.q===exsQ())))n++;return n}
 function exmClear(){exmCancelSelection();EXMARK.groups=[]}
 function exmCountLabel(n){return n?' · تحديد كلمات: '+exgArabic(n):''}
-function exmManualButtonDisabled(i){return !(cs().c[i]>0)&&exmMarkCount(i)>0}
+function exmManualButtonDisabled(i){return !(exsCounts(exsQ())[i]>0)}
 // Confirm explicit discard before a context change, new draw, or any stock action that discards a marked score.
 function exmConfirmDiscard(title,description,label,action){
  if(!exmActionsLocked()){action();return}
@@ -2288,14 +2311,22 @@ function exmConfirmDiscard(title,description,label,action){
   if(ok&&exmContext()===id)action();
  }).finally(()=>{EXMARK.confirming=false});
 }
+function exsDiscard(title,description,label,action){
+ if(EXASSESS.busy||EXMARK.confirming)return;
+ if(!exsDraft()){action();return}
+ const key=exmContext(), deck=EXGEN.deck;EXMARK.confirming=true;
+ return confirmReal(title,description,label,true).then(ok=>{
+  if(ok&&exmContext()===key&&EXGEN.deck===deck)action();
+ }).finally(()=>{EXMARK.confirming=false});
+}
 function exmContextChange(el,old,next,apply){
  exmSync();if(String(old)===String(next)){el.value=String(old);return}
- const run=()=>{exmClear();el.value=String(next);apply(next);exmSync();exgRefresh();cu()};
- if(!exmActionsLocked()){run();return}
  el.value=String(old);
- exmConfirmDiscard('خصومات كلمات غير معتمدة','تغيير الطالب أو التاريخ أو نطاق الاختبار يلغي خصومات الكلمات غير المحفوظة. الخصومات اليدوية تبقى كما هي.<br>هل تريد المتابعة؟','تغيير وإلغاء خصومات الكلمات',run);
+ return exsDiscard('اختبار غير معتمد','تغيير الطالب أو التاريخ أو نطاق الاختبار يبدأ اختبارًا جديدًا. لن تنتقل الأسئلة أو التقييمات أو الخصومات الحالية. السجل المحفوظ لا يتغيّر.','تغيير وبدء اختبار جديد',()=>{
+  el.value=String(next);apply(next);exmSync();exgRefresh();cu();
+ });
 }
-function exmActionsLocked(){return EXMARK.groups.length>0&&EXMARK.scope===exmContext()}
+function exmActionsLocked(){return EXASSESS.busy}
 function exmRepaintDeckSettings(){
  const locked=exmActionsLocked(),panel=$('#exg-panel');if(!panel)return;
  for(const el of panel.querySelectorAll('#exg-count,#exg-min,#exg-max,#exr-link,#exr-repeat'))el.disabled=locked;
@@ -2413,11 +2444,11 @@ function exrOptions(locked){
 C.exrLink=el=>{
  if(exmActionsLocked()){el.value=EXGEN.link;return}
  if(!EXR_LINK_VALUES.includes(el.value))return;
- EXGEN.link=el.value;exmCancelSelection();exgClear();exgRefresh('#exr-link');
+ EXGEN.link=el.value;exmCancelSelection();exgRefresh('#exr-link');
 };
 C.exrRepeat=el=>{
  if(exmActionsLocked()){el.checked=EXGEN.repeat;return}
- EXGEN.repeat=el.checked;exmCancelSelection();exgClear();exgRefresh('#exr-repeat');
+ EXGEN.repeat=el.checked;exmCancelSelection();exgRefresh('#exr-repeat');
 };
 function exrCite(v){return `سورة ${esc(SUR[v.s-1])} · الآية ${exgArabic(v.a)}`}
 function exrPassageTitle(a,z){
@@ -2453,30 +2484,43 @@ function exrRepeatContext(q){
 function exrRepeatMotion(next,action){
  const at=EXGEN.at, q=EXGEN.deck[at],ctx=exmContext(),old=exrCurrent();
  if(q?.kind!=='repeat'||next?.position===old?.position&&old)return;
- const prior=old&&EXMARK.scope===ctx?EXMARK.groups.filter(group=>group.keys.some(key=>{
+ const assessed=EXASSESS.done.has(q);
+ const manual=Object.values(exsCounts(q)).some(n=>n>0);
+ const prior=old&&EXMARK.scope===ctx?EXMARK.groups.filter(group=>group.q===q&&group.keys.some(key=>{
   const v=Number(key.split(':',1)[0]);return v>=old.start&&v<=old.end;
  })):[];
  const run=()=>{
   if(at!==EXGEN.at||q!==EXGEN.deck[at]||exmContext()!==ctx||old!==exrCurrent())return;
   if(prior.length)EXMARK.groups=EXMARK.groups.filter(g=>!prior.includes(g));
+  if(assessed)EXASSESS.done.delete(q);if(manual)EXASSESS.manual.delete(q);
   exmCancelSelection();EXGEN.repeatOpen=next?{q,p:next}:null;EXGEN.shown=next?next.start:q.start;
   EXGEN.keyShown=!next;cu();exmRepaintDeckSettings();exgRenderCard(next?'exgReveal':action);
   if(next)$('#exr-recitation')?.scrollIntoView({block:'start'});
  };
- if(!prior.length){run();return}
- exmConfirmDiscard('خصومات على التكملة الحالية','الانتقال يلغي خصومات الكلمات غير المعتمدة على هذه التكملة فقط. باقي خصومات الأسئلة والخصومات اليدوية تبقى كما هي.<br>هل تريد المتابعة؟','الانتقال وإلغاء خصومات هذه التكملة',run);
+ if(!prior.length&&!assessed&&!manual){run();return}
+ exsDiscard('تغيير موضع التسميع','الانتقال يلغي تقييم هذا السؤال وخصوماته على التكملة الحالية فقط. باقي الأسئلة تبقى كما هي.','الانتقال وإلغاء تقييم السؤال',run);
 }
 A.exrPick=el=>{
  const q=EXGEN.deck[EXGEN.at];if(q?.kind!=='repeat'||!EXGEN.keyShown)return;
  const c=exrRepeatContext(q);if(!c)return;
- const p=exrContinuation(EXGEN.data,q,+el.dataset.position,c.r[1],EXGEN.max,c.blocks);if(p)exrRepeatMotion(p,'exrKey');
+ const p=exrContinuation(EXGEN.data,q,+el.dataset.position,c.r[1],EXGEN.drawMax||EXGEN.max,c.blocks);if(p)exrRepeatMotion(p,'exrKey');
 };
 A.exrBack=()=>{if(exrCurrent())exrRepeatMotion(null,'exrKey')};
+function exgEndMessage(p,q,scope,blocks){
+ const d=EXGEN.data,r=scope||exgRange(d,cs()),i=p.end+1;
+ if(!r||i>r[1])return 'توقّف الكشف: انتهى نطاق الاختبار.';
+ const reserved=blocks||exrBlocks(EXGEN.deck.filter(x=>x!==q).flatMap(x=>x.kind==='repeat'?x.blocks:[x]));
+ const limit=EXGEN.drawMax||EXGEN.max,own=exrBlocked(reserved,d.lo[i],d.hi[i]),max=d.hi[i]-p.lo+1>limit;
+ if(own&&max)return 'توقّف الكشف: الآية التالية تتداخل مع سؤال آخر وتتجاوز حدّ الأسطر.';
+ if(own)return 'توقّف الكشف: في الآية التالية سطرٌ محجوز لسؤال آخر.';
+ if(max)return 'توقّف الكشف: كشف الآية التالية كاملة يتجاوز حدّ '+exgArabic(limit)+' سطرًا.';
+ return 'توقّف الكشف: وصلت إلى نهاية المقطع المختار لهذا السؤال.';
+}
 function exrRepeatCard(c,short){
  const {at,deck,data,shown}=EXGEN,n=exgArabic,open=EXGEN.keyShown,branch=exrCurrent(),context=open?exrRepeatContext(c):null;
  const matches=open?c.positions.map(i=>{
-  const v=data.text[i],z=data.text[i+1],p=context&&exrContinuation(data,c,i,context.r[1],EXGEN.max,context.blocks);
-  const selection=p?exgButton('exrPick',branch?.position===i?'المقطع المفتوح':'افتح مقطع التسميع',`data-position="${i}"${branch?.position===i?' disabled':''}`):'<p class="exg-note">التكملة صحيحة، لكن أول آية منها تتجاوز حدّ الأسطر الحالي.</p>';
+  const v=data.text[i],z=data.text[i+1],p=context&&exrContinuation(data,c,i,context.r[1],EXGEN.drawMax||EXGEN.max,context.blocks);
+  const selection=p?exgButton('exrPick',branch?.position===i?'المقطع المفتوح':'افتح مقطع التسميع',`data-position="${i}"${branch?.position===i?' disabled':''}`):`<p class="exg-note">التكملة صحيحة. ${esc(exgEndMessage({end:i,lo:data.lo[i+1]},c,context?.r,context?.blocks))}</p>`;
   return `<li><div class="exr-ref">موضع السؤال: ${exrCite(v)}</div><div class="exr-ref exr-next-ref">التكملة: ${exrCite(z)}</div>
   <div class="exr-next" lang="ar" dir="rtl">${z.b?'<span class="exg-basmalah">'+esc(z.b)+'</span>':''}<span class="exr-answer-text">${esc(z.t)}</span> <span class="exg-ayah-mark" aria-label="الآية ${n(z.a)}">﴿${n(z.a)}﴾</span></div>${selection}</li>`;
  }).join(''):'';
@@ -2486,7 +2530,7 @@ function exrRepeatCard(c,short){
  ${exbStartButton()}
  <div class="exg-ar" lang="ar" dir="rtl" aria-live="polite">${exgPassageTexts(branch,data,shown)}</div>
  <div class="exg-actions">${exgButton('exrBack','العودة للسؤال')}${exgButton('exgReveal','كشف الآية التالية',shown>=branch.end?'disabled':'','exg-reveal')}</div>
- ${shown>=branch.end?'<p class="exg-end" role="status">نهاية المقطع المحدّد.</p>':''}
+ ${shown>=branch.end?`<p class="exg-end" role="status">${esc(exgEndMessage(branch,c))}</p>`:''}
  </div>`:`<p class="exr-instruction">اقرأ الآية واطلب من الطالب أن يبدأ بإحدى التكملات الصحيحة.</p>
  ${exbStartButton()}<div class="exg-ar" lang="ar" dir="rtl"><span class="exg-ayah">${exmWordHTML(data.text[c.start].t,c.start)}</span></div>`;
  return `${short}<section class="exg-question exr-repeat" aria-label="سؤال المتشابهات">
@@ -2495,7 +2539,7 @@ function exrRepeatCard(c,short){
  <div class="exg-actions">${exgButton('exgPrev','السابق',at===0?'disabled':'')}${exgButton('exrKey',open?'إخفاء التكملات':'التكملات للمحفّظ',`aria-expanded="${open}" aria-controls="exr-key"`,'exg-reveal')}${exgButton('exgNext','التالي',at>=deck.length-1?'disabled':'')}</div>
  <section id="exr-key" aria-label="التكملات للمحفّظ"${open?'':' hidden'}>
  ${open?`<p class="exr-rule"><strong>${c.positions.length===2?'موضعان مطابقان':n(c.positions.length)+(c.positions.length<=10?' مواضع مطابقة':' موضعًا مطابقًا')} في هذا النطاق.</strong> إذا لم تسمِّ موضعًا في السؤال، تقبل أي تكملة صحيحة من القائمة. وإذا حددت موضعًا، فاعتمد تكملته. افتح الموضع الذي بدأ به الطالب لتتابع التسميع. المحفّظ يقيّم الجواب.</p><ol class="exr-matches">${matches}</ol>`:''}
- </section>${exmTools()}
+ </section>${exsButton(c)}${exmTools()}
  </section>`;
 }
 A.exrKey=()=>{
@@ -2505,7 +2549,7 @@ A.exrKey=()=>{
 
 function exgPassageTexts(c,data,shown){return shown>=c.start?data.text.slice(c.start,shown+1).map((v,i)=>`${exrDivider(c,data,i)}${v.b?'<span class="exg-basmalah">'+esc(v.b)+'</span>':''}<span class="exg-ayah">${exmWordHTML(v.t,c.start+i)} <span class="exg-ayah-mark" aria-label="الآية ${exgArabic(v.a)}">﴿${exgArabic(v.a)}﴾</span></span>`).join(' '):'<span class="exg-hidden-text">الآية مخفية. اكشفها عند الحاجة.</span>'}
 function exgCard(){
- const {deck,at,shown,data,ran,err,count}=EXGEN;
+ const {deck,at,shown,data,ran,err}=EXGEN,count=EXGEN.drawCount||EXGEN.count;
  if(err)return '<p class="exg-note exg-warn" role="alert">تعذّر تحميل بيانات المصحف أو قراءة نطاق الاختبار. حدّث الصفحة وحاول مجدداً.</p>';
  if(!ran)return '';
  if(EXGEN.modeReason)return '<p class="exg-note exg-warn" role="status">'+esc(EXR_REASONS[EXGEN.modeReason]||'لا يمكن جمع الخيارات في هذا النطاق.')+'</p>';
@@ -2516,7 +2560,7 @@ function exgCard(){
  const part=J?(J[0]===J[1]?'الجزء '+n(J[0]):'من الجزء '+n(J[0])+' إلى الجزء '+n(J[1]))+' · ':'';
  const passage=exrPassageTitle(a,z),kind=c.kind==='page'?'ربط صفحتين':c.kind==='surah'?'ربط سورتين':'';
  const texts=exgPassageTexts(c,data,shown);
- const short=deck.length<count?`<p class="exg-note exg-warn" role="status">توفّر ${n(deck.length)} من أصل ${n(count)} ضمن المدى والطول المطلوبين، من دون تداخل.</p>`:'';
+ const short=deck.length<count?`<p class="exg-note exg-warn" role="status">قبل أن تبدأ: أمكن توليد ${n(deck.length)} من أصل ${n(count)} بلا تداخل. غيّر العدد أو الطول أو النطاق إن أردت مجموعة كاملة.</p>`:'';
  if(c.kind==='repeat')return exrRepeatCard(c,short);
  return `${short}<section class="exg-question" aria-label="مقطع التسميع الحالي">
   <div class="exg-qbar"><strong tabindex="-1" id="exg-question-label">السؤال ${n(at+1)} من ${n(deck.length)}</strong><span>${kind||'حفص عن عاصم'}</span></div>
@@ -2524,7 +2568,8 @@ function exgCard(){
   ${exbStartButton()}
   <div class="exg-ar" lang="ar" dir="rtl" aria-live="polite">${texts}</div>
   <div class="exg-actions">${exgButton('exgPrev','السابق',at===0?'disabled':'')}${exgButton('exgReveal',shown<c.start?'كشف الآية':'كشف الآية التالية',shown>=c.end?'disabled':'','exg-reveal')}${exgButton('exgNext','التالي',at>=deck.length-1?'disabled':'')}</div>
-  ${shown>=c.end?'<p class="exg-end" role="status">نهاية المقطع المحدّد.</p>':''}
+  ${shown>=c.end?`<p class="exg-end" role="status">${esc(exgEndMessage(c,c))}</p>`:''}
+  ${exsButton(c)}
   ${exmTools()}
  </section>`;
 }
@@ -2547,7 +2592,8 @@ function exgPanel(){
  <p class="exg-note exg-hint">يمكن للمقطع أن يكمل في الصفحة أو السورة التالية ضمن النطاق، بلا تداخل. الحد الأعلى للاختيار ٣٦ سطرًا من مصحف المدينة (طبعة ١٤٤١هـ). توليد الأسئلة وحده لا يغيّر العلامة.</p>
  ${exrOptions(locked)}
  ${exgButton('exgRun',ran?'توليد مجموعة جديدة':'ولّد الأسئلة','','exg-run')}
- <p id="exm-lock" class="exm-lock-note"${locked?'':' hidden'}>لتغيير عدد الأسئلة أو طولها، اعتمد النتيجة أو أزل خصومات الكلمات أولاً.</p>
+ <p class="exg-note">قيّم فقط ما سمعته من الطالب. يمكنك توليد دفعة أخرى من دون فقد تقييمات الدفعات السابقة.</p>
+ ${EXASSESS.drawWarning?`<p class="exg-note exg-warn" role="status">${esc(EXASSESS.drawWarning)}</p>`:''}
  <div class="exg-results" id="exg-results">${exgCard()}</div>
  <p class="exg-credits">النص العثماني من <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">مشروع تنزيل (Tanzil)</a> · مواضع الأسطر والصفحات من <a href="https://github.com/quran-ws/quran-engine/releases/tag/data-v0.8.0" target="_blank" rel="noopener noreferrer">Quran.ws</a>، مقتبسة تحت <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>`;
 }
@@ -2567,35 +2613,54 @@ function exgRenderCard(action){
  if(action!=='exgReveal')el.querySelector('#exg-question-label')?.scrollIntoView({block:'nearest'});
 }
 A.exgToggle=()=>{EXGEN.open=!EXGEN.open;if(!EXGEN.open){exmCancelSelection();EXGEN.keyShown=false}exgRefresh('#exg [data-a=exgToggle]')};
-C.exgCount=el=>{if(exmActionsLocked()){el.value=String(EXGEN.count);return}exmCancelSelection();EXGEN.count=+el.value;exgClear();exgRefresh('#exg-count')};
-C.exgMin=el=>{if(exmActionsLocked()){el.value=String(EXGEN.min);return}exmCancelSelection();EXGEN.min=+el.value;if(EXGEN.max<EXGEN.min)EXGEN.max=EXGEN.min;exgClear();exgRefresh('#exg-min')};
-C.exgMax=el=>{if(exmActionsLocked()){el.value=String(EXGEN.max);return}exmCancelSelection();EXGEN.max=+el.value;if(EXGEN.min>EXGEN.max)EXGEN.min=EXGEN.max;exgClear();exgRefresh('#exg-max')};
-A.exgRun=()=>exmConfirmDiscard('خصومات كلمات غير معتمدة','توليد مجموعة جديدة يلغي خصومات الكلمات غير المحفوظة في المجموعة الحالية. الخصومات اليدوية تبقى كما هي.<br>هل تريد المتابعة؟','ولّد مجموعة جديدة وألغِ الخصومات',exmDrawNew);
+C.exgCount=el=>{if(exmActionsLocked()){el.value=String(EXGEN.count);return}exmCancelSelection();EXGEN.count=+el.value;exgRefresh('#exg-count')};
+C.exgMin=el=>{if(exmActionsLocked()){el.value=String(EXGEN.min);return}exmCancelSelection();EXGEN.min=+el.value;if(EXGEN.max<EXGEN.min)EXGEN.max=EXGEN.min;exgRefresh('#exg-min')};
+C.exgMax=el=>{if(exmActionsLocked()){el.value=String(EXGEN.max);return}exmCancelSelection();EXGEN.max=+el.value;if(EXGEN.min>EXGEN.max)EXGEN.min=EXGEN.max;exgRefresh('#exg-max')};
+A.exgRun=()=>{
+ exmSync();if(EXASSESS.busy||EXMARK.confirming)return;
+ if(exsPending())return exsDiscard('توليد دفعة جديدة','التقييمات المعتمدة لهذه الجلسة وخصوماتها ستبقى. أي خصم على سؤال لم تؤكد تقييمه لن ينتقل إلى الدفعة الجديدة.','ولّد دفعة جديدة',exmDrawNew);
+ exmDrawNew();
+};
 function exmDrawNew(){
- exmClear();cu();exgScope();exgClear();EXGEN.ran=true;
- try{const d=exgData(),r=exgRange(d,cs());if(!r)throw Error('Invalid exam range');const result=exrPlan(d,...r,EXGEN.count,EXGEN.min,EXGEN.max,EXGEN.link,EXGEN.repeat);EXGEN.deck=result.deck;EXGEN.modeReason=result.reason||"";if(EXGEN.deck.length)EXGEN.shown=exgStart()}
- catch(e){EXGEN.err=true}
- exgRefresh(EXGEN.deck.length?'#exg-question-label':'#exg [data-a=exgRun]');
- ($('#exg-question-label')||$('#exg-results .exg-warn'))?.scrollIntoView({block:'nearest'});
+ exmSync();exgScope();let result,warning='';
+ try{const d=exgData(),r=exgRange(d,cs());if(!r)throw Error('Invalid exam range');result=exrPlan(d,...r,EXGEN.count,EXGEN.min,EXGEN.max,EXGEN.link,EXGEN.repeat);if(!result.deck.length)warning=EXR_REASONS[result.reason]||'لا توجد مقاطع بهذا الطول داخل النطاق. جرّب تقليل الحد الأدنى أو توسيع نطاق الاختبار.'}
+ catch(e){warning='تعذّر توليد الأسئلة. حدّث الصفحة وحاول مجدداً.'}
+ if(warning){EXASSESS.drawWarning=warning;cu();exgRefresh('#exg [data-a=exgRun]');return}
+ EXASSESS.drawWarning='';EXASSESS.approved=null;
+ EXMARK.groups=EXMARK.groups.filter(m=>EXASSESS.done.has(m.q));
+ for(const q of EXASSESS.manual.keys())if(!EXASSESS.done.has(q))EXASSESS.manual.delete(q);
+ cs().c={};exmCancelSelection();exgClear();
+ Object.assign(EXGEN,{ran:true,deck:result.deck,drawMax:EXGEN.max,drawCount:EXGEN.count});EXGEN.shown=exgStart();
+ EXASSESS.started=EXASSESS.done.size>0;
+ cu();exgRefresh('#exg-question-label');$('#exg-question-label')?.scrollIntoView({block:'nearest'});
 }
-A.exgPrev=()=>{if(EXGEN.at<=0)return;exmCancelSelection();EXGEN.keyShown=false;EXGEN.at--;EXGEN.shown=exgStart();exgRenderCard('exgPrev')};
-A.exgNext=()=>{if(EXGEN.at>=EXGEN.deck.length-1)return;exmCancelSelection();EXGEN.keyShown=false;EXGEN.at++;EXGEN.shown=exgStart();exgRenderCard('exgNext')};
+A.exgPrev=()=>{if(EXGEN.at<=0)return;exmCancelSelection();EXGEN.keyShown=false;EXGEN.at--;EXGEN.shown=exgStart();cu();exgRenderCard('exgPrev')};
+A.exgNext=()=>{if(EXGEN.at>=EXGEN.deck.length-1)return;exmCancelSelection();EXGEN.keyShown=false;EXGEN.at++;EXGEN.shown=exgStart();cu();exgRenderCard('exgNext')};
 A.exgReveal=()=>{const c=exmActivePassage();if(!c||c.kind==='repeat'||EXGEN.shown>=c.end)return;EXGEN.shown=Math.max(c.start,EXGEN.shown+1);exgRenderCard('exgReveal')};
 
 const CC_=()=>{if(!S.cc||S.cc.v!==2)S.cc=clone(CCD);return S.cc};
 const cs=()=>ui.csel;
-const cCount=i=>(cs().c[i]||0)+exmMarkCount(i);
-const csc=()=>{let m=0;CC_().types.forEach((x,i)=>m+=cCount(i)*(+x.v||0));return Math.max(0,Math.round((100-m)*100)/100)};
+const cCount=(i,accepted=false)=>exsManualTotal(i,accepted)+exmMarkCount(i,accepted);
+const csc=(accepted=false)=>{let m=0;CC_().types.forEach((x,i)=>m+=cCount(i,accepted)*(+x.v||0));return Math.max(0,Math.round((100-m)*100)/100)};
 const cTitle=()=>{const c=cs();return c.ty==0?"سورة "+SUR[c.su]:c.ty==1?"جزء "+c.jz:c.f==c.e?"جزء "+c.f:"الأجزاء من "+c.f+" إلى "+c.e+" مجتمعة"};
 const jo=cur=>Array.from({length:30},(_,i)=>i+1).map(n=>"<option"+(n==cur?" selected":"")+">"+n+"</option>").join("");
-function cu(){const c=CC_(),s=csc(),ok=s>=c.pass;c.types.forEach((x,i)=>{const e=$("#cn"+i),l=$("#exm-cn"+i),minus=$('[data-a=cm][data-v="-1"][data-i="'+i+'"]');if(e)e.textContent=cCount(i);if(l)l.textContent=exmCountLabel(exmMarkCount(i));if(minus)minus.disabled=exmManualButtonDisabled(i)});const a=$("#csc"),b=$("#cst"),u=$("#exm-live-score");if(u)u.textContent=exgArabic(s)+"٪";if(a){a.textContent=s+"%";a.className="big "+(ok?"okc":"nok")}if(b){b.textContent=ok?"✅ ناجح":"❌ لم يجتز";b.className="big "+(ok?"okc":"nok");b.style.fontSize="22px"}}
+function cu(){
+ exmSync();const c=CC_(),s=csc(EXASSESS.done.size>0),look=csc(),approved=EXASSESS.approved,started=EXASSESS.started,n=exgArabic;
+ c.types.forEach((x,i)=>{const e=$("#cn"+i),l=$("#exm-cn"+i),minus=$('[data-a=cm][data-v="-1"][data-i="'+i+'"]');if(e)e.textContent=cCount(i);if(l)l.textContent=exmCountLabel(exmMarkCount(i));if(minus)minus.disabled=exmManualButtonDisabled(i)});
+ const a=$("#csc"),b=$("#cst"),u=$("#exm-live-score"),m=$("#exs-missing"),save=$('[data-a=cok]');
+ if(u)u.textContent=started?n(look)+"٪":'—';
+ if(a){a.textContent=approved?n(approved.score)+"٪":started?n(s)+"٪":'—';a.className="big "+(approved?(approved.pass?'okc':'nok'):'')}
+ if(b){b.textContent=approved?'✓ معتمد':started?'جارٍ · علامة مؤقتة':'لم يبدأ';b.className="big";b.style.fontSize="22px"}
+ if(m){const missing=exsMissing();m.textContent=approved?'حُفظت النتيجة في السجل. ولّد دفعة جديدة لاختبار آخر.':!EXGEN.deck.length?'ولّد الأسئلة لتقييم اختبار هنا، أو اختر تسجيل نتيجة اختبار خارجي.':'تم تقييم '+n(EXASSESS.done.size)+' في الجلسة. '+(missing.length?'غير مقيّمة في الدفعة الحالية: '+missing.map(n).join('، ')+'.':'تم تقييم الدفعة الحالية.')+(EXASSESS.done.size&&exsPending()?' العلامة المعروضة للأسئلة المقيّمة فقط.':'');}
+ if(save)save.disabled=!!approved||!EXASSESS.done.size;
+}
 function histRows(){const L=[];allKeys().slice().reverse().forEach(k=>S.students.forEach(s=>{const d=rd(k,s.id);if(d&&d.att!=3)(d.t||[]).forEach((x,j)=>{if(x.t||(x.pc!=null&&x.pc!==""))L.push([k,s,x,j])})}));return L}
 function vExams(){const c=CC_(),q=cs(),L=act();
  if(!L.length)return'<div class="card empty">أضف الطلاب أولاً.</div>';if(q.st>=L.length)q.st=0;if(!q.dt)q.dt=S.dt;
  let h='<div class="card"><b>🧮 حاسبة الاختبارات</b><label>الطالب</label><select data-c="cst_">'+L.map((s,i)=>'<option value="'+i+'"'+(i==q.st?" selected":"")+">"+esc(s.name)+"</option>").join("")+'</select><div class="row'+(q.ty===2?' exj-type-row':'')+'"><div><label>نوع الاختبار</label><select data-c="cty">'+optL(["سورة","جزء","أجزاء مجتمعة"],q.ty)+"</select></div>"+
  (q.ty==0?'<div><label>اسم السورة</label><select data-c="csu">'+optL(SUR,q.su)+"</select></div>":q.ty==1?'<div><label>رقم الجزء</label><select data-c="cjz">'+jo(q.jz)+"</select></div>":exjRangeFields(q))+'</div><label>التاريخ</label><input type="date" data-c="cdt" value="'+q.dt+'">'+exgHtml()+'</div>';
  h+='<div class="card">'+(c.types.length?c.types.map((x,i)=>'<div class="cr"><div class="sp"><b>'+esc(x.n)+'</b><div class="mu">خصم '+x.v+'<span id="exm-cn'+i+'">'+exmCountLabel(exmMarkCount(i))+'</span></div></div><button type="button" class="cb" data-a="cm" data-i="'+i+'" data-v="-1" title="إنقاص خصم يدوي" aria-label="إنقاص خصم يدوي: '+esc(x.n)+'"'+(exmManualButtonDisabled(i)?' disabled':'')+'>−</button><span class="cn" id="cn'+i+'">'+cCount(i)+'</span><button type="button" class="cb pl" data-a="cm" data-i="'+i+'" data-v="1" aria-label="زيادة '+esc(x.n)+'">+</button></div>').join(""):'<div class="mu">لا توجد أنواع أخطاء. أضف من «تعديل الخصم».</div>')+"</div>";
- h+='<div class="card"><div class="mu" style="text-align:center">العلامة من 100</div><div id="csc" class="big"></div><div id="cst" class="big"></div><div class="flex" style="margin-top:8px"><button type="button" class="btn" style="flex:2" data-a="cok">✅ اعتماد ونقل للسجل</button><button type="button" class="btn s" style="flex:1" data-a="crs">↺ تصفير</button></div></div>';
+ h+='<div class="card"><div class="mu" style="text-align:center">العلامة من 100</div><div id="csc" class="big"></div><div id="cst" class="big" role="status"></div><p id="exs-missing" class="mu exs-missing" aria-live="polite"></p><div class="flex" style="margin-top:8px"><button type="button" class="btn" style="flex:2" data-a="cok" disabled>مراجعة واعتماد النتيجة</button><button type="button" class="btn s" style="flex:1" data-a="crs">↺ تصفير</button></div><button type="button" class="btn s w exs-external" data-a="cExternal">تسجيل نتيجة اختبار خارجي</button></div>';
  h+='<div class="card cc'+(q.ed?" open":"")+'"><button type="button" class="chd" data-a="ced"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M13 7h7M4 12h9M17 12h3M4 17h5M11 17h9"/><circle cx="11" cy="7" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg> تعديل الخصم وحد النجاح</span><span class="cv">▾</span></button><div class="cbody"><label>حد النجاح (من 100)</label><input type="number" inputmode="decimal" data-c="cpass" data-on="input" value="'+c.pass+'">'+c.types.map((x,i)=>'<div class="row" style="grid-template-columns:2fr 1fr 44px;margin-top:6px"><input data-c="ctn" data-on="input" data-i="'+i+'" value="'+esc(x.n)+'" aria-label="اسم النوع"><input type="number" inputmode="decimal" step="0.25" min="0" data-c="ctv" data-on="input" data-i="'+i+'" value="'+x.v+'" aria-label="الخصم"><button type="button" class="btn s ic" data-a="ctd" data-i="'+i+'" aria-label="حذف النوع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.5A1.5 1.5 0 008.9 21h6.2a1.5 1.5 0 001.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></svg></button></div>').join("")+'<button type="button" class="btn w" style="margin-top:8px" data-a="cta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة نوع</button></div></div>';
  const H=histRows();h+='<div class="card"><b>📝 سجل الاختبارات</b>'+(H.length?'<div class="tw"><table style="min-width:0"><thead><tr><th>التاريخ</th><th>الطالب</th><th>الاختبار</th><th>النسبة</th><th></th></tr></thead><tbody>'+H.slice(0,200).map(([k,s,x,j])=>"<tr><td>"+k+'</td><td class="nm">'+esc(s.name)+"</td><td>"+esc(x.t||"")+(x.er?'<div class="mu sm">'+esc(x.er)+"</div>":"")+(x.jd&&x.jd.length?'<div class="mu sm" style="color:#1f6b4a;font-weight:700">🎓 أتمّ '+(x.jd.length>1?"الأجزاء ":"الجزء ")+x.jd.join("، ")+"</div>":"")+"</td><td>"+(x.pc!=null&&x.pc!==""?x.pc+"%":"—")+(x.ps!=null&&x.pc!=null&&x.pc!==""?(x.pc>=x.ps?" ✅":" ❌"):"")+'</td><td><button type="button" class="btn s ic" data-a="hxd" data-k="'+k+'" data-id="'+s.id+'" data-j="'+j+'" aria-label="حذف الاختبار"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.5A1.5 1.5 0 008.9 21h6.2a1.5 1.5 0 001.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></svg></button></td></tr>').join("")+"</tbody></table></div>":'<div class="mu" style="margin-top:6px">لا توجد اختبارات مسجلة بعد</div>')+"</div>";
  return h}
@@ -2606,24 +2671,57 @@ C.cjz=el=>exmContextChange(el,cs().jz,+el.value,n=>{cs().jz=n});
 C.cf=el=>{const q=cs();exmContextChange(el,q.f,+el.value,n=>{q.f=n;if(q.e<q.f)q.e=q.f;render();$("#exj-first")?.focus({preventScroll:true})})};
 C.ce=el=>{const q=cs();exmContextChange(el,q.e,+el.value,n=>{q.e=n;if(q.f>q.e)q.f=q.e;render();$("#exj-last")?.focus({preventScroll:true})})};
 C.cdt=el=>exmContextChange(el,cs().dt||S.dt,el.value||S.dt,n=>{cs().dt=n});
-A.cm=el=>{const q=cs(),i=+el.dataset.i;q.c[i]=Math.max(0,(q.c[i]||0)+ +el.dataset.v);cu()};
-A.crs=()=>exmConfirmDiscard('تصفير العلامة؟','سيتم إلغاء خصومات الكلمات غير المعتمدة وتصفير العدّادات اليدوية لهذا الاختبار.','تصفير الكل',()=>{cs().c={};exmClear();cu();exmRepaintCard();exmRepaintDeckSettings()});
+A.cm=el=>{exmSync();if(EXASSESS.busy)return;const q=cs(),i=+el.dataset.i;if(!CC_().types[i])return;const counts=exsCounts(exsQ()),before=counts[i]||0,next=Math.max(0,before+ +el.dataset.v);if(next===before)return;counts[i]=next;exsBegin();cu();exmRepaintDeckSettings()};
+A.crs=()=>exsDiscard('تصفير الاختبار؟','سيمحو هذا تقييمات الأسئلة والخصومات غير المحفوظة. لن يغيّر أي نتيجة في السجل.','تصفير الاختبار',()=>{cs().c={};exsReset();exmClear();cu();exmRepaintCard();exmRepaintDeckSettings()});
 A.ced=()=>{cs().ed=!cs().ed;render()};
 C.cpass=el=>{CC_().pass=+el.value||0;sv();cu()};
 C.ctn=el=>{CC_().types[+el.dataset.i].n=el.value;sv();exmRefreshCategories()};C.ctv=el=>{CC_().types[+el.dataset.i].v=el.value===""?0:Math.max(0,+el.value);sv();cu();exmRefreshCategories()};
 A.ctd=el=>{
  const i=+el.dataset.i,t=CC_().types[i];if(!t)return;
- exmConfirmDiscard('حذف نوع الخصم؟','حذف هذا النوع يصفر العدّادات ويمحو خصومات الكلمات غير المعتمدة في الاختبار الحالي.','حذف وتصفير',()=>{
-  if(CC_().types[i]!==t)return;CC_().types.splice(i,1);cs().c={};exmClear();sv();render();toast("حُذف النوع «"+t.n+"»",()=>{CC_().types.splice(i,0,t);sv();render()})
+ exsDiscard('حذف نوع الخصم؟','حذف هذا النوع يصفر التقييمات والخصومات غير المعتمدة في الاختبار الحالي.','حذف وتصفير',()=>{
+  if(CC_().types[i]!==t)return;CC_().types.splice(i,1);cs().c={};exsReset();exmClear();sv();render();toast("حُذف النوع «"+t.n+"»",()=>{CC_().types.splice(i,0,t);sv();render()})
  });
 };
 A.cta=()=>{CC_().types.push({n:"نوع جديد",v:1});cs().ed=true;sv();render()};
-A.cok=async()=>{exmSync();const c=CC_(),q=cs(),L=act(),s=L[q.st];if(!s)return;
- if(EXMARK.pick.size){toast("طبّق خصم التحديد الحالي أو ألغِه أولاً.");return}
- const t=cTitle(),k=q.dt||S.dt,sc=csc(),er=c.types.map((x,i)=>cCount(i)?x.n+" ×"+cCount(i):"").filter(Boolean).join("، ");
- const dup=[];allKeys().forEach(kk=>{const dd=rd(kk,s.id);(dd&&dd.t||[]).forEach(x=>{if((x.t||"").trim()===t.trim())dup.push(kk+(x.pc!=null&&x.pc!==""?" ("+x.pc+"%)":""))})});
- if(dup.length&&!(await confirmReal("مسجّل سابقاً","اختبار «"+esc(t)+"» مسجّل لهذا الطالب: "+esc(dup.join("، "))+".<br>هل تريد إضافة نتيجة جديدة أيضاً؟","إضافة")))return;
- const d=ED(s.id,k);const ex={t,pc:sc,er,ps:c.pass},jl=[];if(sc>=c.pass&&q.ty>0){const a=q.ty==1?q.jz:Math.min(q.f,q.e),b=q.ty==1?q.jz:Math.max(q.f,q.e);for(let j=a;j<=b;j++)jl.push(j)}if(jl.length)ex.jd=jl;(d.t=d.t||[]).push(ex);sv();q.c={};exmClear();render();let nx="";if(jl.length&&cpOn(s.id)&&k<=S.dt){const st=cpStep(s.id);nx=st.k=="m"?" · الخطة انتقلت إلى «"+SUR[st.sur]+"»":st.k=="done"?" · أتمّ الخطة":""}toast("أُضيفت النتيجة: "+s.name+" — "+t+" — "+sc+"% "+(sc>=c.pass?"(ناجح)":"(لم يجتز)")+(jl.length?" · أتمّ "+(jl.length>1?"الأجزاء ":"الجزء ")+jl.join("، ")+nx:""),null,6500)};
+function exsIdentity(){
+ const q=cs(),student=act()[q.st];if(!student||!/^\d{4}-\d{2}-\d{2}$/.test(q.dt||S.dt))return null;
+ return {student,key:exmContext(),t:cTitle(),k:q.dt||S.dt,ps:CC_().pass,parts:q.ty===0?[]:q.ty===1?[q.jz]:Array.from({length:q.e-q.f+1},(_,i)=>q.f+i)};
+}
+function exsSame(a){const b=exsIdentity();return !!b&&b.key===a.key&&b.student.name===a.student.name&&b.t===a.t&&b.ps===a.ps}
+function exsReviewHeader(a){return `<p><b>${esc(a.student.name)}</b> · ${esc(a.t)} · <bdi>${esc(a.k)}</bdi></p>`}
+function exsDeductionText(accepted=false){return CC_().types.map((x,i)=>cCount(i,accepted)?x.n+" ×"+cCount(i,accepted):"").filter(Boolean).join("، ")}
+async function exsReviewAndSave(a,score,external,expected){
+ const ok=score>=a.ps, s=a.student,n=exgArabic, dup=[];
+ allKeys().forEach(k=>{const row=rd(k,s.id);(row?.t||[]).forEach(x=>{if((x.t||'').trim()===a.t.trim())dup.push(k+(x.pc!=null&&x.pc!==''?' ('+x.pc+'%)':''))})});
+ const options=ok&&a.parts.length?`<fieldset class="exs-parts"><legend>اختياري: اعتماد أجزاء كمكتملة في خطة الحفظ</legend><p class="mu">حفظ العلامة وحدها لا يغيّر الخطة. حدّد فقط الأجزاء التي تحقّقت من إتمامها.</p>${a.parts.map(i=>`<label><input type="checkbox" data-exs-part="${i}"> الجزء ${n(i)}</label>`).join('')}</fieldset>`:'';
+ const ans=await modal({title:'مراجعة النتيجة قبل الحفظ',html:exsReviewHeader(a)+`<p>العلامة: <bdi><b>${n(score)}٪</b></bdi> · ${ok?'اجتاز':'لم يجتز'}</p><p class="mu">${external?'اختبار خارجي.':'عدد الأسئلة المقيّمة عبر الدفعات: '+n(EXASSESS.done.size)+'. تُحتسب خصوماتها وحدها.'}</p>`+(dup.length?`<p class="mu">سبق تسجيل نتيجة لهذا الاختبار: ${esc(dup.join('، '))}. الحفظ يضيف نتيجة جديدة.</p>`:'')+(!external&&exsMissing().length?`<p class="mu">لم تُقيّم في الدفعة الحالية: ${exsMissing().map(n).join('، ')}. لن تؤثر في العلامة.</p>`:'')+(!external&&exsPending()?'<p class="mu">توجد خصومات على أسئلة لم تؤكّد تقييمها، ولن تُحفظ.</p>':'')+options,buttons:[{t:'احفظ النتيجة',v:true},{t:'إلغاء',v:false,c:'s'}],sticky:true,collect:m=>Array.from(m.querySelectorAll('[data-exs-part]:checked'),x=>+x.dataset.exsPart)});
+ if(!ans?.v)return;
+ if(!exsSame(a)||!expected()){toast('تغيّر الاختبار أو الطالب. راجع النتيجة من جديد.');return}
+ const jl=ok?a.parts.filter(i=>ans.data.includes(i)):[],ex={t:a.t,pc:score,er:external?'':exsDeductionText(true),ps:a.ps};
+ if(jl.length)ex.jd=jl;
+ const d=ED(s.id,a.k);(d.t=d.t||[]).push(ex);sv();
+ if(!external||!exsDraft()){
+  cs().c={};exmClear();exsReset();exgClear();EXASSESS.approved={score,pass:ok};
+ }
+ render();toast('أُضيفت النتيجة: '+s.name+' · '+a.t+' · '+score+'%'+(jl.length?' · اعتُمد إتمام '+jl.map(n).join('، '):''),null,6500);
+}
+A.cok=async()=>{
+ exmSync();if(EXASSESS.busy||EXMARK.confirming||EXASSESS.approved)return;
+ if(EXMARK.pick.size){toast('طبّق خصم التحديد الحالي أو ألغِه أولاً.');return}
+ if(!EXASSESS.done.size){toast('قيّم سؤالًا واحدًا على الأقل، أو سجّل نتيجة اختبار خارجي.');return}
+ const a=exsIdentity();if(!a)return;
+ const score=csc(true),er=exsDeductionText(true),deck=EXGEN.deck,done=EXASSESS.done.size;EXASSESS.busy=true;
+ try{await exsReviewAndSave(a,score,false,()=>EXGEN.deck===deck&&!EXMARK.pick.size&&EXASSESS.done.size===done&&csc(true)===score&&exsDeductionText(true)===er)}finally{EXASSESS.busy=false;exmRepaintDeckSettings()}
+};
+A.cExternal=async()=>{
+ exmSync();if(EXASSESS.busy||EXMARK.confirming)return;const a=exsIdentity();if(!a)return;EXASSESS.busy=true;
+ try{
+  const ans=await modal({title:'تسجيل نتيجة اختبار خارجي',html:exsReviewHeader(a)+'<label for="exs-ext-score">العلامة من ١٠٠</label><input id="exs-ext-score" type="number" inputmode="decimal" min="0" max="100" step="0.01" required><p class="mu">أدخل العلامة التي منحتها خارج التطبيق. لا تستخدم هذه الخطوة خصومات الاختبار الجاري.</p>',buttons:[{t:'راجع النتيجة',v:true},{t:'إلغاء',v:false,c:'s'}],sticky:true,onOpen:m=>{const input=$("#exs-ext-score",m),button=$("[data-mi='0']",m),test=()=>{button.disabled=!input.checkValidity()};test();input.addEventListener('input',test)},collect:m=>$("#exs-ext-score",m).valueAsNumber});
+  if(!ans?.v)return;const score=ans.data;
+  if(!Number.isFinite(score)||score<0||score>100||!exsSame(a)){toast('أدخل علامة صحيحة من صفر إلى ١٠٠.');return}
+  await exsReviewAndSave(a,score,true,()=>true);
+ }finally{EXASSESS.busy=false;exmRepaintDeckSettings()}
+};
 A.hxd=el=>{const id=el.dataset.id,k=el.dataset.k,j=+el.dataset.j,sn=snapRec(id,k);const d=rd(k,id);if(!d||!d.t||!d.t[j])return;d.t.splice(j,1);d.m=Date.now();sv();render();toast("تم حذف الاختبار",()=>restoreRec(id,k,sn))};
 
 /* ---- parent weekly log: one student, WhatsApp text + printable table ---- */
