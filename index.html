@@ -917,6 +917,8 @@ html.dk body #app #main .card.sc.open{--focus-gold:#c5a059;--focus-gold-soft:#70
 .exm-cat span{font-size:11px;color:#4d6558}
 .exm-tools .btn:disabled{opacity:.6;cursor:default;box-shadow:none}
 .exm-word[role=button]{cursor:pointer;border-radius:4px}
+.exg-question .exg-ar{touch-action:manipulation}
+.exm-word[data-a=exmWord]{-webkit-user-select:none;user-select:none}
 .exm-word.exm-picked{color:#17422f;background:#c7e6d3;box-shadow:0 0 0 1px #7ba990}
 .exm-word.exm-marked{border-radius:4px;color:#661e22;background:#f7d9d4;box-shadow:inset 0 -2px #ba6865}
 .exm-word.exm-target{outline:2px solid #983e43;outline-offset:2px}
@@ -2437,6 +2439,19 @@ A.excertExport=async el=>{
 
 (()=>{const st=document.createElement('style');st.textContent='.exs-assess{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:10px 0}.exs-assess button[aria-pressed="true"]{border-color:var(--g);font-weight:700}.exs-missing{text-align:center;margin:6px 0}.exs-external{margin-top:8px}.exs-parts{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:8px 0}.exs-parts label{display:inline-flex;align-items:center;gap:5px;padding:4px 8px}.exs-parts input{width:auto;margin:0}.exs-parts p{margin:4px 0}.exc-cover{border:1px solid var(--bd);border-inline-start:4px solid var(--g);border-radius:12px;padding:9px;margin:9px 0;font-size:.9rem;line-height:1.6}.exc-cover p{margin:4px 0}.exc-cover p:last-child{margin-bottom:0}.exc-cover summary{cursor:pointer;font-weight:700;padding:2px 0}.exd-box{padding:9px;border:1px solid var(--bd);border-radius:10px;margin:8px 0}.exd-box p{margin:5px 0}.exd-state{display:flex;align-items:center;gap:8px;margin:6px 0}.exd-box summary{cursor:pointer}';document.head.appendChild(st)})();
 /* Exam prompts (Original only). Separate from calculator results, sync and persistence. */
+(()=>{const st=document.createElement('style');st.textContent=`
+.exn-panel,.exp-panel{margin:10px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:12px}
+.exn-panel{border-inline-start:4px solid var(--g)}
+.exn-panel p,.exp-panel p{margin:4px 0 0}
+.exn-items{list-style:none;margin:8px 0 0;padding:0}
+.exn-items li{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;padding:6px 0;border-block-start:1px solid var(--bd)}
+.exn-items small{font-size:.85em}
+.exp-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 10px}
+.exp-panel progress{display:block;width:100%;height:.625rem;appearance:none;border:none;border-radius:999px;margin:6px 0 3px;background:var(--bd);color:var(--g)}
+.exp-panel progress::-webkit-progress-bar{border-radius:999px;background:var(--bd)}
+.exp-panel progress::-webkit-progress-value{border-radius:999px;background:var(--g)}
+.exp-panel progress::-moz-progress-bar{border-radius:999px;background:var(--g)}
+`;document.head.appendChild(st)})();
 const EXGEN={open:false,count:4,min:2,max:5,scope:"",deck:[],at:0,shown:0,ran:false,err:false,data:null,link:"",repeat:false,keyShown:false,repeatOpen:null,modeReason:"",drawMax:0};
 function exgData(){
  if(EXGEN.data)return EXGEN.data;
@@ -2495,7 +2510,8 @@ function exgScope(){const sig=exgSig();if(EXGEN.scope!==sig){EXGEN.scope=sig;exg
 function exgStart(){const q=exmActivePassage();if(!q.kind)return q.start;return q.kind!=='repeat'&&q.kind!=='continuation'&&q.start===q.end?-1:q.start}
 
 /* Original exam word marking: interactive spans preserve source text exactly. */
-const EXMARK={active:false,pick:new Set(),groups:[],scope:'',message:'',target:null,serial:0,confirming:false};
+const EXMARK={active:false,pick:new Set(),groups:[],scope:'',message:'',target:null,serial:0,confirming:false,tap:null};
+const EXM_DOUBLE_TAP_MS=420;
 function exmWordParts(s){
  const out=[];
  let start=0, id=0;
@@ -2510,13 +2526,13 @@ function exmWordParts(s){
 }
 function exmWordKey(verse,word){return `${verse}:${word}`}
 function exmWordHTML(s,verse){
- const tagged=exmWordMarks();
- if(!EXMARK.active&&!tagged.size)return esc(s);
+ const tagged=exmWordMarks(),ready=CC_().types.length>0;
+ if(!ready&&!tagged.size)return esc(s);
  return exmWordParts(s).map(x=>{
   if(x.word<0)return esc(x.text);
-  const key=exmWordKey(verse,x.word),group=tagged.get(key),picked=EXMARK.pick.has(key),tap=EXMARK.active&&!group,applied=!!group&&!EXMARK.active;
+  const key=exmWordKey(verse,x.word),group=tagged.get(key),picked=EXMARK.pick.has(key),tap=ready&&!group,applied=!!group&&!EXMARK.active;
   if(!tap&&!group)return esc(x.text);
-  return `<span class="exm-word${picked?' exm-picked':''}${group?' exm-marked':''}${group&&EXMARK.target===group.id?' exm-target':''}"${tap?` data-a="exmWord" data-exm-key="${key}" role="button" tabindex="0" aria-pressed="${picked}"`:''}${applied?` data-a="exmTarget" data-group="${group.id}" role="button" tabindex="0" aria-pressed="${EXMARK.target===group.id}"`:''}${group?` title="${esc(group.cat?.n||'موضع معلَّم')}"`:''}>${esc(x.text)}</span>`;
+  return `<span class="exm-word${picked?' exm-picked':''}${group?' exm-marked':''}${group&&EXMARK.target===group.id?' exm-target':''}"${tap?` data-a="exmWord" data-exm-key="${key}" role="button" tabindex="${EXMARK.active?0:-1}" aria-pressed="${picked}"`:''}${applied?` data-a="exmTarget" data-group="${group.id}" role="button" tabindex="0" aria-pressed="${EXMARK.target===group.id}"`:''}${group?` title="${esc(group.cat?.n||'موضع معلَّم')}"`:''}>${esc(x.text)}</span>`;
  }).join('');
 }
 function exmWordMarks(){
@@ -2524,10 +2540,10 @@ function exmWordMarks(){
  for(const m of EXMARK.groups)if(m.q===exsQ())for(const k of m.keys)out.set(k,m);
  return out;
 }
-function exmCancelSelection(){EXMARK.active=false;EXMARK.pick.clear();EXMARK.message='';EXMARK.target=null;exbClearNotice()}
+function exmCancelSelection(){EXMARK.active=false;EXMARK.pick.clear();EXMARK.message='';EXMARK.target=null;EXMARK.tap=null;exbClearNotice()}
 function exmPickReset(){EXMARK.pick.clear();EXMARK.message=''}
 function exmVisibleKey(raw){
- if(!EXMARK.active||!/^\d+:\d+$/.test(raw))return false;
+ if(!/^\d+:\d+$/.test(raw))return false;
  const [v,i]=raw.split(':').map(Number),c=exmActivePassage();
  if(!c||v<c.start||v>c.end||v>EXGEN.shown||exmWordMarks().has(raw))return false;
  return exmWordParts(EXGEN.data.text[v].t).some(x=>x.word===i);
@@ -2540,15 +2556,33 @@ function exmRepaintCard(focus=''){
  const box=$('#exg-results');if(!box)return;
  const y=window.scrollY;box.innerHTML=exgCard();if(focus)exmFocus(focus);exbSync();if(window.scrollY!==y)window.scrollTo({top:y,behavior:"instant"});
 }
-function exmWordToggle(key){
+function exmWordToggle(key,keyboard){
  if(!exmVisibleKey(key))return;
+ const begin=!EXMARK.active, selector=`[data-exm-key="${key}"]`;
+ if(begin){EXMARK.active=true;EXMARK.target=null;exbClearNotice()}
  if(EXMARK.pick.has(key))EXMARK.pick.delete(key);else EXMARK.pick.add(key);
  EXMARK.message='';
- const el=$(`[data-exm-key="${key}"]`), on=EXMARK.pick.has(key);
- if(el){el.classList.toggle('exm-picked',on);el.setAttribute('aria-pressed',String(on))}
- exmRepaintTools();exbEnsureWord(el);
+ if(begin)exmRepaintCard(keyboard?selector:'');
+ else{
+  const el=$(selector),on=EXMARK.pick.has(key);
+  if(el){el.classList.toggle('exm-picked',on);el.setAttribute('aria-pressed',String(on))}
+  exmRepaintTools();
+ }
+ exbEnsureWord($(selector));
 }
-A.exmWord=el=>exmWordToggle(el.dataset.exmKey);
+A.exmWord=(el,event)=>{
+ if(EXASSESS.busy||EXMARK.confirming||!CC_().types.length||!el.isConnected)return;
+ const key=el.dataset.exmKey,keyboard=event.detail===0,at=performance.now(),prev=EXMARK.tap;
+ // Keyboard and assistive technologies can still activate the button in a single action.
+ if(!keyboard&&(prev?.el!==el||at-prev.at>EXM_DOUBLE_TAP_MS)){
+  EXMARK.tap={el,at};return;
+ }
+ EXMARK.tap=null;
+ const q=exsQ();exmSync();if(q!==exsQ())return;
+ exmWordToggle(key,keyboard);
+};
+document.addEventListener('pointerdown',e=>{if(EXMARK.tap&&e.target.closest?.('[data-a=exmWord]')!==EXMARK.tap.el)EXMARK.tap=null},true);
+document.addEventListener('pointercancel',()=>{EXMARK.tap=null},true);
 document.addEventListener('keydown',e=>{
  const el=e.target.closest?.('[data-a=exmWord],[data-a=exmTarget]');
  if(!el||(e.key!=='Enter'&&e.key!==' '))return;
@@ -2605,7 +2639,7 @@ function exbShowUndo(group){
 function exbStartButton(){
  const q=exmActivePassage();
  if(!q||EXGEN.shown<q.start||!CC_().types.length)return '';
- return `<div class="exb-start">${exgButton('exmToggle',EXMARK.active?'إلغاء التحديد':'تحديد كلمات',`aria-pressed="${EXMARK.active}"`,'exm-toggle')}</div>`;
+ return `<div class="exb-start">${exgButton('exmToggle',EXMARK.active?'إلغاء التحديد':'تحديد كلمات',`aria-pressed="${EXMARK.active}"`,'exm-toggle')}${EXMARK.active?'':'<small>اضغط مرتين متتاليتين على الكلمة، ثم اختر نوع الخصم.</small>'}</div>`;
 }
 A.exbClose=()=>{
  if(EXMARK.active){exmCancelSelection();exmRepaintCard('[data-a=exmToggle]')}
@@ -2621,7 +2655,7 @@ function exmWordsLabel(n){return n===1?'كلمة واحدة':n===2?'كلمتان
 function exmStatusText(){
  if(EXMARK.message)return EXMARK.message;
  const n=EXMARK.pick.size;
- return n?`المحدّد: ${exmWordsLabel(n)}. اختر نوع الخصم.`:'اضغط على الكلمات التي تريد جمعها في خصم واحد.';
+ return n?`المحدّد: ${exmWordsLabel(n)}. اختر نوع الخصم.`:'اضغط مرتين على كل كلمة تريد جمعها في خصم واحد.';
 }
 function exmTools(){
  const {active,message}=EXMARK,groups=EXMARK.groups.filter(m=>m.q===exsQ());
@@ -2859,7 +2893,7 @@ function exdPanel(){
  const student=show&&act().find(s=>String(s.id)===resume.val?.student);
  return `<div class="exd-box"><b>مسودة الاختبار على هذا الجهاز</b><p class="mu">خاصة بحساب المحفّظ الحالي على هذا المتصفح. لا تنتقل إلى جهاز آخر أو تدخل النسخ المصدّرة أو تقارير الأهل. مسح بيانات الموقع يحذفها، وتغيير كلمة السر قد يمنع فتحها.</p>${EXD.tip||EXV.error?`<p class="mu" role="status">${esc(EXD.tip||EXV.error)}</p>`:resource?.writing?'<p class="mu" role="status">جارٍ حفظ المسودة…</p>':EXD.saved?'<p class="mu" role="status">حُفظت المسودة.</p>':''}${student?`<div class="flex">${exgButton('exdResume','استئناف مسودة '+esc(student.name),`data-key="${esc(choice)}"`)}${exgButton('exdRemove','حذف المسودة',`data-key="${esc(choice)}"`)}</div>`:''}</div>`;
 }
-function exvUIUpdated(){const el=$('#exd-local');if(el)el.innerHTML=exdPanel();const hist=$('#exd-private-history');if(hist)hist.innerHTML=exdHistory()}
+function exvUIUpdated(){const el=$('#exd-local');if(el)el.innerHTML=exdPanel();const hist=$('#exd-private-history');if(hist)hist.innerHTML=exdHistory();exnPaint()}
 A.exdResume=async el=>{
  exmSync();const key=el.dataset.key,record=EXV.value?.drafts[key],epoch=EXV.epoch;if(!record)return;
  const go=()=>{if(!exvBelongs(epoch)||EXV.value?.drafts[key]!==record)return;if(!exdRestore(record))toast('تعذّرت استعادة المسودة. تأكّد أن الطالب ما زال موجودًا وأن أنواع الخصم وحدّ النجاح لم يتغيّرا.')};
@@ -2935,6 +2969,47 @@ function exdHistory(){
  if(!rows.length)return `<div class="card"><b>مواضع المراجعة الخاصة بالمحفّظ</b><p class="mu">لا مواضع محفوظة لهذا الطالب على هذا الجهاز.</p></div>`;
  return `<div class="card"><b>مواضع المراجعة الخاصة بالمحفّظ</b><p class="mu">${esc(s.name)} · حفظ على هذا الجهاز فقط. لا تُشارك هذه التفاصيل تلقائيًا.</p>${rows.map(([id,r])=>`<details class="exd-box"><summary>${esc(r.k)} · ${esc(r.t)} · <bdi>${exgArabic(r.score)}٪</bdi></summary><ul>${r.items.filter(x=>x&&Array.isArray(x.at)).map(x=>`<li>${esc(exdDetailLabel(x))}</li>`).join('')}</ul><p class="mu">ابدأ المراجعة من هذه الآيات ثم أعد التسميع.</p>${exgButton('exdDetailDelete','احذف التفاصيل من هذا الجهاز',`data-id="${esc(id)}"`)}</details>`).join('')}</div>`;
 }
+// Advise from saved verse locations only. Duplicate marks inside one exam count once.
+// No student, history, recommendation, or word-level detail leaves the private exam store.
+function exnRank(d,details,sid,day,range){
+ const byVerse=new Map();
+ for(const r of Object.values(details||{})){
+  if(r?.student!==sid||typeof r.k!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.k)||r.k>day||!Array.isArray(r.items))continue;
+  const seen=new Set();
+  for(const item of r.items){
+   if(!Array.isArray(item?.at))continue;
+   for(const z of item.at){
+    if(!Array.isArray(z))continue;
+    const [s,a]=z;if(!Number.isInteger(s)||s<1||s>114||!Number.isInteger(a)||a<1)continue;
+    const i=d.surah[s-1]+a-1,v=d.text[i];
+    if(v?.s!==s||v.a!==a||seen.has(i))continue;
+    seen.add(i);const old=byVerse.get(i);
+    byVerse.set(i,{i,count:1+(old?.count||0),recent:old?.recent>r.k?old.recent:r.k});
+   }
+  }
+ }
+ const ranked=[...byVerse.values()].sort((a,b)=>b.count-a.count||(a.recent===b.recent?a.i-b.i:a.recent>b.recent?-1:1));
+ const match=range?ranked.filter(x=>x.i>=range[0]&&x.i<=range[1]):[];
+ return {rows:(match.length?match:ranked).slice(0,3),outside:!!range&&!match.length&&!!ranked.length};
+}
+let EXN_MEMO=null;
+function exnMarkup(){
+ const q=cs(),student=act()[q.st],day=q.dt||S.dt;
+ const title='<strong>اقتراح للاختبار القادم</strong>';
+ const panel=body=>`<div class="exn-panel">${title}${body}</div>`;
+ if(!student||!exvBelongs(EXV.epoch)){EXN_MEMO=null;return ''}
+ if(EXV.wait){EXN_MEMO=null;return panel('<p class="mu">جارٍ فتح سجل المراجعة الخاص…</p>')}
+ if(!exdReadyOptions()){EXN_MEMO=null;return !EXV.binding?panel('<p class="mu">تظهر الاقتراحات من مواضع المراجعة المحفوظة على هذا الجهاز لحساب محفّظ مسجّل.</p>'):''}
+ const details=EXV.value?.details,key=JSON.stringify([EXV.epoch,String(student.id),day,exgSig()]);
+ if(EXN_MEMO?.key===key&&EXN_MEMO.details===details)return EXN_MEMO.html;
+ let d;try{d=exgData()}catch(e){return ''}
+ const {rows,outside}=exnRank(d,details,String(student.id),day,exgRange(d,q));
+ const note=outside?'المواضع المحفوظة خارج النطاق الحالي. عدّل نطاق الاختبار إن أردت مراجعتها.':'مواضع مقترحة ضمن نطاق الاختبار الحالي، بحسب التكرار ثم الأحدث.';
+ const html=panel(rows.length?`<p class="mu">${note}</p><ul class="exn-items">${rows.map(x=>`<li><b>${exrCite(d.text[x.i])}</b><small class="mu">${x.count===1?'ظهر في اختبار واحد':'عدد الاختبارات: '+exgArabic(x.count)} · آخر تسجيل <bdi dir="ltr">${esc(x.recent)}</bdi></small></li>`).join('')}</ul><p class="mu">من سجل هذا الطالب على هذا الجهاز فقط. لا تغيّر الاقتراحات الأسئلة تلقائيًا.</p>`:'<p class="mu">لا توجد مواضع محفوظة لهذا الطالب حتى تاريخ الاختبار. اختر حفظ مواضع المراجعة عند اعتماد نتيجة لتظهر هنا.</p>');
+ EXN_MEMO={key,details,html};return html;
+}
+function exnPaint(){const el=$('#exn-next');if(!el)return;const html=exnMarkup();if(el.exnHTML!==html){el.innerHTML=html;el.exnHTML=html}}
+
 A.exdDetailDelete=async el=>{
  exmSync();const id=el.dataset.id,m=EXV.value?.details[id],epoch=EXV.epoch,s=act()[cs().st];if(!m||m.student!==String(s?.id))return;
  if(!await confirmReal('حذف التفاصيل الخاصة؟','لا يغيّر هذا علامة الطالب أو سجله المعتمد.','احذف التفاصيل',true)||!exvBelongs(epoch))return;
@@ -3362,6 +3437,18 @@ function exjRangeFields(q){
  <div><label for="exj-last">آخر جزء</label><select id="exj-last" data-c="ce" aria-describedby="exj-help">${exgOptions(1,30,q.e)}</select></div></div>
  <p class="exj-help" id="exj-help" role="status"><b>النطاق الحالي: ${exjDisplayScope(q)}.</b> ${help}</p></div>`;
 }
+// The plan is the current generated batch plus assessed or explicitly deferred
+// questions retained from prior batches. Unasked suggestions replaced by a draw do not count.
+function expCurrent(){
+ const planned=new Set([...EXGEN.deck,...EXASSESS.done,...EXD.later.keys()]);
+ return {total:planned.size,done:EXASSESS.done.size,remaining:planned.size-EXASSESS.done.size};
+}
+function expMarkup(){
+ const {total,done,remaining}=expCurrent();if(!total)return '';
+ const n=exgArabic;
+ return `<div class="exp-panel"><div class="exp-head"><strong id="exp-label">تقدّم خطة الاختبار</strong><span>${n(done)} من ${n(total)} موضعًا</span></div><progress aria-labelledby="exp-label" aria-valuetext="اعتُمد ${n(done)} من ${n(total)} موضعًا" max="${total}" value="${done}"></progress><p class="mu">اعتُمد: ${n(done)} · بقي: ${n(remaining)}</p></div>`;
+}
+function expPaint(){const el=$('#exp-status');if(!el)return;const html=expMarkup();if(el.expHTML!==html){el.innerHTML=html;el.expHTML=html}}
 function exgPanel(){
  if(!EXGEN.open)return '';
  const {count,min,max,ran}=EXGEN, locked=exmActionsLocked()?' disabled':'';
@@ -3374,6 +3461,7 @@ function exgPanel(){
  ${EXASSESS.drawWarning?`<p class="exg-note exg-warn" role="status">${esc(EXASSESS.drawWarning)}</p>`:''}
  <div id="exc-status">${excStatus()}</div>
  <div id="exd-later">${exdLaterPanel()}</div>
+ <div id="exp-status" role="status" aria-live="polite" aria-atomic="true">${expMarkup()}</div>
  <div class="exg-results" id="exg-results">${exgCard()}</div>
  <p class="exg-credits">النص العثماني من <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">مشروع تنزيل (Tanzil)</a> · مواضع الأسطر والصفحات من <a href="https://github.com/quran-ws/quran-engine/releases/tag/data-v0.8.0" target="_blank" rel="noopener noreferrer">Quran.ws</a>، مقتبسة تحت <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>`;
 }
@@ -3433,14 +3521,14 @@ function cu(){
  if(a){a.textContent=approved?n(approved.score)+"٪":started?n(s)+"٪":'—';a.className="big "+(approved?(approved.pass?'okc':'nok'):'')}
  if(b){b.textContent=approved?'✓ معتمد':started?'جارٍ · علامة مؤقتة':'لم يبدأ';b.className="big";b.style.fontSize="22px"}
  if(m){const missing=exsMissing();m.textContent=approved?'حُفظت النتيجة في السجل. ولّد دفعة جديدة لاختبار آخر.':!EXGEN.deck.length?'ولّد الأسئلة لتقييم اختبار هنا، أو اختر تسجيل نتيجة اختبار خارجي.':'تم تقييم '+n(EXASSESS.done.size)+' في الجلسة. '+(missing.length?'غير مقيّمة في الدفعة الحالية: '+missing.map(n).join('، ')+'.':'تم تقييم الدفعة الحالية.')+(EXASSESS.done.size&&exsPending()?' العلامة المعروضة للأسئلة المقيّمة فقط.':'');}
- if(save)save.disabled=!!approved||!EXASSESS.done.size;exdPaintLater();exdSchedule();
+ if(save)save.disabled=!!approved||!EXASSESS.done.size;exdPaintLater();exdSchedule();expPaint();exnPaint();
  const coverage=$("#exc-status");if(coverage){const html=excStatus();if(html!==EXASSESS.coverHTML){coverage.innerHTML=html;EXASSESS.coverHTML=html}}
 }
 function histRows(){const L=[];allKeys().slice().reverse().forEach(k=>S.students.forEach(s=>{const d=rd(k,s.id);if(d&&d.att!=3)(d.t||[]).forEach((x,j)=>{if(x.t||(x.pc!=null&&x.pc!==""))L.push([k,s,x,j])})}));return L}
 function vExams(){const c=CC_(),q=cs(),L=act();
- if(!L.length)return'<div class="card empty">أضف الطلاب أولاً.</div>';if(q.st>=L.length)q.st=0;if(!q.dt)q.dt=S.dt;
+ if(!L.length)return'<div class="card empty">أضف الطلاب أولاً.</div>';if(q.st>=L.length)q.st=0;if(!q.dt)q.dt=S.dt;exmSync();
  let h='<div class="card"><b>🧮 حاسبة الاختبارات</b><label>الطالب</label><select data-c="cst_">'+L.map((s,i)=>'<option value="'+i+'"'+(i==q.st?" selected":"")+">"+esc(s.name)+"</option>").join("")+'</select><div class="row'+(q.ty===2?' exj-type-row':'')+'"><div><label>نوع الاختبار</label><select data-c="cty">'+optL(["سورة","جزء","أجزاء مجتمعة"],q.ty)+"</select></div>"+
- (q.ty==0?'<div><label>اسم السورة</label><select data-c="csu">'+optL(SUR,q.su)+"</select></div>":q.ty==1?'<div><label>رقم الجزء</label><select data-c="cjz">'+jo(q.jz)+"</select></div>":exjRangeFields(q))+'</div><label>التاريخ</label><input type="date" data-c="cdt" value="'+q.dt+'">'+exgHtml()+'<div id="exd-local">'+exdPanel()+'</div></div>';
+ (q.ty==0?'<div><label>اسم السورة</label><select data-c="csu">'+optL(SUR,q.su)+"</select></div>":q.ty==1?'<div><label>رقم الجزء</label><select data-c="cjz">'+jo(q.jz)+"</select></div>":exjRangeFields(q))+'</div><label>التاريخ</label><input type="date" data-c="cdt" value="'+q.dt+'"><section id="exn-next">'+exnMarkup()+'</section>'+exgHtml()+'<div id="exd-local">'+exdPanel()+'</div></div>';
  h+='<div class="card">'+(c.types.length?c.types.map((x,i)=>'<div class="cr"><div class="sp"><b>'+esc(x.n)+'</b><div class="mu">خصم '+x.v+'<span id="exm-cn'+i+'">'+exmCountLabel(exmMarkCount(i))+'</span></div></div><button type="button" class="cb" data-a="cm" data-i="'+i+'" data-v="-1" title="إنقاص خصم يدوي" aria-label="إنقاص خصم يدوي: '+esc(x.n)+'"'+(exmManualButtonDisabled(i)?' disabled':'')+'>−</button><span class="cn" id="cn'+i+'">'+cCount(i)+'</span><button type="button" class="cb pl" data-a="cm" data-i="'+i+'" data-v="1" aria-label="زيادة '+esc(x.n)+'">+</button></div>').join(""):'<div class="mu">لا توجد أنواع أخطاء. أضف من «تعديل الخصم».</div>')+"</div>";
  h+='<div class="card"><div class="mu" style="text-align:center">العلامة من 100</div><div id="csc" class="big"></div><div id="cst" class="big" role="status"></div><p id="exs-missing" class="mu exs-missing" aria-live="polite"></p><div class="flex" style="margin-top:8px"><button type="button" class="btn" style="flex:2" data-a="cok" disabled>مراجعة واعتماد النتيجة</button><button type="button" class="btn s" style="flex:1" data-a="crs">↺ تصفير</button></div><button type="button" class="btn s w exs-external" data-a="cExternal">تسجيل نتيجة اختبار خارجي</button></div>';
  h+='<div class="card cc'+(q.ed?" open":"")+'"><button type="button" class="chd" data-a="ced"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M13 7h7M4 12h9M17 12h3M4 17h5M11 17h9"/><circle cx="11" cy="7" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg> تعديل الخصم وحد النجاح</span><span class="cv">▾</span></button><div class="cbody"><label>حد النجاح (من 100)</label><input type="number" inputmode="decimal" data-c="cpass" data-on="input" value="'+c.pass+'">'+c.types.map((x,i)=>'<div class="row" style="grid-template-columns:2fr 1fr 44px;margin-top:6px"><input data-c="ctn" data-on="input" data-i="'+i+'" value="'+esc(x.n)+'" aria-label="اسم النوع"><input type="number" inputmode="decimal" step="0.25" min="0" data-c="ctv" data-on="input" data-i="'+i+'" value="'+x.v+'" aria-label="الخصم"><button type="button" class="btn s ic" data-a="ctd" data-i="'+i+'" aria-label="حذف النوع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.5A1.5 1.5 0 008.9 21h6.2a1.5 1.5 0 001.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></svg></button></div>').join("")+'<button type="button" class="btn w" style="margin-top:8px" data-a="cta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة نوع</button></div></div>';
