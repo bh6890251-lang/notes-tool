@@ -682,6 +682,11 @@ function dayRow(d){
 function hnSet(){try{let n="";const rs=ST.reps||[];for(const r of rs){if(r&&r.halaqa_name){n=String(r.halaqa_name);break}}if(n){try{localStorage.setItem("hq_hn",n)}catch(e){}}else{try{n=localStorage.getItem("hq_hn")||""}catch(e){}}if(!n){for(const r of rs){if(r&&r.center_name){n=String(r.center_name);break}}}const s=$("#sub");if(s){s.textContent=n;s.style.display=n?"":"none"}}catch(e){}}
 /* ===== next-day work (exact plan from the teacher app via parent_next_plan; falls back to remaining weekly goal) ===== */
 let NXP=[];
+function parentPlans(r){const p=r.plan_targets;if(p&&typeof p==='object'&&!Array.isArray(p))return [['hifz','حفظ جديد',r.hifz_pages],['review','مراجعة',r.review_pages]].filter(([t])=>Number.isFinite(+p[t])&&+p[t]>0).map(([t,n,a])=>({t,n,g:+p[t],a:Math.max(0,+a||0),modern:true}));
+ const g=+r.goal_pages||0;if(!(g>0))return[];const t=r.goal_type;return [{t:t==='hifz'||t==='review'?t:'legacy',n:t==='hifz'?'حفظ':t==='review'?'مراجعة':String(t||''),g,a:r.achieved_pages==null?null:(+r.achieved_pages||0),modern:false}]}
+function parentPlanBar(x){const {g,a}=x,raw=a==null?null:Math.round(a/g*100),pct=raw==null?null:(x.modern&&a+1e-9<g?Math.min(99,raw):x.modern&&a+1e-9>=g?100:Math.min(100,raw));const title=x.modern?'هدف '+x.n:'الخطة'+(x.n?' ('+x.n+')':'');const width=Math.max(0,pct||0);
+ return '<div class="plan" data-plan-type="'+x.t+'"><b>'+esc(title)+': '+nm(g)+' صفحة</b> · <b>المنجز: '+nm(a??0)+'</b>'+(raw>100?'':pct!=null?' ('+nm(pct)+'٪)':'')+'<div class="bar" role="progressbar" aria-label="'+esc(title)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+width+'"><i class="'+(width<100?'lo':'hi')+'" style="width:'+width+'%"></i></div>'+(raw>100?ovB(ovS(g,a)):'')+'</div>'}
+
 function nxCard(r){
  if(ST.week!=curWeek())return"";
  const t=fd(new Date()),nn=String(r.first_name||"").trim();
@@ -690,7 +695,7 @@ function nxCard(r){
  const row=pend[0],more=pend.length-1;
  let day,txt;const tm=new Date();tm.setDate(tm.getDate()+1);let tom=0;
  if(row){day=pd(row.day).getDay();txt=row.txt;tom=row.day==fd(tm);var late=row.day<t}
- else{const g=r.goal_pages,a=r.achieved_pages;if(!(g>0))return"";const rem=Math.max(0,Math.round((g-(a==null?0:a))*10)/10);if(rem<=0)return"";const d=new Date();d.setDate(d.getDate()+1);day=d.getDay();tom=1;txt="المتبقي من خطة الأسبوع: "+nm(rem)+" صفحة"}
+ else{const tasks=parentPlans(r).map(x=>({...x,rem:Math.max(0,Math.round((x.g-(x.a??0))*100)/100)})).filter(x=>x.rem>0);if(!tasks.length)return"";day=tm.getDay();tom=1;txt="المتبقي من خطة الأسبوع: "+tasks.map(x=>(x.modern?x.n+" ":"")+nm(x.rem)+" صفحة").join(" · ")}
  return'<div class="sc nxd" style="margin-top:10px;padding:14px 16px"><div class="mu" style="font-size:15px">📌 واجب '+(tom?'الغد':'يوم')+' · '+DAY[day]+'</div><div style="font-size:19px;font-weight:700;line-height:1.6">'+esc(txt)+'</div>'+(typeof late!="undefined"&&late?'<div class="mu" style="font-size:14px;margin-top:4px">⏳ لم يُسجَّل بعد</div>':'')+'</div>'}
 function draw(){
  const M=$("#main"),KB=$("#kb");bell();hnSet();hcParentBrandUpdate();
@@ -704,9 +709,8 @@ function draw(){
  if(ST.err){M.innerHTML=h+'<div class="err">'+esc(ST.err)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>'+QC;return}
  const r=(ST.reps||[]).find(x=>x.student_id==ST.sid);
  if(!r){M.innerHTML=h+'<div class="sc empty"><div class="nm">'+esc(kid.first_name||"")+'</div><div class="mu">لا يوجد تقرير منشور لهذا الأسبوع بعد.'+(pw?' يمكنك الرجوع لأسبوع سابق بزر «السابق».':"")+'</div></div>'+QC+top3Card();return}
- const g=r.goal_pages,a=r.achieved_pages,pct=g>0&&a!=null?Math.min(100,Math.round(a/g*100)):null;
  h+='<div class="sc"><div class="nm">'+esc(r.first_name)+'</div><div class="mu">'+esc([r.center_name,r.halaqa_name].filter(Boolean).join(" · "))+'</div>';
- if(g>0)h+='<div class="plan"><b>الخطة: '+nm(g)+' صفحة'+(r.goal_type?" ("+(r.goal_type=="hifz"?"حفظ":r.goal_type=="review"?"مراجعة":esc(r.goal_type))+")":"")+'</b> · <b>المنجز: '+nm(a==null?0:a)+'</b>'+(g>0&&a!=null&&Math.round(a/g*100)>100?"":(pct!=null?' ('+nm(pct)+'٪)':""))+'<div class="bar"><i class="'+((pct||0)<100?"lo":"hi")+'" style="width:'+(pct||0)+'%"></i></div>'+(g>0&&a!=null&&Math.round(a/g*100)>100?ovB(ovS(g,a)):"")+'</div>';
+ h+=parentPlans(r).map(parentPlanBar).join('');
  h+='<div class="st4"><div><b>'+nm(r.hifz_pages||0)+'</b><span>📖 حفظ</span></div><div><b>'+nm(r.review_pages||0)+'</b><span>🔁 مراجعة</span></div><div><b>'+nm(r.present_days||0)+'</b><span>✅ حضور</span></div><div><b>'+nm((r.absent_days||0)+(r.excused_days||0))+'</b><span>❌ غياب'+((r.excused_days||0)>0?' ('+nm(r.excused_days)+' بعذر)':"")+'</span></div></div>';
  const ds=(r.days||[]).slice().sort((x,y)=>x.day_date<y.day_date?1:-1),dsa=ds.slice().reverse();
  if(dsa.length)h+='<div class="wk">'+dsa.map(d=>{const s=STT[d.status]||["","neu","📌"];return'<button data-a="goto" data-d="'+esc(d.day_date)+'" aria-label="'+DAY[pd(d.day_date).getDay()]+'"><i>'+s[2]+'</i>'+DAYS[pd(d.day_date).getDay()]+'</button>'}).join("")+'</div><div class="wkc">اضغط على اليوم لعرضه</div>';
