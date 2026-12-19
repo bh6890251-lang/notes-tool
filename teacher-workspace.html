@@ -1042,15 +1042,19 @@ const DEF_TEXTS={
 };
 const CCD={types:[{n:"خطأ",v:2},{n:"دقرة",v:1},{n:"تنبيهة",v:0.5},{n:"حكم",v:0.5},{n:"سكتة",v:0.25}],pass:80,v:2};
 function emptyState(){return{v:3,hl:"حلقة "+HALREG.name,center:"",dt:todayK(),wf:null,wt:null,mo:null,
- students:[],days:{},wk:{},wov:{},stars:{},dm:{},sp:{},jz:{},cp:{},gwk:{},tpl:{},dir:{h:"d",r:"d"},dirv:2,spg:{},alc:{abs:2,nh:3},cc:clone(CCD),
+ students:[],days:{},wk:{},wov:{},stars:{},dm:{},sp:{},jz:{},cp:{},gwk:{},gwk2:{},tpl:{},dir:{h:"d",r:"d"},dirv:2,spg:{},alc:{abs:2,nh:3},cc:clone(CCD),
  texts:{},ws:true,lastSort:null,lbk:null,bks:null,theme:"auto",pin:null,seen:{},mod:0,mig:null}}
 /* weekly plan: goal is {pg,type} (type hifz|review); old numeric goals migrate to hifz */
 function gNorm(g){if(g&&typeof g==="object"){const pg=+g.pg;return{pg:pg>0?pg:0,type:g.type==="review"?"review":"hifz"}}const n=+g;return{pg:n>0?n:0,type:"hifz"}}
+const gpNum=v=>Number.isFinite(+v)&&+v>0?Math.min(1000000,+v):0;
+const gpPair=o=>{const p={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const t of ['hifz','review'])if(Object.hasOwn(o,t))p[t]=gpNum(o[t]);return p};
 function normalize(x){ /* fill missing fields of a new-format state */
  if(x.dirv!==2){x.dir={h:"d",r:"d"};x.dirv=2} /* v2: center order is descending for memorization and review */
  const e=emptyState();Object.keys(e).forEach(k=>{if(x[k]===undefined)x[k]=e[k]});
  (x.students||[]).forEach(s=>{if(s)s.goal=gNorm(s.goal)});if(!x.gwk||typeof x.gwk!=="object"||Array.isArray(x.gwk))x.gwk={};if(!x.tpl||typeof x.tpl!=="object"||Array.isArray(x.tpl))x.tpl={};
  Object.keys(x.gwk).forEach(w=>{const o=x.gwk[w];if(!o||typeof o!=="object"){delete x.gwk[w];return}Object.keys(o).forEach(id=>{o[id]=gNorm(o[id])})});
+ if(!x.gwk2||typeof x.gwk2!=="object"||Array.isArray(x.gwk2))x.gwk2={};
+ for(const w of Object.keys(x.gwk2)){const o=x.gwk2[w];if(!/^\d{4}-\d{2}-\d{2}$/.test(w)||!o||typeof o!=="object"||Array.isArray(o)){delete x.gwk2[w];continue}for(const i of Object.keys(o)){o[i]=gpPair(o[i]);if(!Object.keys(o[i]).length)delete o[i]}if(!Object.keys(o).length)delete x.gwk2[w];}
  Object.keys(x.wov||{}).forEach(w=>{const o=x.wov[w];if(o&&typeof o==="object")Object.keys(o).forEach(id=>{const r=o[id];if(r&&typeof r==="object")["hp","rp","ab"].forEach(f=>{if(r[f]!=null&&r[f]!==""&&+r[f]<0)r[f]=0})})});
  x.students=(x.students||[]).filter(s=>s&&s.id);x.texts=x.texts||{};x.dir=x.dir||{h:"d",r:"d"};x.alc=x.alc||{abs:2,nh:3};
  x.dt=x.dt||todayK();return x}
@@ -1256,6 +1260,16 @@ const goalOf=(id,wk)=>gOv(id,wk)||gDef(id);
 const gv=id=>goalOf(id).pg;
 function setGoalWk(id,pg,type,wk){wk=wk||wrange()[0];const d=gDef(id);S.gwk=S.gwk||{};if(pg===d.pg&&type===d.type){if(S.gwk[wk]){delete S.gwk[wk][id];if(!Object.keys(S.gwk[wk]).length)delete S.gwk[wk]}}else{(S.gwk[wk]=S.gwk[wk]||{})[id]={pg,type}}}
 const ach=id=>goalOf(id).type=="review"?(+wv(id,"rp")||0):(+wv(id,"hp")||0);
+const GP_TYPES=['hifz','review'];
+const gpOverride=(id,wk)=>gpPair(((S.gwk2||{})[wk||wrange()[0]]||{})[id]);
+function gpTargets(id,wk){const old=goalOf(id,wk),dual=gpOverride(id,wk);return Object.fromEntries(GP_TYPES.map(t=>[t,Object.hasOwn(dual,t)?dual[t]:(old.type===t?old.pg:0)]))}
+function gpStore(w,id,value){S.gwk2=S.gwk2||{};const s=gpPair(value);if(Object.keys(s).length)(S.gwk2[w]=S.gwk2[w]||{})[id]=s;else if(S.gwk2[w]){delete S.gwk2[w][id];if(!Object.keys(S.gwk2[w]).length)delete S.gwk2[w]}}
+const gpPercent=(a,g)=>g>0?(a+1e-9<g?Math.min(99,Math.round(a/g*100)):Math.max(100,Math.round(a/g*100))):null;
+function gpLines(id,wk){const g=gpTargets(id,wk);return GP_TYPES.map(t=>{const a=Math.max(0,Number(wv(id,t==='hifz'?'hp':'rp'))||0),p=gpPercent(a,g[t]);return{t,n:GTN[t],g:g[t],a,p,done:g[t]>0&&a+1e-9>=g[t]}})}
+const gpFmt=x=>x.n+': '+x.a+' / '+x.g+' صفحة · '+(x.done?(x.p>100?x.p+'% (تجاوز الهدف)':'أنجز الهدف ✓'):x.p+'%');
+const gpActive=(id,wk)=>gpLines(id,wk).filter(x=>x.g>0);
+const gpPrimary=(id,wk)=>gpActive(id,wk)[0]||null;
+
 
 /* ----- monthly / period stats ----- */
 function mst(id,mk){let h=0,r=0,a=0,t=0,s=0,c=0;const xs=[];Object.keys(S.days).forEach(k=>{if(k.slice(0,7)!=mk||offd(k))return;const d=rd(k,id);if(!d)return;if(d.att==3){a++;if(d.sc!=null&&d.sc!==""){s+=+d.sc;c++}return}(d.t||[]).forEach(x=>xs.push(exs(x)));if(d.att==0&&(d.pg||d.sur>=0||(d.x||[]).some(e=>e&&!e.jz&&(e.pg>0||e.sur>=0))))t++;if(d.att==0)ents(d).forEach(e=>{if(e.pg){if(e.hf==2)r+=e.pg;else h+=e.pg}else if(e.sur>=0){if(e.hf==2)r+=epg(e);else if(e.hf==1)h+=epg(e)}});if(d.sc!=null&&d.sc!==""){s+=+d.sc;c++}});return{ex:xs,h,r,a,t,av:c?Math.round(s/c*10+1e-9)/10:null}}
@@ -1588,7 +1602,7 @@ C.hwAmt=el=>{const st=hwSt(el.dataset.id);const v=+el.value;st.amt=v>0?v:0;sv()}
 C.hwCusSur=el=>{const st=hwSt(el.dataset.id);st.csur=+el.value;sv();render()};
 C.hwCusFa=el=>{const st=hwSt(el.dataset.id);const v=Math.round(+el.value);st.cfa=v>0?v:0;sv()};
 A.hwClrC=el=>{const st=hwSt(el.dataset.id);st.csur=-1;st.cfa=0;sv();render();toast("عاد الواجب للاقتراح التلقائي")};
-function vProfile(s){const id=s.id,wk=wkKeys(0),mk=moKeys(curMo()),w=st(id,wk),m=st(id,mk),ph=posTxt(id,1),pr=posTxt(id,2),lr=lastRec(id),al=alerts(id),G_=goalOf(id,wkKeys(0)[0]),g=G_.pg,gt_=G_.type;
+function vProfile(s){const id=s.id,wk=wkKeys(0),mk=moKeys(curMo()),w=st(id,wk),m=st(id,mk),ph=posTxt(id,1),pr=posTxt(id,2),lr=lastRec(id),al=alerts(id),G_=gDef(id),g=G_.pg,gt_=G_.type;
  const tl=(l,v,c)=>"<div"+(c?' style="grid-column:1/-1"':"")+"><label>"+l+"</label><b>"+v+"</b></div>";
  const t0=(()=>{const a=wkKeys(ui.wkOff)[0];return a})(),days=[0,1,2,3,4,5].map(i=>addDays(t0,i));
  const exL=[];allKeys().slice().reverse().forEach(k=>{const d=rd(k,id);(d&&d.att!=3?d.t||[]:[]).forEach(x=>{if(x.t||x.pc!=null)exL.push([k,x])})});
@@ -1682,7 +1696,7 @@ A.purge=async el=>{const s=stu(el.dataset.id);if(!s)return;const n=Object.keys(S
 function purgeData(id){Object.keys(S.days).forEach(k=>{delete S.days[k][id];if(!Object.keys(S.days[k]).length)delete S.days[k]});
  delete S.wk[id];delete S.sp[id];delete S.jz[id];
  Object.keys(S.wov).forEach(w=>{delete S.wov[w][id];if(!Object.keys(S.wov[w]).length)delete S.wov[w]});
- Object.keys(S.gwk||{}).forEach(w=>{delete S.gwk[w][id];if(!Object.keys(S.gwk[w]).length)delete S.gwk[w]});
+ Object.keys(S.gwk||{}).forEach(w=>{delete S.gwk[w][id];if(!Object.keys(S.gwk[w]).length)delete S.gwk[w]});Object.keys(S.gwk2||{}).forEach(w=>gpStore(w,id,{}));
  Object.keys(S.stars).forEach(w=>{if(S.stars[w]===id)delete S.stars[w]});
  if(S.undoOrder)S.undoOrder=S.undoOrder.filter(x=>x!==id);
  S.students=S.students.filter(x=>x.id!==id)}
@@ -1754,8 +1768,8 @@ const pgAr=x=>{x=Math.round(+x*4)/4;if(!(x>0))return"";const n=Math.floor(x),f=M
  const blocks=weekRoster().map((s,i)=>{const id=s.id;
   const tkC=todayK(),dl=days.filter(k=>k<=tkC).map(k=>{let t="";if(offd(k))t=T("offDay");else{const d=rd(k,id);t=(d&&!(d.att==0&&!(d.pg||d.sur>=0||d.jz||(d.x||[]).length||(d.t||[]).length||d.nt)))?wLine(id,k):"-----"}
    return tfill(TP("wd"),Object.assign({},common,{"اليوم":WDN[dOf(k).getDay()],"تاريخ_اليوم":fm(k),"نص_اليوم":t}))}).join("\n");
-  const w=wkp(id),G=goalOf(id),g=G.pg,ac=ach(id),sc=wsc(id);
-  return tfill(TP("ws"),Object.assign({},common,{"الرقم":i+1,"الطالب":s.name,"الأيام":dl,"مجموع_التسميع":wTot(id),"الهدف":g>0?pgf(g):"","المنجز":pgf(ac),"النسبة":g>0?Math.min(100,Math.round(ac/g*100)):"","نوع_الخطة":GTN[G.type],"تهنئة_الهدف":(g>0&&ac>=g)?T("goalOk")+(Math.round(ac/g*100)>100?" ⭐ تجاوز الخطة: سمّع "+pgq(ac)+" من أصل "+pgq(g)+" مطلوبة (+"+pgq(ac-g)+")":""):"","التقييم":sc==null?"":sc+"/10","الملاحظة":WK(id).ach||"","الاختبار_القادم":s.ex||""}))}).join("\n").split(T("sepA")+"\n"+T("sepA")).join(T("sepA"));
+  const w=wkp(id),plans=Object.keys(gpOverride(id)).length?[]:gpActive(id),G=plans[0],g=G?.g||0,ac=G?.a||0,sc=wsc(id);
+  return tfill(TP("ws"),Object.assign({},common,{"الرقم":i+1,"الطالب":s.name,"الأيام":dl,"مجموع_التسميع":wTot(id),"الهدف":plans.length>1?plans.map(x=>x.n+" "+pgf(x.g)).join(" | "):g>0?pgf(g):"","المنجز":plans.length>1?plans.map(x=>x.n+" "+pgf(x.a)).join(" | "):pgf(ac),"النسبة":plans.length>1?plans.map(x=>x.n+" "+x.p+"٪").join(" | "):g>0?Math.min(100,G.p):"","نوع_الخطة":plans.length>1?"حفظ جديد ومراجعة":G?.n||"","تهنئة_الهدف":(g>0&&plans.every(x=>x.done))?T("goalOk")+(Math.round(ac/g*100)>100?" ⭐ تجاوز الخطة: سمّع "+pgq(ac)+" من أصل "+pgq(g)+" مطلوبة (+"+pgq(ac-g)+")":""):"","التقييم":sc==null?"":sc+"/10","الملاحظة":WK(id).ach||"","الاختبار_القادم":s.ex||""}))}).join("\n").split(T("sepA")+"\n"+T("sepA")).join(T("sepA"));
  return [tfill(TP("wh"),common),blocks,tfill(TP("wf"),common)].join("\n").replace(/\n+$/,"")}
 function wRankText(){const B=T("sepA"),[a,b]=wrange();const cw=wkKeys(0),lw=wkKeys(-1),ttl=(a===cw[0]&&b===cw[5])?"|| تقييم الطلاب لهذا الأسبوع ||":(a===lw[0]&&b===lw[5])?"|| تقييم الطلاب للأسبوع الماضي ||":"|| تقييم الطلاب للفترة ||";const L=[ttl,"من "+fdm(a)+" إلى "+fdm(b),B];
  ranked().forEach((r,k)=>{const id=r.id,tr=wtr(id);L.push(((k+1)+".")+" "+r.n,"الحفظ : "+pgf(+wv(id,"hp"),"لا يوجد"),"المراجعة : "+(wRvList(id).join(" + ")||"لا يوجد"),"الغياب : "+absT(+wv(id,"ab")),"التقييم : "+(r.sc==null?"—":r.sc+" من 10"+(tr?" ("+tr.t+" عن الأسبوع السابق)":"")),"ملاحظة : "+(WK(id).ach||""));if((stu(id)||{}).ex)L.push("اختبار قادم : "+stu(id).ex);L.push(B)});
@@ -1922,26 +1936,25 @@ A.wtg=el=>{ui.rev[el.dataset.id]=!ui.rev[el.dataset.id];render()};
 C.wnum=el=>{const id=el.dataset.id,f=el.dataset.f;let v=el.value===""?null:+el.value;if(v!=null){v=Math.max(0,v);if(f=="sc")v=Math.min(10,v);if(f=="ab")v=Math.round(v)}setWo(id,f,v);sv();refreshWOut()};
 C.wrv=el=>{WK(el.dataset.id).rv=el.value;sv();refreshWOut()};C.wach=el=>{WK(el.dataset.id).ach=el.value;sv();refreshWOut()};
 function refreshWOut(){const a=$("#wout"),b=$("#wrank");if(a)a.textContent=wText();if(b)b.textContent=wRankText()}
+function gpMeter(x){const c=x.done?'#1f6b4a':x.p>=50?'#ae701d':'#ad3a2e';return x.g>0?'<div class="mu" style="margin:3px 0"><b><bdi>'+x.a+'</bdi> من <bdi>'+x.g+'</bdi></b> · <bdi>'+x.p+'%</bdi>'+(x.done?(x.p>100?' (تجاوز الهدف)':' ✓'):'')+'</div><div class="pbar" role="progressbar" aria-label="'+x.n+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,x.p)+'"><i style="width:'+Math.min(100,x.p)+'%;background:'+c+'"></i></div>':'<div class="mu">لا هدف مفعّل</div>'}
 function goalCard(){const r=wrange(),wk=r[0],roster_=weekRoster();
- const rows=roster_.map(s=>{const id=s.id,G=goalOf(id),g=G.pg,ov=!!gOv(id,wk),a=ach(id),p=g>0?Math.round(a/g*100):0,ok=g>0&&a>=g,c=ok?"#1f6b4a":(p>=50?"#c9a24b":"#c0392b");
-  return'<div class="gwr"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap"><span class="nm">'+esc(s.name)+'</span><span class="sm">'+(g>0?pgf(a)+" من "+pgf(g)+' · <b style="color:'+c+'">'+(p>100?"تجاوز الخطة (+"+pgf(a-g)+")":p+"%")+"</b>"+(ok?" ✅":""):"بدون هدف")+'</span></div>'+(g>0?'<div class="pbar"><i style="width:'+Math.min(100,p)+"%;background:"+c+'"></i></div>':"")+
-  '<div class="row2" style="margin-top:6px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)"><input type="number" inputmode="decimal" min="0" step="0.25" data-c="gwp" data-id="'+id+'" value="'+(g||"")+'" placeholder="صفحات" aria-label="هدف هذا الأسبوع لـ '+esc(s.name)+'"><select data-c="gwt" data-id="'+id+'" aria-label="نوع الخطة"><option value="hifz"'+(G.type=="hifz"?" selected":"")+'>حفظ جديد</option><option value="review"'+(G.type=="review"?" selected":"")+'>مراجعة</option></select></div><div class="mu" style="margin-top:2px">الإنجاز يقارَن بصفحات '+GTN[G.type]+(ov?' · <b>معدّلة لهذا الأسبوع فقط</b> <a href="#" data-a="gwRst" data-id="'+id+'">↺ الافتراضية</a>':"")+"</div></div>"}).join("");
- return'<div class="card weekly-goal-card"><b><span class="weekly-goal-icon" aria-hidden="true">🎯</span> الحفظ مقابل الهدف الأسبوعي</b><div class="mu">أسبوع '+fdm(r[0])+" إلى "+fdm(r[1])+" · الإنجاز يُقارن بصفحات نوع الخطة (حفظ جديد أو مراجعة). التعديل هنا يخص هذا الأسبوع فقط، والخطة الافتراضية من ملف الطالب.</div>"+(rows||'<div class="mu">لا يوجد طلاب.</div>')+"</div>"}
-C.gwp=el=>{const id=el.dataset.id,v=+el.value;setGoalWk(id,v>0?v:0,goalOf(id).type);sv();render()};
-C.gwt=el=>{const id=el.dataset.id;setGoalWk(id,goalOf(id).pg,el.value);sv();render()};
-A.gwRst=el=>{const id=el.dataset.id,wk=wrange()[0],o=gOv(id,wk);if(S.gwk[wk]){delete S.gwk[wk][id];if(!Object.keys(S.gwk[wk]).length)delete S.gwk[wk]}sv();render();toast("عادت الخطة الافتراضية لهذا الأسبوع",()=>{if(o){(S.gwk[wk]=S.gwk[wk]||{})[id]=o;sv();render()}})};
-const WRH=["م","اسم الطالب","مقدار الحفظ","التقييم /10","الإنجاز مقابل الخطة","أيام الغياب","ملاحظات"],WRW=[60,250,260,300,300,120,384];
-function wrModel(wk){return weekRoster().map(s=>{const id=s.id,h=+wv(id,"hp")||0,r=+wv(id,"rp")||0,tot=+(h+r).toFixed(2),g=+gv(id)||0,n=wsn(id),ab=+wv(id,"ab")||0,av=wsc(id),ev=av==null?null:Math.max(0,Math.round((av-Math.min(av,.5*ab))*10)/10),pc=g>0?Math.round(tot/g*100):null;return{id,name:s.name,h:+h.toFixed(2),r:+r.toFixed(2),tot,g,c:n.c,a:ab,av,ev,pc,evt:ev==null?"لا تقييم":ev+" من 10 (متوسط "+av+(ab>0?" − غياب "+ab:"")+" · "+n.c+" تسميع)",plt:g>0?tot+" / "+g+" صفحة · "+(pc>=100?"أنجز الخطة ✓":pc+"% من الخطة"):tot+" صفحة · بدون خطة",nt:String(((S.wn||{})[wk]||{})[id]||"").trim()}}).sort((x,y)=>y.tot-x.tot||x.name.localeCompare(y.name,"ar")).map((r,i)=>Object.assign(r,{n:i+1}))}
+ const field=(id,name,x)=>'<div class="wg-target" style="min-width:0"><label style="font-weight:750">'+x.n+' <small class="mu">(صفحات)</small><input type="number" inputmode="decimal" min="0" max="1000000" step="0.25" data-c="gwp2" data-id="'+esc(id)+'" data-t="'+x.t+'" value="'+(x.g||'')+'" placeholder="بدون هدف" aria-label="هدف '+x.n+' لـ '+esc(name)+'"></label><div class="wg-meter">'+gpMeter(x)+'</div></div>';
+ const rows=roster_.map(s=>{const id=s.id,has=!!gOv(id,wk)||Object.keys(gpOverride(id,wk)).length>0;return '<div class="gwr"><div class="flex" style="justify-content:space-between"><span class="nm">'+esc(s.name)+'</span>'+'<button type="button" class="btn s" data-a="gwRst" data-id="'+esc(id)+'"'+(has?'':' hidden')+' aria-label="إعادة خطة '+esc(s.name)+' الافتراضية" style="'+(has?'':'display:none')+'">↺ الافتراضي</button>'+'</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:5px">'+gpLines(id,wk).map(x=>field(id,s.name,x)).join('')+'</div></div>'}).join('');
+ return '<div class="card weekly-goal-card"><b>خطة الأسبوع</b><div class="mu">أسبوع '+fdm(r[0])+' إلى '+fdm(r[1])+' · لكل نوع هدف مستقل. الخانة الفارغة تعني بدون هدف. التعديل لهذا الأسبوع فقط.</div>'+(rows||'<div class="mu">لا يوجد طلاب.</div>')+'</div>'}
+C.gwp2=el=>{const id=el.dataset.id,w=wrange()[0],t=el.dataset.t;if(!GP_TYPES.includes(t)||!stu(id))return;const value=gpNum(el.value),pair=gpOverride(id,w);pair[t]=value;gpStore(w,id,pair);sv();el.value=value||'';const row=el.closest('.gwr'),meter=el.closest('.wg-target')?.querySelector('.wg-meter'),reset=row?.querySelector('[data-a="gwRst"]');if(meter)meter.innerHTML=gpMeter(gpLines(id,w).find(x=>x.t===t));if(reset){reset.hidden=false;reset.style.display=''}const table=$('#wgWeekTable');if(table){const sc=table.querySelector('.tw')?.scrollLeft||0;table.innerHTML=wTable();const tw=table.querySelector('.tw');if(tw)tw.scrollLeft=sc}};
+A.gwRst=el=>{const id=el.dataset.id,w=wrange()[0],single=((S.gwk||{})[w]||{})[id],dual=gpOverride(id,w);if(S.gwk[w]){delete S.gwk[w][id];if(!Object.keys(S.gwk[w]).length)delete S.gwk[w]}gpStore(w,id,{});sv();render();toast('عادت الخطة الافتراضية لهذا الأسبوع',()=>{if(single)(S.gwk[w]=S.gwk[w]||{})[id]=single;gpStore(w,id,dual);sv();render()})};
+const WRH=["م","اسم الطالب","إجمالي التسميع","التقييم /10","الإنجاز مقابل الخطة","أيام الغياب","ملاحظات"],WRW=[60,250,260,300,300,120,384];
+function wrModel(wk){return weekRoster().map(s=>{const id=s.id,h=+wv(id,"hp")||0,r=+wv(id,"rp")||0,tot=+(h+r).toFixed(2),goals=gpActive(id,wk),first=goals[0]||null,g=first?.g||0,n=wsn(id),ab=+wv(id,"ab")||0,av=wsc(id),ev=av==null?null:Math.max(0,Math.round((av-Math.min(av,.5*ab))*10)/10),pc=first?.p??null;return{id,name:s.name,h:+h.toFixed(2),r:+r.toFixed(2),tot,g,c:n.c,a:ab,av,ev,pc,evt:ev==null?"لا تقييم":ev+" من 10 (متوسط "+av+(ab>0?" − غياب "+ab:"")+" · "+n.c+" تسميع)",plt:goals.length?goals.map(gpFmt).join("\n"):"بدون هدف",_plans:goals,_newPlan:Object.keys(gpOverride(id,wk)).length>0,nt:String(((S.wn||{})[wk]||{})[id]||"").trim()}}).sort((x,y)=>y.tot-x.tot||x.name.localeCompare(y.name,"ar")).map((r,i)=>Object.assign(r,{n:i+1}))}
 const WPK="hq_wkpub";
 function wpGet(){try{return JSON.parse(localStorage.getItem(WPK)||"{}")||{}}catch(e){return{}}}
 function wxBox(){return outCard("wout","📤 نص الواتساب",wText(),"w").replace('<div class="card">','<div class="card wtx2">')}
 function wTable(){const wk=wrange()[0],R=wrModel(wk);
- const rows=R.map(r=>{const pl=r.g>0?'<b>'+r.tot+' / '+r.g+'</b><small>صفحة</small><small class="mrS">'+(r.pc>=100?"أنجز الخطة ✓":r.pc+"% من الخطة")+'</small>':'<b>'+r.tot+'</b><small>صفحة</small><small class="mrS">بدون خطة</small>',evc=r.ev==null?'<span class="mrNo">لا تقييم</span>':'<b>'+r.ev+'</b><small>من 10</small><small class="mrS">متوسط '+r.av+(r.a>0?" − غياب "+r.a:"")+" · "+r.c+" تسميع</small>";
+ const rows=R.map(r=>{const pl=r._plans.length?r._plans.map(x=>'<div data-week-plan="'+x.t+'" style="margin:2px 0 8px"><small>'+x.n+'</small><b>'+x.a+' / '+x.g+'</b><small class="mrS">'+(x.done?(x.p>100?x.p+'% (تجاوز الهدف)':'أنجز الهدف ✓'):x.p+'% من الهدف')+'</small></div>').join(''):'<small class="mrS">بدون هدف</small>',evc=r.ev==null?'<span class="mrNo">لا تقييم</span>':'<b>'+r.ev+'</b><small>من 10</small><small class="mrS">متوسط '+r.av+(r.a>0?" − غياب "+r.a:"")+" · "+r.c+" تسميع</small>";
  return'<tr><td class="mrN"><i>'+r.n+'</i></td><td class="mrNm">'+esc(r.name)+'</td><td class="mrP"><b>'+r.tot+'</b><small>صفحة</small>'+(r.tot>0?'<small class="mrS">جديد '+r.h+' + مراجعة '+r.r+'</small>':'')+'</td><td class="mrP">'+evc+'</td><td class="mrP">'+pl+'</td><td class="mrA">'+(r.a>0?'<span class="mrAb">'+r.a+'</span>':'<span class="mrOk">لا يوجد</span>')+'</td><td class="mrM"><textarea rows="2" data-c="wnt" data-on="input" data-id="'+esc(r.id)+'" data-wk="'+wk+'" placeholder="اكتب ملاحظتك (اختياري)" aria-label="ملاحظات">'+esc(((S.wn||{})[wk]||{})[r.id]||"")+'</textarea></td></tr>'}).join("");
  const pub=wpGet()[wk],pn=pub&&pub.on?"منشور لأولياء الأمور. آخر نشر: "+apTime(pub.t)+". اضغط «نشر» لتحديثه بعد أي تغيير.":"غير منشور من هذا الجهاز.";
  return'<div class="mrW"><div class="mrH"><b>تقرير المتابعة الأسبوعي للحلقة</b><span>'+esc(S.center||S.hl||"")+' · '+dlab(wrange()[0])+" – "+dlab(wrange()[1])+'</span></div><div class="mrS2">مرتّب حسب الإنجاز · اسحب الجدول يميناً ويساراً</div><div class="tw"><table class="mrT0" style="min-width:640px"><thead><tr>'+WRH.map(t=>"<th>"+t+"</th>").join("")+'</tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="empty">لا يوجد طلاب</td></tr>')+'</tbody></table></div></div>'
  +'<div class="card"><b>⬇️ تنزيل التقرير الأسبوعي</b><div class="mu">يشمل الجدول كما يظهر أعلاه مع ملاحظاتك.</div><div class="flex" style="margin-top:8px"><button type="button" class="btn" style="flex:1" data-a="wrXl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v15.5A1.5 1.5 0 005.5 21H20"/><path d="M8.5 16v-5M13 16V8M17.5 16v-8"/></svg> Excel</button><button type="button" class="btn" style="flex:1" data-a="wrPdf">📄 PDF</button><button type="button" class="btn" style="flex:1" data-a="wrImg"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.5-4 3.5 3 3-2.5 4 3.5"/></svg> صورة</button></div></div>'
- +'<div class="card"><b>📤 نشر لأولياء الأمور (تقرير الحلقة)</b><div class="mu">يظهر في تطبيق حلقتي جدول هذا الأسبوع كما هو أعلاه، مع ملاحظاتك. راجع الملاحظات قبل النشر.</div><div class="mu" style="margin-top:6px;font-weight:700">'+pn+'</div><div class="flex" style="margin-top:8px"><button type="button" class="btn" style="flex:1" data-a="wrPub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> نشر</button><button type="button" class="btn s" data-a="wrUnp">إلغاء النشر</button></div></div>'}
+ +'<div class="card"><b>📤 نشر لأولياء الأمور (تقرير الحلقة)</b><div class="mu">يظهر جدول الحلقة لجميع الأولياء. الأهداف الجديدة تظهر لولي الطالب في تقريره الخاص فقط. راجع الملاحظات قبل النشر.</div><div class="mu" style="margin-top:6px;font-weight:700">'+pn+'</div><div class="flex" style="margin-top:8px"><button type="button" class="btn" style="flex:1" data-a="wrPub"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> نشر</button><button type="button" class="btn s" data-a="wrUnp">إلغاء النشر</button></div></div>'}
 C.wnt=el=>{S.wn=S.wn||{};const m=el.dataset.wk,o=(S.wn[m]=S.wn[m]||{});const v=el.value;if(v.trim())o[el.dataset.id]=v;else delete o[el.dataset.id];sv()};
 function wrLay(rows){const c=document.createElement("canvas").getContext("2d");c.font="24px "+CF;return rows.map(r=>{const cells=[String(r.n),r.name,r.tot+" صفحة"+(r.tot>0?"\n(جديد "+r.h+" + مراجعة "+r.r+")":""),r.evt,r.plt,r.a>0?String(r.a):"لا يوجد",r.nt||""];const L=cells.map((t,i)=>t.split("\n").flatMap(p=>wrp(c,p,WRW[i]-24)));return{cells,L,h:Math.max(72,Math.max.apply(null,L.map(l=>l.length))*36+24)}})}
 async function wrDraw(wk,rows,o){await loadFonts();const lay=wrLay(rows),W=1754,M=40,bn=o.first?170:0,hh=72,ft=o.pg?44:0,tot=M+bn+hh+lay.reduce((a,l)=>a+l.h,0)+M+ft,H=o.H||tot,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.direction="rtl";x.textBaseline="middle";
@@ -1962,11 +1975,11 @@ A.wrXl=el=>wrRun(el,(wk,rows)=>{const R=[WRH.slice()];rows.forEach(r=>R.push([r.
 A.wrImg=el=>wrRun(el,async(wk,rows)=>{const c=await wrDraw(wk,rows,{first:true});saveBlob(await blobOf(c),"halaqa-weekly-"+wk+".png");toast("تم إنشاء الصورة ✅")});
 A.wrPdf=el=>wrRun(el,async(wk,rows)=>{const pg=wrPages(rows),P=[];for(let i=0;i<pg.length;i++){const c=await wrDraw(wk,pg[i],{first:i==0,H:1240,pg:"صفحة "+(i+1)+" من "+pg.length}),b=await new Promise((r,j)=>c.toBlob(q=>q?r(q):j(new Error("jpg")),"image/jpeg",.92));P.push({b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}saveBlob(mkPdf(P),"halaqa-weekly-"+wk+".pdf");toast("تم إنشاء ملف PDF ✅")});
 A.wrPub=async()=>{const wk=wrange()[0];if(!pubReady(pubCfg())){toast("أكمل إعدادات النشر أولاً",null,4000);return}
- const rows=wrModel(wk);if(!rows.length){toast("لا يوجد طلاب");return}const nn=rows.filter(r=>r.nt).length;
- const ok=await confirmReal("نشر التقرير الأسبوعي","سيظهر لجميع أولياء الأمور (وليس لولي كل طالب فقط) جدول الأسبوع "+dlab(wk)+" – "+dlab(wrange()[1])+" كما هو عندك: "+rows.length+" طالباً بأسمائهم الكاملة، مع الحفظ والتقييم والإنجاز مقابل الخطة وأيام الغياب"+(nn?"، وكذلك "+nn+" ملاحظة كتبتها":"، (لا توجد ملاحظات مكتوبة)")+"، ويستطيعون تنزيله Excel أو PDF أو صورة. إعادة النشر تستبدل النسخة. متابعة؟","نشر",false);if(!ok)return;
+ const rows=wrModel(wk).map(({_plans,_newPlan,...r})=>_newPlan?{...r,g:0,pc:null,plt:'الأهداف في تقرير الطالب الخاص فقط'}:r);if(!rows.length){toast("لا يوجد طلاب");return}const nn=rows.filter(r=>r.nt).length;
+ const ok=await confirmReal("نشر التقرير الأسبوعي","سيظهر لجميع أولياء الأمور (وليس لولي كل طالب فقط) جدول الأسبوع "+dlab(wk)+" – "+dlab(wrange()[1])+" كما هو عندك: "+rows.length+" طالباً بأسمائهم الكاملة، مع الحفظ والتقييم وأيام الغياب (الأهداف الجديدة في تقرير الطالب الخاص فقط)"+(nn?"، وكذلك "+nn+" ملاحظة كتبتها":"، (لا توجد ملاحظات مكتوبة)")+"، ويستطيعون تنزيله Excel أو PDF أو صورة. إعادة النشر تستبدل النسخة. متابعة؟","نشر",false);if(!ok)return;
  try{await tRpc("teacher_publish_week_table",{p_week:wk,p_week_end:wrange()[1],p_rows:rows});{const a=wpGet();a[wk]={on:1,t:Date.now()};try{localStorage.setItem(WPK,JSON.stringify(a))}catch(e){}}toast("تم نشر التقرير الأسبوعي ✅");try{render()}catch(e){}}catch(e){toast(tErr(e),null,5000)}};
 A.wrUnp=async()=>{const wk=wrange()[0];{const a=wpGet();if(a[wk]){a[wk].on=0;try{localStorage.setItem(WPK,JSON.stringify(a))}catch(e){}}}try{await tRpc("teacher_unpublish_week_table",{p_week:wk});toast("أُلغي النشر");try{render()}catch(e){}}catch(e){toast(tErr(e),null,5000)}};
-const WEEKLY_SECTIONS=[["goal","الحفظ"],["follow","المتابعة"],["whatsapp","واتساب"]];
+const WEEKLY_SECTIONS=[["goal","خطة الأسبوع"],["follow","المتابعة"],["whatsapp","واتساب"]];
 function vWeekly(){if(!S.students.length)return'<div class="card empty">أضف الطلاب أولاً.</div>';const sel=ui.weeklySection||"goal";
  const sw='<div class="seg weeklyNav" role="group" aria-label="أقسام التقرير الأسبوعي">'+WEEKLY_SECTIONS.map(([id,name])=>'<button type="button" class="'+(sel===id?'on':'')+'" data-a="weeklySection" data-v="'+id+'" aria-pressed="'+(sel===id)+'" aria-controls="weeklyContent">'+name+'</button>').join("")+'</div>';
  const content=sel==="follow"?'<div class="card flex" style="justify-content:space-between"><label style="display:flex;gap:8px;align-items:center;margin:0;min-height:44px"><input type="checkbox" data-c="ws"'+(S.ws!==false?" checked":"")+"> ترتيب حسب التقييم</label><button type=\"button\" class=\"btn s\" data-a=\"wrecalc\">↺ إعادة الحساب التلقائي</button></div>"+wTable():sel==="whatsapp"?'<div class="mrW">'+wxBox()+'</div>':goalCard();
@@ -3700,8 +3713,8 @@ if(d.att==3)return{lab,st:d.ex?"غائب بعذر":"غائب",it:[],nt};
 if(d.att==1||d.att==2)return{lab,st:d.att==2?"لم يسمّع (معذور)":(d.rp?"إعادة":"لم يسمّع"),it:[],nt};
 const it=ents(d).filter(e=>e&&(e.jz||e.sur>=0)).map(pwEnt);(d.t||[]).forEach(x=>it.push({nm:exs(x),ay:"",pg:0,ty:"",ex:1}));
 return{lab,st:"سمّع",it,nt}});
-const G=goalOf(id),g=G.pg,ac=ach(id);
-return{hl:S.hl,center:S.center,name:s.name,from:dlab(a),to:dlab(b),days,hp:+wv(id,"hp")||0,rp:+wv(id,"rp")||0,g,gty:GTN[G.type],ac,pct:g>0?Math.round(ac/g*100):null,sc:wsc(id),tn:(WK(id).ach||"").trim(),ex:(s.ex||"").trim(),real:1}}
+const plans=gpActive(id),G=plans[0],g=G?.g||0,ac=G?.a||0;
+return{plans,hl:S.hl,center:S.center,name:s.name,from:dlab(a),to:dlab(b),days,hp:+wv(id,"hp")||0,rp:+wv(id,"rp")||0,g,gty:G?.n||"",ac,pct:G?.p??null,sc:wsc(id),tn:(WK(id).ach||"").trim(),ex:(s.ex||"").trim(),real:1}}
 const pwBlank=()=>({days:PW_DAYS.map(n=>({lab:n,blank:1})),blank:1});
 const pwFake=()=>({fake:1,hl:"حلقة تجريبية",center:"مركز تجريبي",name:"طالب تجريبي",from:"السبت 1/1",to:"الخميس 6/1",hp:3.5,rp:2,g:5,gty:"حفظ جديد",ac:3.5,pct:70,sc:8,tn:"ملاحظة تجريبية للمعلم.",ex:"اختبار تجريبي (وهمي)",
 days:[{lab:"السبت 1/1",st:"سمّع",it:[{nm:"البقرة",ay:"من آية 1 إلى آية 10",pg:1,ty:"حفظ جديد"}],nt:""},{lab:"الأحد 2/1",st:"سمّع",it:[{nm:"البقرة",ay:"من آية 11 إلى آية 20",pg:1.5,ty:"حفظ جديد"}],nt:""},{lab:"الإثنين 3/1",st:"لم يسمّع",it:[],nt:"سبب تجريبي"},{lab:"الثلاثاء 4/1",st:"غائب",it:[],nt:""},{lab:"الأربعاء 5/1",st:"سمّع",it:[{nm:"الفاتحة",ay:"من آية 1 إلى آية 7",pg:1,ty:"مراجعة"},{nm:"البقرة",ay:"من آية 21 إلى آية 30",pg:1,ty:"حفظ جديد"}],nt:""},{lab:"الخميس 6/1",st:"لم يسمّع (معذور)",it:[],nt:""}]});
@@ -3721,7 +3734,8 @@ D.days.forEach(y=>{const o=pwDay(y);L.push("• *"+y.lab+"* : "+(y.st=="سمّع
 const bl=D.blank,tot=(D.hp||0)+(D.rp||0);
 L.push(B,"📊 *مجموع التسميع الأسبوعي*","• الحفظ الجديد : "+(bl?"{صفحات_الحفظ}":pgf(D.hp)),"• المراجعة : "+(bl?"{صفحات_المراجعة}":pgf(D.rp)),"• الإجمالي : *"+(bl?"{الإجمالي}":pgf(tot))+"*",B);
 const G=bl?{g:"{الهدف_الأسبوعي}",a:"{المنجز}",p:"{النسبة}%"}:pwGoal(D);
-L.push("🎯 *الهدف الأسبوعي* : "+G.g,"✔️ المنجز : "+G.a+" | النسبة : "+G.p,"⭐ *تقييم الأسبوع* : "+(D.sc!=null?D.sc+" من 10":"{التقييم} من 10"),"📝 *ملاحظة المعلم* : "+phd(D.tn,"ملاحظة_المعلم"));
+if(D.plans?.length)L.push(...D.plans.map(x=>"🎯 "+gpFmt(x)));else if(D.real)L.push("🎯 لا توجد أهداف مفعّلة لهذا الأسبوع");else L.push("🎯 *الهدف الأسبوعي* : "+G.g,"✔️ المنجز : "+G.a+" | النسبة : "+G.p);
+L.push("⭐ *تقييم الأسبوع* : "+(D.sc!=null?D.sc+" من 10":"{التقييم} من 10"),"📝 *ملاحظة المعلم* : "+phd(D.tn,"ملاحظة_المعلم"));
 if(bl||D.ex)L.push("📌 *اختبار قادم* : "+phd(D.ex,"الاختبار_القادم"));
 L.push(B,T("pClose"));return L.join("\n")}
 function pwHtml(D){const e=esc,bl=D.blank,rows=D.days.map(y=>{const o=pwDay(y);let st=y.st||o.st;const what=y.none?"لم يُسجَّل":(y.blank?o.det:(y.it.length?y.it.map(x=>x.ex?x.nm:x.nm+" ("+(x.ay?x.ay:"{من_آية} إلى {إلى_آية}")+") — "+(x.ty||"{حفظ_جديد_أو_مراجعة}")).join("<br>"):""));
@@ -3731,7 +3745,7 @@ const tot=(D.hp||0)+(D.rp||0),G=bl?{g:"{الهدف_الأسبوعي}",a:"{الم
 const sr=(k,v)=>"<tr><th style=\"width:34%\">"+k+"</th><td>"+e(v)+"</td></tr>";
 return'<div class="pg">'+(D.fake?'<div class="ft" style="text-align:center;font-weight:700;background:#fff3cd">⚠️ مثال ببيانات وهمية للتوضيح فقط</div>':"")+'<h2>سجل التسميع الأسبوعي</h2><div class="sub">'+e(phd(D.center,"اسم_المركز"))+" · "+e(phd(D.hl,"اسم_الحلقة"))+'</div><div class="nmr">الطالب: '+e(phd(D.name,"اسم_الطالب"))+'</div><div style="font-size:14px;line-height:2">الأسبوع: من '+e(phd(D.from,"من_تاريخ"))+" إلى "+e(phd(D.to,"إلى_تاريخ"))+"<br>أيام الدوام: من السبت إلى الخميس، والجمعة إجازة</div>"+
 '<table><thead><tr><th style="width:18%">اليوم</th><th style="width:18%">الحالة</th><th>ما سمّعه</th><th style="width:16%">الصفحات</th></tr></thead><tbody>'+rows+"</tbody></table>"+
-'<table style="margin-top:12px"><tbody>'+sr("الحفظ الجديد",bl?"{صفحات_الحفظ}":pgf(D.hp))+sr("المراجعة",bl?"{صفحات_المراجعة}":pgf(D.rp))+sr("مجموع التسميع الأسبوعي",bl?"{الإجمالي}":pgf(tot))+sr("الهدف الأسبوعي",G.g)+sr("المنجز ونسبته",G.a+" ("+G.p+")")+sr("تقييم الأسبوع",D.sc!=null?D.sc+" من 10":"{التقييم} من 10")+sr("ملاحظة المعلم",phd(D.tn,"ملاحظة_المعلم"))+((bl||D.ex)?sr("اختبار قادم",phd(D.ex,"الاختبار_القادم")):"")+"</tbody></table>"+'<div class="ft">'+e(T("pClose"))+"</div></div>"}
+'<table style="margin-top:12px"><tbody>'+sr("الحفظ الجديد",bl?"{صفحات_الحفظ}":pgf(D.hp))+sr("المراجعة",bl?"{صفحات_المراجعة}":pgf(D.rp))+sr("مجموع التسميع الأسبوعي",bl?"{الإجمالي}":pgf(tot))+(D.plans?.length?D.plans.map(x=>sr("هدف "+x.n,x.a+" / "+x.g+" صفحة · "+x.p+"٪")).join(""):D.real?sr("الأهداف الأسبوعية","لا توجد أهداف مفعّلة"):sr("الهدف الأسبوعي",G.g)+sr("المنجز ونسبته",G.a+" ("+G.p+")"))+sr("تقييم الأسبوع",D.sc!=null?D.sc+" من 10":"{التقييم} من 10")+sr("ملاحظة المعلم",phd(D.tn,"ملاحظة_المعلم"))+((bl||D.ex)?sr("اختبار قادم",phd(D.ex,"الاختبار_القادم")):"")+"</tbody></table>"+'<div class="ft">'+e(T("pClose"))+"</div></div>"}
 function pwCard(){const R=weekRoster(),m=ui.pwm||"real";if(!R.some(x=>x.id==ui.pws))ui.pws=R[0]&&R[0].id;
 const mb=(v,l)=>'<button type="button" class="btn'+(m==v?"":" s")+'" data-a="pwm" data-v="'+v+'">'+l+"</button>";
 return weekNav()+'<div class="card"><b>📝 سجل التسميع الأسبوعي (لولي الأمر)</b><div class="mu">سجل لطالب واحد من بياناته المسجّلة. أي بيان غير مسجّل يظهر بين أقواس {} لتعبئته يدوياً، ولا يُخترع شيء.</div><label>الطالب</label><select data-c="pws">'+R.map(s=>'<option value="'+s.id+'"'+(s.id==ui.pws?" selected":"")+">"+esc(s.name)+"</option>").join("")+'</select><div class="flex" style="margin-top:8px">'+mb("real","بيانات الطالب")+mb("blank","قالب فارغ")+mb("ex","مثال وهمي")+"</div></div>"+
@@ -4154,14 +4168,14 @@ function pubHonor(a){try{const d=dOf(a);d.setHours(12,0,0,0);const off=Math.roun
  return{hf:H.hf.map(r=>({n:String(r.n||""),h:+r.s.h||0})),cm:H.cm.map(r=>({n:String(r.n||""),rate:+r.s.rate||0,t:+r.s.t||0})),top3}}catch(e){return null}}
 function pubPayload(){const[a,b]=wrange(),ks=pubDays(a,b);
  const stm={"سمّع":"heard","لم يسمّع":"not_heard","لم يسمّع (معذور)":"excused","غائب":"absent","غائب بعذر":"excused","إجازة":"off"};
- return{halaqa_name:(S.hl||"").trim()||null,center_name:(S.center||"").trim()||null,week_start:a,week_end:b,honor:honOn(a)?pubHonor(a):null,honor_ok:honOn(a),students:weekRoster().map(s=>{const D=pwData(s.id),G=goalOf(s.id);let pr=0,ab=0,ex=0;
+ return{halaqa_name:(S.hl||"").trim()||null,center_name:(S.center||"").trim()||null,week_start:a,week_end:b,honor:honOn(a)?pubHonor(a):null,honor_ok:honOn(a),students:weekRoster().map(s=>{const D=pwData(s.id),G=gpPrimary(s.id),goals=gpTargets(s.id);let pr=0,ab=0,ex=0;
   const days=[];D.days.forEach((y,i)=>{if(y.none)return;const st=stm[y.st];if(!st)return;if(st=="heard")pr++;else if(st=="absent")ab++;else if(st=="excused")ex++;
    const t=dmk(ks[i]).t, dt=t===3?"dawah":t===4?"tarbiyah":null, rr=dt?rd(ks[i],s.id):null;
    const lesson=dt?{lesson_type:dt,lesson_attendance:rr&&rr.att===3?"absent":rr&&rr.att===0&&rr.ok?"present":null}:{};
    if(dt==="tarbiyah"){const title=String(dmk(ks[i]).parentLessonTitle||"").trim().slice(0,160);if(title)lesson.lesson_title=title;}
    days.push({day_date:ks[i],status:st,...lesson,items:y.it.map(x=>x.ex?{name:x.nm,ay:null,pages:0,type:null,ex:true}:({name:x.nm,ay:x.ay||null,pages:x.pg||0,type:x.ty=="مراجعة"?"review":x.ty=="حفظ جديد"?"hifz":null})),note:y.nt||null})});
   return{app_id:String(s.id),first_name:firstName(s),group_name:s.grp||null,
-   goal_pages:G.pg>0?G.pg:null,goal_type:G.pg>0?G.type:null,achieved_pages:G.pg>0?D.ac:null,hifz_pages:D.hp,review_pages:D.rp,
+   goal_pages:G?G.g:null,goal_type:G?G.t:null,achieved_pages:G?G.a:null,plan_targets:goals,hifz_pages:D.hp,review_pages:D.rp,
    present_days:pr,absent_days:ab,excused_days:ex,rating:D.sc!=null?D.sc:null,teacher_note:D.tn||null,juz_done:Object.keys((S.jz||{})[s.id]||{}).filter(j=>S.jz[s.id][j]).map(Number).sort((x,y)=>x-y),days}})}}
 const honOn=wk=>!!((S.hon||{})[wk]);
 C.pubh=el=>{const[a]=wrange();S.hon=S.hon||{};if(el.checked)S.hon[a]=1;else delete S.hon[a];sv()};
@@ -4229,7 +4243,7 @@ async function readJsonFile(f){let t;try{t=await f.text();return parseBackup(JSO
 function mapOldIds(inc){const used=new Set(),mp={};inc.students.forEach(s=>{const l=S.students.find(x=>x.name===s.name&&!used.has(x.id));if(l){used.add(l.id);mp[s.id]=l.id}});
  if(!Object.keys(mp).length)return inc;const R=id=>mp[id]||id,j=JSON.stringify(inc);const o=JSON.parse(j);
  o.students=o.students.filter(s=>!mp[s.id]);const rk=x=>{const n={};Object.keys(x||{}).forEach(k=>n[R(k)]=x[k]);return n};
- Object.keys(o.days).forEach(k=>o.days[k]=rk(o.days[k]));o.wk=rk(o.wk);Object.keys(o.wov).forEach(k=>o.wov[k]=rk(o.wov[k]));Object.keys(o.stars).forEach(k=>o.stars[k]=R(o.stars[k]));o.sp=rk(o.sp);o.jz=rk(o.jz);Object.keys(o.gwk||{}).forEach(k=>o.gwk[k]=rk(o.gwk[k]));
+ Object.keys(o.days).forEach(k=>o.days[k]=rk(o.days[k]));o.wk=rk(o.wk);Object.keys(o.wov).forEach(k=>o.wov[k]=rk(o.wov[k]));Object.keys(o.stars).forEach(k=>o.stars[k]=R(o.stars[k]));o.sp=rk(o.sp);o.jz=rk(o.jz);Object.keys(o.gwk||{}).forEach(k=>o.gwk[k]=rk(o.gwk[k]));Object.keys(o.gwk2||{}).forEach(k=>o.gwk2[k]=rk(o.gwk2[k]));
  /* ex-students that exist locally: keep their local profile; just remap records */
  return o}
 function mergeDiff(inc){const r={ns:0,us:0,nr:0,ur:0,kr:0},ex=new Map(S.students.map(s=>[s.id,s]));
@@ -4239,7 +4253,7 @@ function mergeApply(inc){const ex=new Map(S.students.map(s=>[s.id,s]));
  inc.students.forEach(s=>{const l=ex.get(s.id);if(!l)S.students.push(clone(s));else if((s.m||0)>(l.m||0))Object.assign(l,clone(s))});
  Object.keys(inc.days).forEach(k=>Object.keys(inc.days[k]).forEach(id=>{const a=inc.days[k][id],b=rd(k,id);if(!b||(a.m||0)>(b.m||0)){(S.days[k]=S.days[k]||{})[id]=clone(a)}}));
  const fill=(a,b)=>Object.keys(b||{}).forEach(k=>{if(a[k]===undefined)a[k]=clone(b[k])});
- fill(S.wk,inc.wk);Object.keys(inc.wov||{}).forEach(w=>{S.wov[w]=S.wov[w]||{};fill(S.wov[w],inc.wov[w])});fill(S.stars,inc.stars);fill(S.sp,inc.sp);fill(S.jz,inc.jz);Object.keys(inc.gwk||{}).forEach(w=>{S.gwk[w]=S.gwk[w]||{};fill(S.gwk[w],inc.gwk[w])});fill(S.tpl,inc.tpl);Object.keys(inc.dm||{}).forEach(k=>{if(!S.dm[k])S.dm[k]=clone(inc.dm[k])})}
+ fill(S.wk,inc.wk);Object.keys(inc.wov||{}).forEach(w=>{S.wov[w]=S.wov[w]||{};fill(S.wov[w],inc.wov[w])});fill(S.stars,inc.stars);fill(S.sp,inc.sp);fill(S.jz,inc.jz);Object.keys(inc.gwk||{}).forEach(w=>{S.gwk[w]=S.gwk[w]||{};fill(S.gwk[w],inc.gwk[w])});Object.keys(inc.gwk2||{}).forEach(w=>Object.keys(inc.gwk2[w]||{}).forEach(id=>gpStore(w,id,Object.assign({},gpPair(inc.gwk2[w][id]),gpOverride(id,w)))));fill(S.tpl,inc.tpl);Object.keys(inc.dm||{}).forEach(k=>{if(!S.dm[k])S.dm[k]=clone(inc.dm[k])})}
 function undoTo(before,msg){toast(msg,()=>{S=normalize(JSON.parse(before));saveNow();render();renderHeader();applyTheme()})}
 async function importFlow(p,label){let inc=p.st;const keepPin=S.pin,keepLbk=S.lbk;
  const incM=p.kind==="old"?mapOldIds(inc):inc,d=mergeDiff(incM);
@@ -4416,6 +4430,7 @@ function syncEntries(st){const out=[],mod=+st.mod||0;const add=(kind,key,payload
  Object.keys(st.jz||{}).forEach(id=>Object.keys(st.jz[id]||{}).forEach(j=>add("item","jz|"+id+"|"+j,st.jz[id][j],mod)));
  Object.keys(st.cp||{}).forEach(id=>add("item","cp|"+id,st.cp[id],mod));
  Object.keys(st.gwk||{}).forEach(w=>Object.keys(st.gwk[w]||{}).forEach(id=>add("item","gwk|"+w+"|"+id,st.gwk[w][id],mod)));
+ Object.keys(st.gwk2||{}).forEach(w=>Object.keys(st.gwk2[w]||{}).forEach(id=>{const p=gpPair(st.gwk2[w][id]);GP_TYPES.forEach(t=>{if(Object.hasOwn(p,t))add("item","gwk2|"+w+"|"+id+"|"+t,{pages:p[t]},mod)})}));
  Object.keys(st.tpl||{}).forEach(k=>add("item","tpl|"+k,st.tpl[k],mod));
  Object.keys(st.texts||{}).forEach(k=>add("item","text|"+k,st.texts[k],mod));
  const meta={};["hl","center","logo","theme","dir","spg","alc","cc","ws","lastSort"].forEach(k=>{if(st[k]!==undefined)meta[k]=st[k]});add("item","meta",meta,mod);return out}
@@ -4453,6 +4468,7 @@ function syncApplyRecords(records){let n=0;(records||[]).forEach(r=>{if(r.device
  else if(typ==="jz"){const id=p[1],j=p[2];if(r.deleted){if(S.jz[id])delete S.jz[id][j]}else{(S.jz[id]=S.jz[id]||{})[j]=r.payload}}
  else if(typ==="cp"){if(r.deleted)delete S.cp[p[1]];else S.cp[p[1]]=r.payload||{}}
  else if(typ==="gwk"){const w=p[1],id=p.slice(2).join("|");if(r.deleted){if(S.gwk[w]){delete S.gwk[w][id];if(!Object.keys(S.gwk[w]).length)delete S.gwk[w]}}else{(S.gwk[w]=S.gwk[w]||{})[id]=r.payload||{}}}
+ else if(typ==="gwk2"){const w=p[1],t=p.at(-1),id=p.slice(2,-1).join("|");if(!id||!/^\d{4}-\d{2}-\d{2}$/.test(w)||!GP_TYPES.includes(t))return;const data=gpOverride(id,w);if(r.deleted)delete data[t];else data[t]=gpNum(r.payload?.pages);gpStore(w,id,data)}
  else if(typ==="tpl"){if(r.deleted)delete S.tpl[p.slice(1).join("|")];else S.tpl[p.slice(1).join("|")]=r.payload}
  else if(typ==="text"){if(r.deleted)delete S.texts[p.slice(1).join("|")];else S.texts[p.slice(1).join("|")]=r.payload}
  n++});
@@ -4494,8 +4510,9 @@ A.xlExp=async()=>{try{const mk=S.dt.slice(0,7),wk=wrange()[0],keys=moKeys(mk);
  Object.keys(S.days).sort().forEach(k=>S.students.forEach(s=>{if(!rec_(k,s.id))return;const d=rd(k,s.id);ents(d).forEach((e,i)=>{if(i>0&&!(e.sur>=0||e.pg||e.hf))return;rec.push([k,s.name,i==0?XAT[d.att]||XAT[0]:"",i+1,e.jz?jzName(e.jz):e.sur>=0?SUR[e.sur]:"",XHF[e.hf||0],e.pg||"",e.fa||"",e.ta||"",i==0&&d.sc!=null&&d.sc!==""?+d.sc:"",i==0?d.nt||"":""])})}));
  const js=JSON.stringify(bkObj()),ch=[["halaqa-json-v3",new Date().toISOString()]];for(let i=0;i<js.length;i+=30000)ch.push([js.slice(i,i+30000)]);
  const gw=[["أسبوع (تاريخ بدايته)","الطالب","الصفحات","النوع"]];Object.keys(S.gwk||{}).sort().forEach(w=>Object.keys(S.gwk[w]).forEach(id=>{const g=gNorm(S.gwk[w][id]);if(stu_(id))gw.push([w,stu_(id).name,g.pg,GTN[g.type]])}));
+ const gw2=[["أسبوع (تاريخ بدايته)","الطالب","هدف حفظ جديد","هدف مراجعة"]];Object.keys(S.gwk2||{}).sort().forEach(w=>Object.keys(S.gwk2[w]).forEach(id=>{const p=gpOverride(id,w),st=stu_(id);if(st)gw2.push([w,st.name,p.hifz??"",p.review??""])}));
  const tp=[["القالب","النص"]];Object.keys(S.tpl||{}).forEach(k=>{if(S.tpl[k]!=null)tp.push([k,S.tpl[k]])});
- const b=XL.xlsx([{name:"الطلاب",rows:stu,w:[22,18,14,12,12,12,14,14,26,22]},{name:"السجلات",rows:rec,w:[12,22,10,8,16,10,9,8,8,9,30]},{name:"أهداف الأسابيع",rows:gw,w:[18,22,10,12]},{name:"القوالب",rows:tp,w:[10,60]},{name:"_data",rows:ch,w:[40]}]);
+ const b=XL.xlsx([{name:"الطلاب",rows:stu,w:[22,18,14,12,12,12,14,14,26,22]},{name:"السجلات",rows:rec,w:[12,22,10,8,16,10,9,8,8,9,30]},{name:"أهداف الأسابيع",rows:gw,w:[18,22,10,12]},{name:"حفظ ومراجعة الأسبوع",rows:gw2,w:[18,22,18,18]},{name:"القوالب",rows:tp,w:[10,60]},{name:"_data",rows:ch,w:[40]}]);
  saveBlob(b,"halaqa-data-"+todayK()+".xlsx");toast("تم إنشاء ملف Excel ✅")}catch(e){say("تعذّر التصدير","تعذّر إنشاء ملف Excel. احفظ نسخة JSON من الإعدادات بدلاً منه.")}};
 const rec_=(k,id)=>rec(k,id);
 const stu_=id=>S.students.find(s=>s.id===id);
@@ -4508,16 +4525,17 @@ A.xlImp=async()=>{const W=await readX();if(!W)return;const sh=W["الطلاب"],
  const newN=[],gr=[],recs={};let bad=0;const has=n=>S.students.some(s=>s.name===n);
  (sh||[]).slice(1).forEach(r=>{const n=String(r[0]||"").trim();if(!n)return;if(!has(n)&&!newN.includes(n))newN.push(n);gr.push([n,String(r[1]||"").trim(),num(r[2]),String(r[9]||"").trim()])});
  const gwI=((W["أهداف الأسابيع"]||[]).slice(1)).map(r=>({w:dnum(r[0]),n:String(r[1]||"").trim(),pg:num(r[2]),ty:gtype(r[3])})).filter(o=>o.w&&o.n),tpI=((W["القوالب"]||[]).slice(1)).filter(r=>TKEYS.includes(String(r[0]||"").trim())&&r[1]!=null&&r[1]!=="");
- gwI.forEach(o=>{if(!has(o.n)&&!newN.includes(o.n))newN.push(o.n)});
+ const gw2I=((W["حفظ ومراجعة الأسبوع"]||[]).slice(1)).map(r=>({w:dnum(r[0]),n:String(r[1]||"").trim(),p:Object.fromEntries(GP_TYPES.flatMap((t,i)=>r[i+2]==null||r[i+2]===""?[]:[[t,gpNum(r[i+2])]]))})).filter(o=>o.w&&o.n&&Object.keys(o.p).length);
+ gwI.concat(gw2I).forEach(o=>{if(!has(o.n)&&!newN.includes(o.n))newN.push(o.n)});
  (rc||[]).slice(1).forEach(r=>{const k=dnum(r[0]),n=String(r[1]||"").trim();if(!k||!n){if(r.length&&(r[0]||r[1]))bad++;return}const s=nz(r[4]||""),si=s?SI[s]:-1;let jzv=0;if(s&&si==null){const zi=JZR.findIndex(z=>nz(z.n)===s);if(zi>=0)jzv=JZR[zi].j}if(s&&si==null&&!jzv){bad++;return}
   const hi=XHF.indexOf(String(r[5]||"").trim());(recs[k+"|"+n]=recs[k+"|"+n]||{k,n,E:[]}).E.push({i:num(r[3])||1,att:r[2]===""||r[2]==null?null:AI[nz(r[2])],sur:si==null?-1:si,jz:jzv||undefined,hf:hi>0?hi:0,pg:num(r[6]),fa:num(r[7]),ta:num(r[8]),sc:r[9],nt:r[10]})});
  Object.values(recs).forEach(o=>{if(!has(o.n)&&!newN.includes(o.n))newN.push(o.n)});const nr=Object.keys(recs).length;
- if(!nr&&!gr.length&&!gwI.length&&!tpI.length){say("لا بيانات","الملف لا يحتوي بيانات صالحة.");return}
- const ok=await confirmReal("استيراد بالدمج","• "+newN.length+" طالب جديد<br>• "+nr+ " يوم/طالب سيُكتب أو يُحدَّث"+(gwI.length?"<br>• "+gwI.length+" هدف أسبوعي مخصص":"")+(tpI.length?"<br>• "+tpI.length+" قالب نص سيُطبَّق":"")+(bad?"<br>• "+bad+" صف تم تجاهله (تاريخ أو سورة غير مفهومة)":"")+"<br>لن يُحذف أي شيء غير مذكور في الملف، ويمكنك التراجع بعده.","استيراد");if(!ok)return;
+ if(!nr&&!gr.length&&!gwI.length&&!gw2I.length&&!tpI.length){say("لا بيانات","الملف لا يحتوي بيانات صالحة.");return}
+ const ok=await confirmReal("استيراد بالدمج","• "+newN.length+" طالب جديد<br>• "+nr+ " يوم/طالب سيُكتب أو يُحدَّث"+(gwI.length+gw2I.length?"<br>• "+(gwI.length+gw2I.length)+" خطة أسبوعية مخصصة":"")+(tpI.length?"<br>• "+tpI.length+" قالب نص سيُطبَّق":"")+(bad?"<br>• "+bad+" صف تم تجاهله (تاريخ أو سورة غير مفهومة)":"")+"<br>لن يُحذف أي شيء غير مذكور في الملف، ويمكنك التراجع بعده.","استيراد");if(!ok)return;
  await snapNow();const before=JSON.stringify(S);
  newN.forEach(n=>S.students.push({id:uid(),name:n,grp:"",goal:gNorm(0),arch:false,ex:"",m:Date.now()}));const byN=n=>S.students.find(s=>s.name===n&&!s.arch)||S.students.find(s=>s.name===n);
  gr.forEach(([n,g,gl,ty])=>{const s=byN(n);if(!s)return;if(g)s.grp=g;const o=gNorm(s.goal);if(gl>0)o.pg=gl;if(ty)o.type=gtype(ty);s.goal=o;s.m=Date.now()});
- gwI.forEach(o=>{const s=byN(o.n);if(!s)return;(S.gwk[o.w]=S.gwk[o.w]||{})[s.id]={pg:o.pg,type:o.ty}});tpI.forEach(r=>{S.tpl[String(r[0]).trim()]=String(r[1])});
+ gwI.forEach(o=>{const s=byN(o.n);if(!s)return;(S.gwk[o.w]=S.gwk[o.w]||{})[s.id]={pg:o.pg,type:o.ty}});gw2I.forEach(o=>{const st=byN(o.n);if(st)gpStore(o.w,st.id,Object.assign({},gpOverride(st.id,o.w),o.p))});tpI.forEach(r=>{S.tpl[String(r[0]).trim()]=String(r[1])});
  Object.values(recs).forEach(o=>{const s=byN(o.n);if(!s)return;o.E.sort((a,b)=>a.i-b.i);const d=ED(s.id,o.k),f=o.E[0];if(f.att!=null&&f.att!==undefined)d.att=f.att;
   const put=(t,e)=>{if(e.sur>=0){t.sur=e.sur;t.hf=e.hf}if(e.jz){t.jz=e.jz;t.hf=2}if(e.pg>0)t.pg=e.pg;if(e.fa)t.fa=e.fa;if(e.ta)t.ta=e.ta};put(d,f);
   if(!(f.sc===""||f.sc==null))d.sc=Math.min(10,Math.max(0,+f.sc||0));if(f.nt!=null&&String(f.nt)!=="")d.nt=String(f.nt);const X=o.E.slice(1);if(X.length){d.x=d.x||[];X.forEach((e,i)=>{d.x[i]=d.x[i]||{};put(d.x[i],e)})}});
