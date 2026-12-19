@@ -988,11 +988,14 @@ function postsH(){return'<div id="pst">'+postsInner()+"</div>"}
 function pstPaint(){const e=document.getElementById("pst");if(e)e.innerHTML=postsInner()}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a^=ps]");if(!b)return;const a=b.dataset.a;if(a=="psOpen"){PST.open=PST.open==b.dataset.id?null:b.dataset.id;pstPaint()}else if(a=="psPrev"){PST.prev=!PST.prev;pstPaint()}else if(a=="psMore"){PST.ex[b.dataset.id]=!PST.ex[b.dataset.id];pstPaint()}else if(a=="psZoom"){const p=PST.items.find(x=>x.id==b.dataset.id);if(!p||!p.image)return;const d=document.createElement("div");d.className="pstz";d.innerHTML='<img src="'+esc(p.image)+'" alt="صورة الإعلان"><span>اضغط للإغلاق</span>';d.onclick=()=>d.remove();document.body.appendChild(d)}});
 function chSeen(m){const pr=CHP.peer;if(!pr||new Date(m.created_at)>new Date(pr))return'<small class="chsn">✓ أُرسلت</small>';let last=null;CHP.items.forEach(x=>{if(x.from=="parent"&&!x.pending&&new Date(x.created_at)<=new Date(pr))last=x});return'<small class="chsn on">✓✓ شاهدها المعلم'+(last&&last.id===m.id?" "+chWhen(pr):"")+'</small>'}
-(()=>{const s=document.createElement("style");s.textContent='.p-cert-file{display:grid;gap:6px;min-width:165px}.p-cert-file small{margin:0}.p-cert-file button{width:100%;margin:4px 0}';document.head.appendChild(s)})();
+(()=>{const s=document.createElement("style");s.textContent='.p-cert-file{display:grid;gap:6px;min-width:165px}.p-cert-file small{margin:0}.p-cert-file button{width:100%;margin:4px 0}.p-exr-file{border-inline-start:2px solid currentColor;padding-inline-start:10px}.p-exr-file strong{margin-top:2px}';document.head.appendChild(s)})();
 const cpEndpoint=op=>URL_+"/functions/v1/halaqa-cert-v1/parent/"+op;
-// Typed online certificate metadata stays in memory and is never put in parent_chat_list's cache.
+// Typed online attachment metadata stays in memory and is never put in parent_chat_list's cache.
 const CPD={map:new Map(),key:null,ids:'',at:0,seq:0};
 const cpUUID=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+const cpTitle=m=>m.kind==='exam_result'?'نتيجة اختبار الحفظ':'شهادة حفظ القرآن';
+const cpSummary=x=>x&&typeof x.student==='string'&&x.student.trim()&&x.student.length<=250&&typeof x.title==='string'&&x.title.length<=180&&typeof x.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&[x.score,x.threshold].every(y=>typeof y==='number'&&Number.isFinite(y)&&y>=0&&y<=100);
+const cpAr=n=>String(n).replace('.', '٫').replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function cpReset(){const changed=CPD.map.size>0;CPD.key=null;CPD.ids='';CPD.at=0;CPD.seq++;CPD.map.clear();return changed}
 async function cpFetch(token,op,data){
  if(!token||TOKEN!==token||navigator.onLine===false)throw Error('unavailable');
@@ -1002,18 +1005,22 @@ async function cpFetch(token,op,data){
 async function cpLoad(items){
  const token=TOKEN;if(!token||navigator.onLine===false||CHP.blocked)return cpReset();
  if(CPD.key!==token)cpReset();
- const ids=items.filter(m=>m.from==='teacher'&&m.body==='شهادة حفظ القرآن'&&cpUUID(m.id)).map(m=>m.id).slice(-60),signature=ids.join(',');
+ const ids=items.filter(m=>m.from==='teacher'&&['شهادة حفظ القرآن','نتيجة اختبار الحفظ'].includes(m.body)&&cpUUID(m.id)).map(m=>m.id).slice(-60),signature=ids.join(',');
  if(!ids.length)return cpReset();
  if(signature===CPD.ids&&Date.now()-CPD.at<30000)return false;
  const seq=++CPD.seq;
  try{const r=await cpFetch(token,'metadata',{messages:ids}),obj=await r.json();
   if(TOKEN!==token||CHP.items!==items||seq!==CPD.seq||CHP.blocked)return false;
-  const accepted=new Set(ids),next=new Map((obj.items||[]).filter(m=>accepted.has(m.message)&&cpUUID(m.id)&&['png','pdf'].includes(m.format)).map(m=>[m.message,m]));
+  const accepted=new Map(items.filter(m=>ids.includes(m.id)).map(m=>[m.id,m.body])),next=new Map((obj.items||[]).filter(m=>accepted.get(m.message)===cpTitle(m)&&cpUUID(m.id)&&(['png','pdf'].includes(m.format))&&(m.kind==='exam_result'?m.format==='pdf'&&cpSummary(m.summary):m.kind==null||m.kind==='certificate')).map(m=>[m.message,m]));
   const changed=JSON.stringify([...CPD.map])!==JSON.stringify([...next]);CPD.map=next;CPD.key=token;CPD.ids=signature;CPD.at=Date.now();return changed;
  }catch(_){return seq===CPD.seq&&cpReset()}
 }
 function cpCard(m){
  const c=TOKEN===CPD.key&&m.from==='teacher'&&navigator.onLine!==false&&!CHP.blocked?CPD.map.get(m.id):null;if(!c)return '';
+ if(c.kind==='exam_result'){
+  const q=c.summary,ok=q.score>=q.threshold;
+  return '<div class="p-cert-file p-exr-file" dir="rtl"><b>نتيجة اختبار الحفظ</b><span>'+esc(q.student)+'</span><small>'+esc(q.title)+' · <bdi>'+esc(q.day)+'</bdi></small><strong><bdi>'+cpAr(q.score)+'٪</bdi> · '+(ok?'اجتاز':'لم يجتز')+'</strong><button type="button" class="btn s" data-cert-msg="'+esc(m.id)+'">تنزيل النتيجة (PDF)</button></div>';
+ }
  return '<div class="p-cert-file"><b>شهادة حفظ القرآن</b><small>'+c.format.toUpperCase()+' · من المحفّظ</small><button type="button" class="btn s" data-cert-msg="'+esc(m.id)+'">تنزيل الشهادة ('+c.format.toUpperCase()+')</button></div>';
 }
 document.addEventListener('click',async e=>{
@@ -1022,8 +1029,8 @@ document.addEventListener('click',async e=>{
  b.disabled=true;try{
   const r=await cpFetch(token,'file',{id:c.id}),blob=await r.blob();
   if(TOKEN!==token||CPD.map.get(msg)?.id!==c.id||CHP.blocked||!b.isConnected||blob.size<9||blob.size>3000000||blob.type!==(c.format==='pdf'?'application/pdf':'image/png'))throw Error('unavailable');
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='شهادة الحفظ.'+c.format;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
- }catch(_){cpReset();chPaint(false);toast('لم تُفتح الشهادة. تحقق من الاتصال أو اطلب من المحفّظ مراجعة الرابط.')}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(c.kind==='exam_result'?'نتيجة اختبار الحفظ.':'شهادة الحفظ.')+c.format;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ }catch(_){cpReset();chPaint(false);toast(c.kind==='exam_result'?'لم تُفتح النتيجة. تحقق من الاتصال أو اطلب من المحفّظ مراجعة الرابط.':'لم تُفتح الشهادة. تحقق من الاتصال أو اطلب من المحفّظ مراجعة الرابط.')}
  finally{b.disabled=false}
 });
 window.addEventListener('offline',()=>{if(cpReset())chPaint(false)});
