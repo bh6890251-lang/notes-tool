@@ -2039,7 +2039,7 @@ A.mrUnp=async()=>{const mk=mrKey();{const a=apGet();if(a[mk]){a[mk].on=0;apPut(a
 C.mo=el=>{S.mo=el.value||null;sv();render()};
 
 /* ---- exams calculator ---- */
-(()=>{const st=document.createElement('style');st.textContent='.exs-assess{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:10px 0}.exs-assess button[aria-pressed="true"]{border-color:var(--g);font-weight:700}.exs-missing{text-align:center;margin:6px 0}.exs-external{margin-top:8px}.exs-parts{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:8px 0}.exs-parts label{display:inline-flex;align-items:center;gap:5px;padding:4px 8px}.exs-parts input{width:auto;margin:0}.exs-parts p{margin:4px 0}';document.head.appendChild(st)})();
+(()=>{const st=document.createElement('style');st.textContent='.exs-assess{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:10px 0}.exs-assess button[aria-pressed="true"]{border-color:var(--g);font-weight:700}.exs-missing{text-align:center;margin:6px 0}.exs-external{margin-top:8px}.exs-parts{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:8px 0}.exs-parts label{display:inline-flex;align-items:center;gap:5px;padding:4px 8px}.exs-parts input{width:auto;margin:0}.exs-parts p{margin:4px 0}.exc-cover{border:1px solid var(--bd);border-inline-start:4px solid var(--g);border-radius:12px;padding:9px;margin:9px 0;font-size:.9rem;line-height:1.6}.exc-cover p{margin:4px 0}.exc-cover p:last-child{margin-bottom:0}.exc-cover summary{cursor:pointer;font-weight:700;padding:2px 0}';document.head.appendChild(st)})();
 /* Exam prompts (Original only). Separate from calculator results, sync and persistence. */
 const EXGEN={open:false,count:4,min:2,max:5,scope:"",deck:[],at:0,shown:0,ran:false,err:false,data:null,link:"",repeat:false,keyShown:false,repeatOpen:null,modeReason:"",drawMax:0};
 function exgData(){
@@ -2249,7 +2249,7 @@ A.exmApply=el=>{
  const type=+el.dataset.i, category=CC_().types[type];
  if(!EXMARK.active||!category)return;
  const keys=[...EXMARK.pick];if(!keys.length||!keys.every(exmVisibleKey))return;
- exsBegin();const q=exsQ();if(!q)return;const group={cat:category,q,keys,id:++EXMARK.serial};EXMARK.groups.push(group);EXASSESS.done.add(q);
+ exsBegin();const q=exsQ();if(!q)return;const group={cat:category,q,keys,id:++EXMARK.serial};EXMARK.groups.push(group);exsAccept(q);
  exmCancelSelection();EXMARK.message=`أُضيف خصم واحد (${category.n}) واعتُمد السؤال.`;exbShowUndo(group);
  cu();exmRepaintCard();exmRepaintDeckSettings();
 };
@@ -2276,8 +2276,8 @@ A.exmUndo=()=>{
  cu();const focus=EXMARK.groups.length?'[data-a=exmUndo]':'[data-a=exmToggle]';exmRepaintCard(focus);exmRepaintDeckSettings();
 };
 function exmContext(){const q=cs();return JSON.stringify([act()[q.st]?.id||'',q.dt||S.dt,exgSig()])}
-const EXASSESS={key:null,started:false,done:new Set(),manual:new Map(),approved:null,busy:false,drawWarning:''};
-function exsReset(){EXASSESS.started=false;EXASSESS.done.clear();EXASSESS.manual.clear();EXASSESS.approved=null;EXASSESS.drawWarning=''}
+const EXASSESS={key:null,started:false,done:new Set(),locations:new Map(),manual:new Map(),approved:null,busy:false,drawWarning:''};
+function exsReset(){EXASSESS.started=false;EXASSESS.done.clear();EXASSESS.locations.clear();EXASSESS.manual.clear();EXASSESS.approved=null;EXASSESS.drawWarning=''}
 function exsDraft(){return EXASSESS.started||EXASSESS.done.size>0||EXMARK.groups.length>0||EXMARK.pick.size>0||Object.values(cs().c).some(n=>n>0)}
 function exsQ(){return EXGEN.deck[EXGEN.at]||null}
 function exsCounts(q){if(!q)return cs().c;let c=EXASSESS.manual.get(q);if(!c){c={};EXASSESS.manual.set(q,c)}return c}
@@ -2289,6 +2289,8 @@ function exmSync(){
 }
 function exsMissing(){return EXGEN.deck.flatMap((q,i)=>EXASSESS.done.has(q)?[]:[i+1])}
 function exsBegin(){EXASSESS.started=true;EXASSESS.approved=null}
+function exsAccept(q){EXASSESS.done.add(q);EXASSESS.locations.set(q,q.kind==='repeat'?exrCurrent()?.position??null:q.start)}
+function exsUnaccept(q){EXASSESS.done.delete(q);EXASSESS.locations.delete(q)}
 function exsButton(q){
  const done=EXASSESS.done.has(q);return `<div class="exs-assess">${exgButton('exsAssess',done?'✓ معتمد':'اعتمد السؤال',`aria-pressed="${done}" aria-label="${done?'إلغاء اعتماد السؤال':'اعتماد السؤال'}"`)}<small class="mu" role="status">${done?'تم اعتماد هذا السؤال · اضغط لإلغاء اعتماده.':'لم يُعتمد بعد. يمكنك اعتماده أو تسجيل خطأ أو تنبيه عليه.'}</small></div>`;
 }
@@ -2296,9 +2298,9 @@ A.exsAssess=()=>{
  const q=EXGEN.deck[EXGEN.at],key=EXASSESS.key;exmSync();if(EXASSESS.busy||!q||key!==EXASSESS.key)return;
  if(EXMARK.pick.size){toast('طبّق خصم التحديد الحالي أو ألغِه أولاً.');return}
  const redraw=()=>{cu();exmRepaintDeckSettings();exgRenderCard('exsAssess')};
- if(!EXASSESS.done.has(q)){exsBegin();EXASSESS.done.add(q);redraw();return}
+ if(!EXASSESS.done.has(q)){exsBegin();exsAccept(q);redraw();return}
  const hasMarks=EXMARK.groups.some(m=>m.q===q)||Object.values(exsCounts(q)).some(x=>x>0);
- const revoke=()=>{if(exsQ()!==q)return;EXASSESS.done.delete(q);redraw()};
+ const revoke=()=>{if(exsQ()!==q)return;exsUnaccept(q);redraw()};
  if(!hasMarks){revoke();return}
  return exsDiscard('إلغاء اعتماد السؤال؟','سيُستبعد السؤال وخصوماته من النتيجة ومن الدفعة التالية. ما دام في هذه الدفعة يمكنك اعتماده مجددًا.','إلغاء الاعتماد',revoke);
 };
@@ -2408,12 +2410,103 @@ function exrOrdCapacity(d,f,e,min,max){
   take(hi);return n;
  };
 }
-function exrPlan(d,f,e,count,min,max,link,repeat,rng=Math.random){
+// Each selected category is a contiguous run of possible question starts.
+// The ordered interval DP maximizes distinct still-unassessed starts for the chosen count.
+function excDraw(d,f,e,count,min,max,rng,blocks,cov){
+ const size=e-f+1,eligible=Array.from({length:size},()=>[]),cap=new Uint16Array(size+1);
+ const units=new Uint8Array(size),filter=cov.wanted;
+ for(let i=f;i<=e;i++)units[i-f]=cov.unit(i);
+ for(let i=e;i>=f;i--){
+  const a=i-f,lo=d.lo[i];cap[a]=cap[a+1];
+  for(let j=i;j<=e;j++){
+   const hi=d.hi[j],len=hi-lo+1;
+   if(len>max||exrBlocked(blocks,lo,hi))break;
+   if(len<min||i===0&&j===0)continue;
+   const next=exgFirstAfter(d.lo,hi,j+1,e+1)-f;
+   eligible[a].push({start:i,end:j,lo,hi,next:next+f});cap[a]=Math.max(cap[a],1+cap[next]);
+  }
+ }
+ const n=Math.min(count,cap[0]);if(!n)return [];
+ const stride=(n+1)*2,values=new Int16Array((size+1)*stride);values.fill(-1);
+ const get=(a,k,used)=>values[a*stride+k*2+(used?1:0)];
+ for(let a=size;a>=0;a--){
+  values[a*stride]=values[a*stride+1]=0;if(a===size)continue;
+  const unit=units[a],want=filter.has(unit);
+  for(let k=1;k<=n&&k<=cap[a];k++)for(let used=0;used<=1;used++){
+   let best=get(a+1,k,used&&units[a+1]===unit);
+   for(const c of eligible[a]){
+    const b=c.next-f,x=get(b,k-1,units[b]===unit&&(used||want));
+    if(x>=0)best=Math.max(best,x+(want&&!used?1:0));
+   }
+   values[a*stride+k*2+used]=best;
+  }
+ }
+ const deck=[],width=d.hi[e]-d.lo[f]+1;let from=0,used=false;
+ for(let k=n;k>0;k--){
+  const goal=get(from,k,used),aim=d.lo[f]+width/n*(n-k+.5+(rng()-.5)*.36);
+  let best=null,quality=Infinity;
+  for(let a=from;a<size&&cap[a]>=k;a++){
+   const unit=units[a],here=used&&units[from]===unit,want=filter.has(unit);
+   for(const c of eligible[a]){
+    const b=c.next-f,nextUsed=units[b]===unit&&(here||want),rest=get(b,k-1,nextUsed);
+    if(rest<0||rest+(want&&!here?1:0)!==goal)continue;
+    const q=Math.abs((c.lo+c.hi)/2-aim)+(max-(c.hi-c.lo+1))*1.15+rng()*.2;
+    if(q<quality){best={c,b,nextUsed};quality=q}
+   }
+  }
+  if(!best)throw Error('Coverage draw invariant');
+  deck.push(best.c);from=best.b;used=best.nextUsed;
+ }
+ return deck;
+}
+function excScope(d,q=cs()){
+ if(!d||q.ty===0)return null;const r=exgRange(d,q);if(!r)return null;
+ const grouped=q.ty===2&&q.f!==q.e;
+ const unit=grouped?i=>exrJuz(d,i):i=>d.text[i].s;
+ const ids=Array.from({length:unit(r[1])-unit(r[0])+1},(_,i)=>unit(r[0])+i);
+ const label=grouped?u=>'الجزء '+exgArabic(u):u=>'سورة '+SUR[u-1];
+ return {unit,ids,label,grouped,r};
+}
+function excQUnit(c,q,position=null){
+ if(q.kind!=='repeat')return c.unit(q.start);
+ if(Number.isInteger(position)&&q.positions.includes(position))return c.unit(position);
+ const a=new Set(q.positions.map(c.unit));return a.size===1?[...a][0]:0;
+}
+function excCurrent(d=EXGEN.data){
+ const c=excScope(d);if(!c)return null;
+ const covered=new Set();let unknown=0;
+ for(const q of EXASSESS.done){const u=excQUnit(c,q,EXASSESS.locations.get(q));if(u)covered.add(u);else unknown++}
+ return {...c,covered,unknown,wanted:new Set(c.ids.filter(u=>!covered.has(u)))};
+}
+function excText(list){return list.join('، ')}
+function excUnavailable(d,c){
+ const remaining=new Set(c.wanted),[f,e]=c.r,min=EXGEN.min,max=EXGEN.max;
+ for(let i=f;remaining.size&&i<=e;i++){
+  const u=c.unit(i);if(!remaining.has(u))continue;
+  let end=exgFirstAfter(d.hi,d.lo[i]+min-2,i,e+1);if(i===0&&end===0)end++;
+  if(end<=e&&d.hi[end]-d.lo[i]+1<=max)remaining.delete(u);
+ }
+ return c.ids.filter(u=>remaining.has(u)).map(c.label);
+}
+function excStatus(review=false){
+ const c=excCurrent(),d=EXGEN.data;if(!c||!d||(!EXGEN.deck.length&&!EXASSESS.done.size))return '';
+ const n=exgArabic,label=c.grouped?'الأجزاء':'السور',missing=[...c.wanted].map(c.label),covered=c.ids.filter(u=>c.covered.has(u)).map(c.label);
+ const offers=new Set(EXGEN.deck.map(q=>excQUnit(c,q)).filter(Boolean));
+ const line=(title,x)=>!x.length?'':x.length>5?`<details><summary>عرض ${title} (${n(x.length)})</summary><p>${esc(excText(x))}.</p></details>`:`<p><b>${title}:</b> ${esc(excText(x))}.</p>`;
+ return `<div class="exc-cover" ${review?'':'role="status"'}><b>${review?'تغطية التسميع في هذه الجلسة':'تغطية الأسئلة المعتمدة'}: ${n(covered.length)} من أصل ${n(c.ids.length)} (${label}).</b>${line('سُمّع من',covered)}${line('السور أو الأجزاء التي بقيت بلا سؤال معتمد',missing)}${c.unknown?`<p>أسئلة متشابهات معتمدة بلا موضع محدد: ${n(c.unknown)}. لم تُحسب ضمن تغطية سورة أو جزء بعينه.</p>`:''}${!review?line('بدايات مقترحة في الدفعة الحالية',c.ids.filter(u=>offers.has(u)).map(c.label))+line('لا يبدأ فيها مقطع عادي بالطول الحالي. جرّب تخفيف الحد الأدنى أو تعديل الطول',excUnavailable(d,c)):''}${missing.length?(EXASSESS.done.size?'<p>يمكنك متابعة التسميع لتغطية الباقي، أو حفظ العلامة كاختبار عيّنة. التغطية ليست إتمامًا للحفظ.</p>':'<p>لا يُحسب أي سؤال في التغطية قبل اعتماده.</p>'):'<p>هناك سؤال معتمد من كل نطاق مطلوب. هذا لا يعني إتمام حفظه.</p>'}</div>`;
+}
+function exrPlan(d,f,e,count,min,max,link,repeat,rng=Math.random,cov=null){
+ const draw=(n,blocks,special=[])=>{
+  if(!cov?.wanted.size)return exgDraw(d,f,e,n,min,max,rng,blocks);
+  const wanted=new Set(cov.wanted);for(const c of special)if(c)wanted.delete(excQUnit(cov,c));
+  return wanted.size?excDraw(d,f,e,n,min,max,rng,blocks||[],{...cov,wanted}):exgDraw(d,f,e,n,min,max,rng,blocks);
+ };
  const k=(link?1:0)+(repeat?1:0);
- if(!k)return {deck:exgDraw(d,f,e,count,min,max,rng)};
+ if(!k)return {deck:draw(count,[])};
  if(k>count)return {deck:[],reason:'count'};
  const l=link?exrMixed(exrLinkCandidates(d,f,e,min,max,link),rng):[null];
  const r=repeat?exrMixed(exrRepeatedCandidates(d,f,e),rng):[null];
+ if(cov?.wanted.size){const rank=q=>q&&cov.wanted.has(excQUnit(cov,q))?1:0;l.sort((a,b)=>rank(b)-rank(a));r.sort((a,b)=>rank(b)-rank(a))}
  if(!l.length||!r.length)return {deck:[],reason:!l.length&&!r.length?'both':!l.length?'link':'repeat'};
  const remaining=count-k, capacity=exrOrdCapacity(d,f,e,min,max);let best=null;
  outer:for(const a of l)for(const b of r){
@@ -2423,7 +2516,7 @@ function exrPlan(d,f,e,count,min,max,link,repeat,rng=Math.random){
   if(n===remaining)break outer;
  }
  if(!best)return {deck:[],reason:'overlap'};
- const ordinary=best.n?exgDraw(d,f,e,best.n,min,max,rng,best.blocks):[];
+ const ordinary=best.n?draw(best.n,best.blocks,[best.a,best.b]):[];
  const deck=[...ordinary,...[best.a,best.b].filter(Boolean)].sort((a,b)=>a.start-b.start);
  return {deck};
 }
@@ -2496,7 +2589,7 @@ function exrRepeatMotion(next,action){
  const run=()=>{
   if(at!==EXGEN.at||q!==EXGEN.deck[at]||exmContext()!==ctx||old!==exrCurrent())return;
   if(prior.length)EXMARK.groups=EXMARK.groups.filter(g=>!prior.includes(g));
-  if(assessed)EXASSESS.done.delete(q);if(manual)EXASSESS.manual.delete(q);
+  if(assessed)exsUnaccept(q);if(manual)EXASSESS.manual.delete(q);
   exmCancelSelection();EXGEN.repeatOpen=next?{q,p:next}:null;EXGEN.shown=next?next.start:q.start;
   EXGEN.keyShown=!next;cu();exmRepaintDeckSettings();exgRenderCard(next?'exgReveal':action);
   if(next)$('#exr-recitation')?.scrollIntoView({block:'start'});
@@ -2598,6 +2691,7 @@ function exgPanel(){
  ${exgButton('exgRun',ran?'ولّد أسئلة أخرى':'ولّد الأسئلة','','exg-run')}
  <p class="exg-note">قيّم فقط ما سمعته من الطالب. يمكنك توليد دفعة أخرى من دون فقد تقييمات الدفعات السابقة.</p>
  ${EXASSESS.drawWarning?`<p class="exg-note exg-warn" role="status">${esc(EXASSESS.drawWarning)}</p>`:''}
+ <div id="exc-status">${excStatus()}</div>
  <div class="exg-results" id="exg-results">${exgCard()}</div>
  <p class="exg-credits">النص العثماني من <a href="https://tanzil.net/" target="_blank" rel="noopener noreferrer">مشروع تنزيل (Tanzil)</a> · مواضع الأسطر والصفحات من <a href="https://github.com/quran-ws/quran-engine/releases/tag/data-v0.8.0" target="_blank" rel="noopener noreferrer">Quran.ws</a>، مقتبسة تحت <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>`;
 }
@@ -2606,7 +2700,7 @@ function exgHtml(){
 }
 function exgRefresh(focus){
  const m=$("#exg");if(!m)return;
- m.outerHTML=exgHtml();exbSync();
+ m.outerHTML=exgHtml();EXASSESS.coverHTML=excStatus();exbSync();
  if(focus)($(focus)||$("#exg [data-a=exgToggle]"))?.focus({preventScroll:true});
 }
 function exgRenderCard(action){
@@ -2627,13 +2721,14 @@ A.exgRun=()=>{
 };
 function exmDrawNew(){
  exmSync();exgScope();let result,warning='';
- try{const d=exgData(),r=exgRange(d,cs());if(!r)throw Error('Invalid exam range');result=exrPlan(d,...r,EXGEN.count,EXGEN.min,EXGEN.max,EXGEN.link,EXGEN.repeat);if(!result.deck.length)warning=EXR_REASONS[result.reason]||'لا توجد مقاطع بهذا الطول داخل النطاق. جرّب تقليل الحد الأدنى أو توسيع نطاق الاختبار.'}
+ try{const d=exgData(),r=exgRange(d,cs());if(!r)throw Error('Invalid exam range');result=exrPlan(d,...r,EXGEN.count,EXGEN.min,EXGEN.max,EXGEN.link,EXGEN.repeat,Math.random,excCurrent(d));if(!result.deck.length)warning=EXR_REASONS[result.reason]||'لا توجد مقاطع بهذا الطول داخل النطاق. جرّب تقليل الحد الأدنى أو توسيع نطاق الاختبار.'}
  catch(e){warning='تعذّر توليد الأسئلة. حدّث الصفحة وحاول مجدداً.'}
  if(warning){EXASSESS.drawWarning=warning;cu();exgRefresh('#exg [data-a=exgRun]');return}
  EXASSESS.drawWarning='';EXASSESS.approved=null;
  EXMARK.groups=EXMARK.groups.filter(m=>EXASSESS.done.has(m.q));
  for(const q of EXASSESS.manual.keys())if(!EXASSESS.done.has(q))EXASSESS.manual.delete(q);
  cs().c={};exmCancelSelection();exgClear();
+ const cov=excCurrent();if(cov?.wanted.size){const rank=q=>cov.wanted.has(excQUnit(cov,q))?1:0;result.deck.sort((a,b)=>rank(b)-rank(a))}
  Object.assign(EXGEN,{ran:true,deck:result.deck,drawMax:EXGEN.max,drawCount:EXGEN.count});EXGEN.shown=exgStart();
  EXASSESS.started=EXASSESS.done.size>0;
  cu();exgRefresh('#exg-question-label');$('#exg-question-label')?.scrollIntoView({block:'nearest'});
@@ -2657,6 +2752,7 @@ function cu(){
  if(b){b.textContent=approved?'✓ معتمد':started?'جارٍ · علامة مؤقتة':'لم يبدأ';b.className="big";b.style.fontSize="22px"}
  if(m){const missing=exsMissing();m.textContent=approved?'حُفظت النتيجة في السجل. ولّد دفعة جديدة لاختبار آخر.':!EXGEN.deck.length?'ولّد الأسئلة لتقييم اختبار هنا، أو اختر تسجيل نتيجة اختبار خارجي.':'تم تقييم '+n(EXASSESS.done.size)+' في الجلسة. '+(missing.length?'غير مقيّمة في الدفعة الحالية: '+missing.map(n).join('، ')+'.':'تم تقييم الدفعة الحالية.')+(EXASSESS.done.size&&exsPending()?' العلامة المعروضة للأسئلة المقيّمة فقط.':'');}
  if(save)save.disabled=!!approved||!EXASSESS.done.size;
+ const coverage=$("#exc-status");if(coverage){const html=excStatus();if(html!==EXASSESS.coverHTML){coverage.innerHTML=html;EXASSESS.coverHTML=html}}
 }
 function histRows(){const L=[];allKeys().slice().reverse().forEach(k=>S.students.forEach(s=>{const d=rd(k,s.id);if(d&&d.att!=3)(d.t||[]).forEach((x,j)=>{if(x.t||(x.pc!=null&&x.pc!==""))L.push([k,s,x,j])})}));return L}
 function vExams(){const c=CC_(),q=cs(),L=act();
@@ -2675,7 +2771,7 @@ C.cjz=el=>exmContextChange(el,cs().jz,+el.value,n=>{cs().jz=n});
 C.cf=el=>{const q=cs();exmContextChange(el,q.f,+el.value,n=>{q.f=n;if(q.e<q.f)q.e=q.f;render();$("#exj-first")?.focus({preventScroll:true})})};
 C.ce=el=>{const q=cs();exmContextChange(el,q.e,+el.value,n=>{q.e=n;if(q.f>q.e)q.f=q.e;render();$("#exj-last")?.focus({preventScroll:true})})};
 C.cdt=el=>exmContextChange(el,cs().dt||S.dt,el.value||S.dt,n=>{cs().dt=n});
-A.cm=el=>{exmSync();if(EXASSESS.busy)return;const q=cs(),i=+el.dataset.i;if(!CC_().types[i])return;const counts=exsCounts(exsQ()),before=counts[i]||0,next=Math.max(0,before+ +el.dataset.v);if(next===before)return;counts[i]=next;exsBegin();const active=exsQ();if(active&&next>before)EXASSESS.done.add(active);cu();exmRepaintCard();exmRepaintDeckSettings()};
+A.cm=el=>{exmSync();if(EXASSESS.busy)return;const q=cs(),i=+el.dataset.i;if(!CC_().types[i])return;const counts=exsCounts(exsQ()),before=counts[i]||0,next=Math.max(0,before+ +el.dataset.v);if(next===before)return;counts[i]=next;exsBegin();const active=exsQ();if(active&&next>before)exsAccept(active);cu();exmRepaintCard();exmRepaintDeckSettings()};
 A.crs=()=>exsDiscard('تصفير الاختبار؟','سيمحو هذا تقييمات الأسئلة والخصومات غير المحفوظة. لن يغيّر أي نتيجة في السجل.','تصفير الاختبار',()=>{cs().c={};exsReset();exmClear();cu();exmRepaintCard();exmRepaintDeckSettings()});
 A.ced=()=>{cs().ed=!cs().ed;render()};
 C.cpass=el=>{CC_().pass=+el.value||0;sv();cu()};
@@ -2698,7 +2794,8 @@ async function exsReviewAndSave(a,score,external,expected){
  const ok=score>=a.ps, s=a.student,n=exgArabic, dup=[];
  allKeys().forEach(k=>{const row=rd(k,s.id);(row?.t||[]).forEach(x=>{if((x.t||'').trim()===a.t.trim())dup.push(k+(x.pc!=null&&x.pc!==''?' ('+x.pc+'%)':''))})});
  const options=ok&&a.parts.length?`<fieldset class="exs-parts"><legend>اختياري: اعتماد أجزاء كمكتملة في خطة الحفظ</legend><p class="mu">حفظ العلامة وحدها لا يغيّر الخطة. حدّد فقط الأجزاء التي تحقّقت من إتمامها.</p>${a.parts.map(i=>`<label><input type="checkbox" data-exs-part="${i}"> الجزء ${n(i)}</label>`).join('')}</fieldset>`:'';
- const ans=await modal({title:'مراجعة النتيجة قبل الحفظ',html:exsReviewHeader(a)+`<p>العلامة: <bdi><b>${n(score)}٪</b></bdi> · ${ok?'اجتاز':'لم يجتز'}</p><p class="mu">${external?'اختبار خارجي.':'عدد الأسئلة المقيّمة عبر الدفعات: '+n(EXASSESS.done.size)+'. تُحتسب خصوماتها وحدها.'}</p>`+(dup.length?`<p class="mu">سبق تسجيل نتيجة لهذا الاختبار: ${esc(dup.join('، '))}. الحفظ يضيف نتيجة جديدة.</p>`:'')+(!external&&exsMissing().length?`<p class="mu">لم تُقيّم في الدفعة الحالية: ${exsMissing().map(n).join('، ')}. لن تؤثر في العلامة.</p>`:'')+(!external&&exsPending()?'<p class="mu">توجد خصومات على أسئلة لم تؤكّد تقييمها، ولن تُحفظ.</p>':'')+options,buttons:[{t:'احفظ النتيجة',v:true},{t:'إلغاء',v:false,c:'s'}],sticky:true,collect:m=>Array.from(m.querySelectorAll('[data-exs-part]:checked'),x=>+x.dataset.exsPart)});
+ const sample=!external&&!!excCurrent()?.wanted.size;
+ const ans=await modal({title:'مراجعة النتيجة قبل الحفظ',html:exsReviewHeader(a)+`<p>العلامة: <bdi><b>${n(score)}٪</b></bdi> · ${ok?'اجتاز':'لم يجتز'}</p><p class="mu">${external?'اختبار خارجي.':'عدد الأسئلة المقيّمة عبر الدفعات: '+n(EXASSESS.done.size)+'. تُحتسب خصوماتها وحدها.'}</p>`+(dup.length?`<p class="mu">سبق تسجيل نتيجة لهذا الاختبار: ${esc(dup.join('، '))}. الحفظ يضيف نتيجة جديدة.</p>`:'')+(!external&&exsMissing().length?`<p class="mu">لم تُقيّم في الدفعة الحالية: ${exsMissing().map(n).join('، ')}. لن تؤثر في العلامة.</p>`:'')+(!external&&exsPending()?'<p class="mu">توجد خصومات على أسئلة لم تؤكّد تقييمها، ولن تُحفظ.</p>':'')+(!external?excStatus(true):'')+options,buttons:[{t:sample?'احفظ كاختبار عيّنة':'احفظ النتيجة',v:true},{t:'إلغاء',v:false,c:'s'}],sticky:true,collect:m=>Array.from(m.querySelectorAll('[data-exs-part]:checked'),x=>+x.dataset.exsPart)});
  if(!ans?.v)return;
  if(!exsSame(a)||!expected()){toast('تغيّر الاختبار أو الطالب. راجع النتيجة من جديد.');return}
  const jl=ok?a.parts.filter(i=>ans.data.includes(i)):[],ex={t:a.t,pc:score,er:external?'':exsDeductionText(true),ps:a.ps};
