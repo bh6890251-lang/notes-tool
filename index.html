@@ -3745,9 +3745,10 @@ function pubSave(o){try{const before=exvObserved();localStorage.setItem(PUBKEY,J
 function pubUrl(v){v=(v||"").trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,"");return(/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(v)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(v))?v:null}
 function pubKeyErr(k){k=(k||"").trim();if(!k)return"";if(/^sb_secret_/.test(k))return"هذا مفتاح سري (secret) ولا يوضع هنا أبداً. استخدم المفتاح العام فقط (anon public)";const p=k.split(".");if(p.length==3){try{const j=JSON.parse(atob(p[1].replace(/-/g,"+").replace(/_/g,"/")));if(j.role&&j.role!=="anon")return"هذا المفتاح دوره ("+j.role+") وليس anon. لا يوضع هنا. استخدم anon public فقط"}catch(e){return"المفتاح غير صالح"}}else if(!/^sb_publishable_/.test(k))return"صيغة المفتاح غير معروفة. استخدم anon public key";return""}
 const pubReady=c=>!!(pubUrl(c.url)&&c.key&&!pubKeyErr(c.key)&&c.pw);
-function pubSetCard(){const c=pubCfg(),ok=pubReady(c);
+function pubSetCard(){
+ const HALREG_ENTRY='<a class="btn s" href="./teacher-access.html">حساب محفّظ جديد بالاسم فقط</a>';const c=pubCfg(),ok=pubReady(c);
  const nm=c.name&&c.pw&&c.pw!==undefined;
- return'<div class="card"><b>☁️ نشر الأسبوع لأولياء الأمور</b>'+
+ return'<div class="card"><b>☁️ نشر الأسبوع لأولياء الأمور</b>'+(!nm?HALREG_ENTRY:'')+
  (nm?'<div style="margin:10px 0">✅ مسجّل باسم: <b>'+esc(c.name)+'</b></div><div class="mu">طلابك وأولياء أمرك ظاهرين لك فقط. لتسجيل الدخول على جهاز آخر اكتب نفس الاسم وكلمة السر.</div><div style="margin-top:8px"><button type="button" class="btn s" data-a="pubLogout">تسجيل الخروج من هذا الجهاز</button></div>'+tpushBox():
  '<div class="mu">اكتب اسمك وكلمة سرك. أول مرة ينشأ حسابك، وبعدها بنفس الاسم وكلمة السر تدخل من أي جهاز. طلابك لا يراهم محفظ آخر.</div>'+
  '<label>الاسم</label><input id="pr_nm" autocomplete="username">'+
