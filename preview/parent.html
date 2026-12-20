@@ -644,7 +644,7 @@ function hasHeart(day){return mineList().some(x=>x.kind=="mashallah"&&(x.day_dat
 function myComments(day){return mineList().filter(x=>x.kind=="comment"&&(x.day_date||null)==dk(day))}
 function heartPend(day){return mineList().some(x=>x.kind=="mashallah"&&x.pending&&(x.day_date||null)==dk(day))}
 function addMine(o){const k=mk();MINE[k]=(MINE[k]||[]).concat([o])}
-const STT={heard:["سمّع","ok","✅"],not_heard:["لم يسمّع","bad","⚠️"],excused:["معذور","neu","📝"],absent:["غائب","bad","❌"],off:["إجازة","neu","🗓️"]};
+const STT={present_pending:["حاضر، التسميع غير مسجّل","neu","📌"],heard:["سمّع","ok","✅"],not_heard:["لم يسمّع","bad","⚠️"],excused:["معذور","neu","📝"],absent:["غائب","bad","❌"],off:["إجازة","neu","🗓️"]};
 function reactBox(day){
  const on=hasHeart(day),cm=myComments(day);
  return'<div class="react"><button class="heart'+(on?" on":"")+'" data-a="heart" data-d="'+esc(day||"")+'"'+(on?" disabled":"")+'>'+(on?(heartPend(day)?"❤️ محفوظة، ستُرسل عند عودة الإنترنت":"❤️ أرسلت ما شاء الله"):"🤍 ما شاء الله")+'</button><button class="btn s" data-a="cmt" data-d="'+esc(day||"")+'">💬 تعليق</button></div>'+
@@ -675,7 +675,7 @@ function dayRow(d){
   its.forEach(i=>{const rv=i.type=="review";
    var xm=i.ex||/^قدّم اختبار /.test(i.name||"");h+='<div class="itm'+(rv?" review":"")+'"><span class="ii">'+(rv?"🔁":xm?"📝":i.type=="hifz"?"📖":"📌")+'</span><div class="ib"><b>'+esc(i.name||"")+'</b><small>'+(rv?"مراجعة":xm?"اختبار":i.type=="hifz"?"حفظ جديد":"تسميع")+(i.ay?" · الآيات: "+esc(nm(i.ay)):"")+'</small></div>'+(i.pages?'<span class="pg">'+esc(pgf(i.pages))+'</span>':"")+'</div>'});
   if(!lesson&&!its.length&&d.status=="heard")h+='<div class="mu">لا توجد تفاصيل لهذا اليوم.</div>';
-  if(!lesson&&!its.length&&d.status!="heard")h+='<div class="mu">لا يوجد تسميع في هذا اليوم.</div>';
+  if(!lesson&&!its.length&&d.status!=="heard"&&d.status!=="present_pending")h+='<div class="mu">لا يوجد تسميع في هذا اليوم.</div>';
   if(d.note)h+='<div class="note">📝 '+esc(d.note)+'</div>';
   h+=reactBox(d.day_date)+'</div>'}
  return h+'</div>'}
@@ -862,7 +862,7 @@ async function monthFromWeeks(mon,sid){
   if(w>=ms&&w<=me){g+=+r.goal_pages||0;a+=+r.achieved_pages||0;if(r.rating!=null)rt.push(+r.rating)}
   (r.days||[]).forEach(d=>{if(d.day_date<ms||d.day_date>me)return;
    (d.items||[]).forEach(i=>{const p=+i.pages||0;if(i.type=="review")T.review+=p;else if(i.type=="hifz")T.hifz+=p});
-   if(d.status=="heard")T.present++;else if(d.status=="absent")T.absent++;else if(d.status=="excused"||d.status=="not_heard")T.excused++})}
+   if(d.status=="heard"||d.status=="present_pending")T.present++;else if(d.status=="absent")T.absent++;else if(d.status=="excused"||d.status=="not_heard")T.excused++})}
  return Object.assign({ok:true,month:mon,totals:T,goal_pages:g,achieved_pages:a,ratings:rt,juz_done:null,local:true},info)}
 async function getMonth(sid,mon){const k=sid+":"+mon;if(MD[k])return MD[k];
  if(nf("parent_monthly")){MD[k]=await monthFromWeeks(mon,sid);return MD[k]}
