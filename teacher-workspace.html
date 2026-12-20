@@ -1268,7 +1268,7 @@ function wex(id){const o=[];wkd().forEach(k=>{const d=rd(k,id);if(d&&d.att!=3)(d
 function wrs(id){const m={},jz=[];wkd().forEach(k=>{const d=rd(k,id);if(d&&d.att==0)ents(d).forEach(e=>{if(e.hf!=2)return;if(e.jz)jz.push(jzName(e.jz));else if(e.sur>=0)m[e.sur]=(m[e.sur]||0)+(e.pg?e.pg:epg(e))})});return Object.keys(m).map(Number).map(k=>"سورة "+SUR[k]+(m[k]?" ("+pgf(m[k])+")":"")).concat(jz).join(" + ")}
 const wrv=id=>[wex(id),wrs(id)].filter(Boolean)
 function weekRoster(){return roster(wkd())}
-function ranked(){return weekRoster().map((s,i)=>({id:s.id,n:s.name,i,sc:wsc(s.id)})).sort((a,b)=>(b.sc??-1)-(a.sc??-1)||((+wv(b.id,"hp")||0)+(+wv(b.id,"rp")||0)/2)-((+wv(a.id,"hp")||0)+(+wv(a.id,"rp")||0)/2)||(+wv(a.id,"ab")||0)-(+wv(b.id,"ab")||0)||a.i-b.i)}
+function ranked(){return weekRoster().map((s,i)=>({id:s.id,n:s.name,i,sc:wsc(s.id)})).sort((a,b)=>(b.sc??-1)-(a.sc??-1)||((+wv(b.id,"hp")||0)+(+wv(b.id,"rp")||0))-((+wv(a.id,"hp")||0)+(+wv(a.id,"rp")||0))||(+wv(a.id,"ab")||0)-(+wv(b.id,"ab")||0)||a.i-b.i)}
 const fs_=s=>s==null||s===""?"—":(+s)+"/10";
 const starId=()=>(S.stars||{})[wrange()[0]]||"";
 function wRvList(id){const rv=wrv(id),w=WK(id);if(w.rv&&w.rv.trim())rv.push(w.rv.trim());const rp=+wv(id,"rp");if(rp&&!wrs(id))rv.push(pgf(rp));return rv}
@@ -1309,7 +1309,7 @@ function alerts(id){const c=cfgA(),out=[],cds=allKeys().filter(k=>k<=todayK()&&c
 const alertList=()=>act().map(s=>({id:s.id,n:s.name,a:alerts(s.id)})).filter(x=>x.a.length);
 function honor(off){const ks=wkKeys(off),R=act().map(s=>({id:s.id,n:s.name,s:st(s.id,ks),g:s.grp}));
  const hf=R.filter(r=>r.s.h>0).sort((a,b)=>b.s.h-a.s.h||(b.s.rate||0)-(a.s.rate||0)).slice(0,5);
- const cm=R.filter(r=>r.s.cd>0&&r.s.t>0).sort((a,b)=>(b.s.rate||0)-(a.s.rate||0)||b.s.t-a.s.t||b.s.h-a.s.h).slice(0,5);return{ks,hf,cm}}
+ const cm=R.filter(r=>r.s.cd>0&&r.s.t>0).sort((a,b)=>(b.s.rate||0)-(a.s.rate||0)||b.s.t-a.s.t||(b.s.h+b.s.r)-(a.s.h+a.s.r)).slice(0,5);return{ks,hf,cm}}
 function starCounts(){const c={};Object.keys(S.stars||{}).forEach(k=>{const id=S.stars[k];if(id&&stu(id))c[id]=(c[id]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])}
 function sugStar(){const R=weekRoster().map(s=>({id:s.id,n:s.name,sc:wsc(s.id),h:+wv(s.id,"hp"),r:+wv(s.id,"rp"),a:+wv(s.id,"ab")})).sort((x,y)=>(y.sc??-1)-(x.sc??-1)||(y.h+y.r/2)-(x.h+x.r/2)||x.a-y.a);const t=R[0];return t&&(t.sc!=null||t.h+t.r/2>0)?t:null}
 
@@ -4187,7 +4187,7 @@ function vPortal(){if(!S.students.length)return'<div class="card empty">أضف �
 function pubDays(a,b){const ks=[];let c=dOf(a);for(let i=0;i<14&&kf(c)<=b;i++){ks.push(kf(c));c.setDate(c.getDate()+1)}return ks}
 /* top students of the week for the parent page: exactly what the honor board (لوحة الشرف) shows */
 function pubHonor(a){try{const d=dOf(a);d.setHours(12,0,0,0);const off=Math.round((d-wkStartOf(new Date()))/6048e5),H=honor(off);if(H.ks[0]!==a)return null;
- const top3=act().map(s=>({n:String(s.name||""),s:st(s.id,H.ks)})).filter(r=>r.s.t>0).map(r=>({n:r.n,h:+r.s.h||0,r:+r.s.r||0,t:+r.s.t||0,rate:+r.s.rate||0,p:Math.round((2*(+r.s.h||0)+(+r.s.r||0)+(+r.s.t||0))*10)/10})).sort((x,y)=>y.p-x.p||y.h-x.h||y.rate-x.rate).slice(0,3).map(r=>({n:r.n,h:r.h,r:r.r,t:r.t,p:r.p}));
+ const top3=act().map(s=>({n:String(s.name||""),s:st(s.id,H.ks)})).filter(r=>r.s.t>0).map(r=>({n:r.n,h:+r.s.h||0,r:+r.s.r||0,t:+r.s.t||0,rate:+r.s.rate||0,p:Math.round(((+r.s.h||0)+(+r.s.r||0)+(+r.s.t||0))*10)/10})).sort((x,y)=>y.p-x.p||(y.h+y.r)-(x.h+x.r)||y.rate-x.rate).slice(0,3).map(r=>({n:r.n,h:r.h,r:r.r,t:r.t,p:r.p}));
  return{hf:H.hf.map(r=>({n:String(r.n||""),h:+r.s.h||0})),cm:H.cm.map(r=>({n:String(r.n||""),rate:+r.s.rate||0,t:+r.s.t||0})),top3}}catch(e){return null}}
 function pubPayload(){const[a,b]=wrange(),ks=pubDays(a,b);
  const stm={[ATT_PENDING]:"present_pending","سمّع":"heard","لم يسمّع":"present_not_heard","إعادة":"present_redo","لم يسمّع (معذور)":"excused","غائب":"absent","غائب بعذر":"excused","إجازة":"off"};
