@@ -280,6 +280,8 @@ body.bulk{padding-bottom:150px}body.bulk #toast{bottom:136px}
 .chips .chip{padding:6px 12px}
 .fbtn{display:flex;align-items:center;gap:8px;margin:8px 0 0}
 .wtx2{margin:10px 12px 12px;box-shadow:none}.wtx{margin:10px 12px 12px;border-top:1px solid var(--line,#e4e0d0);padding-top:6px}.wtx>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px}
+
+.btn[data-a="allp"][aria-pressed="true"] > .ic{display:none}
 </style><style>
 /* item 16 (2026-12-10): self-hosted arabic fonts, no third-party requests */
 @font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:300;font-display:swap;src:url('../fonts/plex-arabic-300.woff2') format('woff2')}
@@ -1353,6 +1355,18 @@ const ATT_PENDING="حاضر، التسميع غير مسجّل";
 const hasHearing=d=>!!d&&(!!d.ok||ents(d).some(e=>e&&(e.sur>=0||e.jz||+e.pg>0)));
 const bulkPresentOnly=d=>!!d&&d.att==0&&d.bulkPresent===1&&!hasHearing(d);
 const needsBulkPresent=id=>{const d=rd(S.dt,id);return !d||(d.att==0&&d.bulkPresent!==1&&!hasHearing(d))};
+const bulkPresentIds=k=>Object.keys(S.days[k]||{}).filter(id=>rd(k,id)?.bulkPresent===1);
+function clearBulkPresent(k,ids){const day=S.days[k];if(!day)return;
+ for(const id of ids){const d=day[id];if(d?.bulkPresent!==1)continue;
+  // Only discard a blank row created for attendance. Never restore an older snapshot over manual changes.
+  if(d.att===0&&d.sur===-1&&d.pg===0&&d.hf===0&&d.nt===""&&Object.keys(d).every(x=>["att","sur","pg","hf","nt","m","bulkPresent"].includes(x)))delete day[id];
+  else delete ED(id,k).bulkPresent;
+ }
+ if(!Object.keys(day).length)delete S.days[k];
+}
+function bulkPresentAttrs(L){const on=bulkPresentIds(S.dt).length>0;return ' aria-label="الكل حاضر" aria-pressed="'+on+'"'+(!on&&!L.some(s=>needsBulkPresent(s.id))?' disabled':'');}
+function bulkPresentLabel(){return bulkPresentIds(S.dt).length?'إلغاء الحضور الجماعي':'الكل حاضر';}
+
 /* was something recorded for this student on that day */
 function rec(k,id){const d=rd(k,id);return !!d&&(d.bulkPresent===1||d.att!=0||d.sur>=0||d.pg>0||d.hf>0||!!d.nt||!!d.ok||(d.x&&d.x.length>0)||(d.t&&d.t.length>0)||(d.sc!=null&&d.sc!==""))}
 function cday(k){if(offd(k))return false;const h=S.days[k];if(!h)return false;return S.students.some(s=>rec(k,s.id))}
@@ -1632,7 +1646,7 @@ function vToday(){const m=dmk(),L=act(),pi=progInfo(L),tk=todayK();
  let h='<div class="card hero"><div class="hrow1"><div class="hdt"><small>'+(S.dt===tk?'اليوم':'التاريخ المفتوح')+'</small><h1>'+WDN[d0.getDay()]+'</h1><div class="hsub"><b>'+d0.getDate()+' '+MN[d0.getMonth()]+' '+d0.getFullYear()+'</b> · '+esc(DT[m.t||0])+'</div></div>'+
  (n0&&m.t!=1?'<div class="hring" role="progressbar" aria-valuenow="'+pi.r+'" aria-valuemax="'+pi.n+'"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="tr" cx="35" cy="35" r="30" fill="none" stroke-width="6"/><circle class="vl" cx="35" cy="35" r="30" fill="none" stroke-width="6" stroke-dasharray="'+RING.toFixed(1)+'" stroke-dashoffset="'+(RING*(1-(pi.n?pi.r/pi.n:0))).toFixed(1)+'"/></svg><div class="hrt"><div><b>'+pi.r+'/'+pi.n+'</b><span>سجّلوا</span></div></div></div>':'')+'</div>'+
  '<div class="wkd" style="grid-template-columns:repeat(6,1fr)">'+wk.map(k=>{const c=L.filter(s=>rec(k,s.id)||isRec(s.id,k)).length;return'<button type="button" data-a="dgo" data-k="'+k+'" class="'+(k==S.dt?"on ":"")+(k==tk?"td":"")+'" aria-label="'+WDN[dOf(k).getDay()]+'"><small>'+WDN[dOf(k).getDay()]+'</small><b>'+dOf(k).getDate()+'</b>'+dots(c,n0)+'</button>'}).join("")+'</div>'+
- (!ui.flt&&n0&&m.t!=1?'<div class="hrow2"><button type="button" class="btn" data-a="allp"'+(!L.some(s=>needsBulkPresent(s.id))?" disabled":"")+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> الكل حاضر</button><button type="button" class="btn s" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>':'')+
+ (!ui.flt&&n0&&m.t!=1?'<div class="hrow2"><button type="button" class="btn" data-a="allp"'+bulkPresentAttrs(L)+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> '+bulkPresentLabel()+'</button><button type="button" class="btn s" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>':'')+
  '<details class="dayopt"><summary>خيارات اليوم والتاريخ</summary><div class="dayhead" style="margin-top:8px"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
  (S.dt!==tk?'<button type="button" class="btn s" data-a="dtoday" style="margin-top:8px">فتح اليوم</button>':'')+
  '<div class="dtrow"><label for="dtp">نوع اليوم</label><select id="dtp" data-c="dtype">'+optL(DT,m.t||0)+'</select></div>'+(m.t===4?parentTitleInput(m):'')+(m.t?'<label>الموضوع / الملاحظة</label><input data-c="dtn" data-on="input" value="'+esc(m.n||"")+'" aria-label="الموضوع">':"")+'</details></div>';
@@ -1709,7 +1723,11 @@ function restoreRec(id,k,snap){const dd=S.days[k]||(S.days[k]={});if(snap)dd[id]
 A.det=el=>{const id=el.dataset.id;ui.det=ui.det||{};ui.det[id]=!ui.det[id];render()};
 A.att=el=>{const id=el.dataset.id;let v=+el.dataset.v;const d=ED(id);delete d.rp;if(v===5){v=1;d.rp=1}if(v===4)v=2;delete d.ex; /* 4 = excused absence: stored as "لم يسمّع (معذور)" (att 2): counts like not-heard, never as absent */d.att=v;d.ok=1;sv();render()};
 A.ms=el=>{const id=el.dataset.id,k=S.dt,d=ED(id),sn=snapRec(id,k);let v=+el.dataset.v;if((d.ms||0)===v)v=0;if(v)d.ms=v;else delete d.ms;if(v==2){const l=ents(d).filter(e=>e&&e.hf==1&&e.sur>=0).pop();if(!d.nt||String(d.nt).indexOf("أُعيد الدرس")==0){if(l){const Tt=AYC[l.sur],fa=(+l.fa>0)?+l.fa:1,ta=(+l.ta>0)?Math.min(+l.ta,Tt):Tt;d.nt="أُعيد الدرس: سورة "+SUR[l.sur]+" "+fa+"–"+ta}else d.nt="أُعيد الدرس"}}if(v==2&&!d.ok)d.ok=1;sv();render();toast(v==2?"سُجّل «يحتاج إعادة»: سيُرحَّل الدرس نفسه إلى الحلقة التالية":"سُجّل تقييم الإتقان",()=>restoreRec(id,k,sn),7000)};
-A.allp=()=>{if(dmk().t==1)return;const k=S.dt,L=act().filter(s=>needsBulkPresent(s.id));if(!L.length)return;const before=L.map(s=>[s.id,snapRec(s.id,k)]);L.forEach(s=>{ED(s.id,k).bulkPresent=1});sv();render();toast("تم تسجيل حضور "+L.length+" من الطلاب دون تسجيل تسميع",()=>{before.forEach(([id,sn])=>{const d=rd(k,id);if(!d||d.bulkPresent!==1)return;if(!sn&&!hasHearing(d)&&Object.keys(d).every(f=>["att","sur","pg","hf","nt","m","bulkPresent"].includes(f))&&!d.nt&&d.att==0&&!d.hf)delete S.days[k][id];else delete ED(id,k).bulkPresent});sv();render()})};
+A.allp=()=>{if(dmk().t==1)return;const k=S.dt,applied=bulkPresentIds(k);
+ if(applied.length){clearBulkPresent(k,applied);sv();render();toast("تم إلغاء الحضور الجماعي");return;}
+ const ids=act().filter(s=>needsBulkPresent(s.id)).map(s=>s.id);if(!ids.length)return;
+ ids.forEach(id=>{ED(id,k).bulkPresent=1});sv();render();toast("تم تسجيل حضور "+ids.length+" من الطلاب دون تسجيل تسميع",()=>{clearBulkPresent(k,ids);sv();render()});
+};
 C.hfs=el=>{const id=el.dataset.id,j=+el.dataset.j;const e=ge(id,j);if(!e)return;e.hf=+el.value||0;if(e.hf==1&&e.sur>=0&&!(+e.fa>0)&&!(+e.ta>0)&&(!e.pg||e.pg==surPg(e.sur)))autoFa(id,e);sv();render()};
 C.sur=el=>{const id=el.dataset.id,j=+el.dataset.j;const e=ge(id,j);if(!e)return;e.sur=+el.value;delete e.fa;delete e.ta;e.na=0;if(e.sur>=0&&!e.hf)e.hf=1;e.pg=e.sur>=0?surPg(e.sur):0;if(e.sur>=0)fillRange(id,e);sv();render()};
 const nrm=t=>String(t||"").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).toLowerCase().trim();
