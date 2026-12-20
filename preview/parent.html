@@ -658,9 +658,10 @@ function honorCard(){
  ((H.commit||[]).length?'<div class="mgh">🌟 الأكثر التزاماً</div>'+lst(H.commit,r=>nm(Math.round(r.rate))+"٪ حضور · "+nm(r.t)+" أيام تسميع"):"")+'</details>'}
 function top3Card(){
  const T=(ST.honor&&ST.honor.top3)||[];if(!T.length)return"";
+ const manual=T.length===3&&T.every(r=>r.mode==='manual');
  const md=["🥇","🥈","🥉"];
- return'<div class="sec">⭐ أفضل ٣ طلاب هذا الأسبوع</div><div class="sc top3">'+T.map((r,i)=>'<div class="tp"><span class="md">'+md[i]+'</span><div class="tn"><b>'+esc(r.n)+'</b><div class="sumrow"><span class="tag neu">📖 حفظ '+nm(r.h)+'</span><span class="tag neu">🔁 مراجعة '+nm(r.r)+'</span><span class="tag neu">✅ '+nm(r.t)+' أيام</span></div></div><div class="pt">'+nm(r.p)+'<small>نقطة</small></div></div>').join("")+
- '<div class="rule">في النشرات الجديدة: لكل صفحة حفظ جديد أو مراجعة نقطة واحدة، ولكل يوم تسميع نقطة. عند تساوي النقاط، يتقدّم صاحب مجموع الصفحات الأعلى، ثم صاحب نسبة الحضور الأعلى. تبقى نقاط وترتيب النشرات السابقة كما نُشرت.</div></div>'}
+ return'<div class="sec">⭐ أفضل ٣ طلاب هذا الأسبوع</div><div class="sc top3">'+T.map((r,i)=>'<div class="tp"><span class="md">'+(manual?nm(i+1):md[i])+'</span><div class="tn"><b>'+esc(r.n)+'</b><div class="sumrow"><span class="tag neu">📖 حفظ '+nm(r.h)+'</span><span class="tag neu">🔁 مراجعة '+nm(r.r)+'</span><span class="tag neu">✅ '+nm(r.t)+' أيام</span></div></div>'+(manual?"":'<div class="pt">'+nm(r.p)+'<small>نقطة</small></div>')+'</div>').join("")+
+ (manual?'<div class="rule"><b>اختيار المعلم</b> · الترتيب حسب اختيار المعلم لهذا الأسبوع.</div></div>':'<div class="rule">في النشرات الجديدة: لكل صفحة حفظ جديد أو مراجعة نقطة واحدة، ولكل يوم تسميع نقطة. عند تساوي النقاط، يتقدّم صاحب مجموع الصفحات الأعلى، ثم صاحب نسبة الحضور الأعلى. تبقى نقاط وترتيب النشرات السابقة كما نُشرت.</div></div>')}
 function dayRow(d){
  const lesson=d.lesson_type==="dawah"?"درس دعوي":d.lesson_type==="tarbiyah"?"درس تربوي":"";
  const a=d.lesson_attendance;

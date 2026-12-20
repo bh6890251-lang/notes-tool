@@ -1044,7 +1044,7 @@ const DEF_TEXTS={
 };
 const CCD={types:[{n:"خطأ",v:2},{n:"دقرة",v:1},{n:"تنبيهة",v:0.5},{n:"حكم",v:0.5},{n:"سكتة",v:0.25}],pass:80,v:2};
 function emptyState(){return{v:3,hl:"حلقة "+HALREG.name,center:"",dt:todayK(),wf:null,wt:null,mo:null,
- students:[],days:{},wk:{},wov:{},stars:{},dm:{},sp:{},jz:{},cp:{},gwk:{},gwk2:{},tpl:{},dir:{h:"d",r:"d"},dirv:2,spg:{},alc:{abs:2,nh:3},cc:clone(CCD),
+ students:[],top3Mode:{},days:{},wk:{},wov:{},stars:{},dm:{},sp:{},jz:{},cp:{},gwk:{},gwk2:{},tpl:{},dir:{h:"d",r:"d"},dirv:2,spg:{},alc:{abs:2,nh:3},cc:clone(CCD),
  texts:{},ws:true,lastSort:null,lbk:null,bks:null,theme:"auto",pin:null,seen:{},mod:0,mig:null}}
 /* weekly plan: goal is {pg,type} (type hifz|review); old numeric goals migrate to hifz */
 function gNorm(g){if(g&&typeof g==="object"){const pg=+g.pg;return{pg:pg>0?pg:0,type:g.type==="review"?"review":"hifz"}}const n=+g;return{pg:n>0?n:0,type:"hifz"}}
@@ -1059,7 +1059,7 @@ function normalize(x){ /* fill missing fields of a new-format state */
  for(const w of Object.keys(x.gwk2)){const o=x.gwk2[w];if(!/^\d{4}-\d{2}-\d{2}$/.test(w)||!o||typeof o!=="object"||Array.isArray(o)){delete x.gwk2[w];continue}for(const i of Object.keys(o)){o[i]=gpPair(o[i]);if(!Object.keys(o[i]).length)delete o[i]}if(!Object.keys(o).length)delete x.gwk2[w];}
  Object.keys(x.wov||{}).forEach(w=>{const o=x.wov[w];if(o&&typeof o==="object")Object.keys(o).forEach(id=>{const r=o[id];if(r&&typeof r==="object")["hp","rp","ab"].forEach(f=>{if(r[f]!=null&&r[f]!==""&&+r[f]<0)r[f]=0})})});
  x.students=(x.students||[]).filter(s=>s&&s.id);x.texts=x.texts||{};x.dir=x.dir||{h:"d",r:"d"};x.alc=x.alc||{abs:2,nh:3};
- x.dt=x.dt||todayK();return x}
+ x.top3Mode=top3Normalize(x.top3Mode);x.dt=x.dt||todayK();return x}
 const saveLater=debounce(()=>saveNow(),350);
 function saveNow(){
  if(!S||window.__nosave)return true;S.mod=Date.now();
@@ -1662,9 +1662,41 @@ A.parentOne=el=>{showRep([el.dataset.id],ui.pm||todayK().slice(0,7),ui.pmsg||"")
 
 /* ---- honor ---- */
 function lstH(L,f){return L.length?L.map((r,i)=>'<div class="hb"><span class="rank" style="background:'+["#d9a21b","#9aa5a8","#b87333","#ddd","#ddd"][i]+'">'+(i+1)+'</span><span class="nm" style="flex:1;margin-inline-start:8px">'+esc(r.n)+'</span><small class="mu">'+f(r)+"</small></div>").join(""):'<div class="mu">لا توجد بيانات كافية لهذا الأسبوع.</div>'}
+/* Weekly Top Three: private selection until existing honor publication is explicitly approved. */
+function top3Week(k){if(typeof k!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(k))return false;const d=dOf(k);return !isNaN(d)&&d.getDay()===6&&kf(d)===k}
+function top3Draft(value){if(!value||typeof value!=="object"||!Array.isArray(value.ids)||!['auto','manual'].includes(value.mode))return null;
+ const seen=new Set(),ids=Array.from({length:3},(_,i)=>{const id=value.ids[i];if(typeof id!=="string"||!id||seen.has(id))return null;seen.add(id);return id});return{mode:value.mode,ids}}
+function top3Normalize(value){const out={};if(!value||typeof value!=="object")return out;Object.entries(value).forEach(([k,v])=>{const d=top3Week(k)?top3Draft(v):null;if(d)out[k]=d});return out}
+function top3Get(k){return top3Draft((S.top3Mode||{})[k])||{mode:'auto',ids:[null,null,null]}}
+function top3Set(k,d){if(!top3Week(k))return false;const draft=top3Draft(d);if(!draft)return false;S.top3Mode=S.top3Mode||{};S.top3Mode[k]=draft;saveNow();return true}
+function top3Rows(H){const d=top3Get(H.ks[0]);
+ const rows=act().map(s=>{const z=st(s.id,H.ks),h=+z.h||0,r=+z.r||0,t=+z.t||0,rate=+z.rate||0;return{id:String(s.id),n:String(s.name||""),h,r,t,rate,p:Math.round((h+r+t)*10)/10}});
+ const publicRow=r=>({n:r.n,h:r.h,r:r.r,t:r.t,p:r.p});
+ if(d.mode==='manual'){
+  const byId=new Map(rows.map(r=>[r.id,r])),all=d.ids.map(id=>byId.get(id)||null),ready=all.every(Boolean);
+  return{mode:'manual',ready,slots:all,rows:ready?all.map(r=>({...publicRow(r),mode:'manual'})):[]};
+ }
+ const auto=rows.filter(r=>r.t>0).sort((x,y)=>y.p-x.p||(y.h+y.r)-(x.h+x.r)||y.rate-x.rate).slice(0,3).map(publicRow);
+ return{mode:'auto',ready:true,slots:auto,rows:auto};
+}
+function top3ForDate(k){if(!top3Week(k))return null;const d=dOf(k);d.setHours(12,0,0,0);const off=Math.round((d-wkStartOf(new Date()))/6048e5),H=honor(off);return H.ks[0]===k?H:null}
+function top3Preview(L,mode){return L.length?'<ol style="margin:8px 0;padding-inline-start:25px">'+L.map(r=>'<li style="padding:4px 0;overflow-wrap:anywhere">'+esc(r?.n||"لم يُحدَّد")+(r&&mode==='auto'?' · '+esc(String(r.p))+' نقطة':'')+'</li>').join("")+'</ol>':'<div class="mu">لا توجد بيانات كافية لهذا الأسبوع.</div>'}
+function top3List(r){return top3Preview(r.slots,r.mode)}
+function top3PickCard(H){const k=H.ks[0],d=top3Get(k),r=top3Rows(H),W=esc(k),manual=d.mode==='manual',active=act();
+ const selector='<label for="top3mode">طريقة الاختيار</label><select id="top3mode" data-c="top3mode" data-week="'+W+'"><option value="auto"'+(manual?'':' selected')+'>تلقائي حسب النقاط</option><option value="manual"'+(manual?' selected':'')+'>اختيار المعلم</option></select>';
+ const slots=manual?d.ids.map((id,i)=>'<label for="top3slot'+i+'">'+['المركز الأول','المركز الثاني','المركز الثالث'][i]+'</label><select id="top3slot'+i+'" data-c="top3slot" data-week="'+W+'" data-slot="'+i+'"><option value="">اختر طالبًا</option>'+active.map(s=>{const sid=String(s.id);return'<option value="'+esc(sid)+'"'+(sid===id?' selected':d.ids.includes(sid)?' disabled':'')+'>'+esc(String(s.name||"")+(s.grp?' · '+s.grp:''))+'</option>'}).join("")+'</select>').join(""):'';
+ const msg=manual?(!r.ready?'<div class="mu" role="status" style="margin-top:8px">اختر ثلاثة طلاب مختلفين لإتمام الترتيب اليدوي. لا يُستكمل الاختيار تلقائيًا.</div>':'<div class="mu" role="status" style="margin-top:8px">اكتمل اختيار المعلم.</div>'):'<div class="mu" style="margin-top:8px">صفحة الحفظ وصفحة المراجعة لهما الوزن نفسه. لكل يوم تسميع نقطة أيضًا.</div>';
+ return'<section class="card" aria-label="أفضل ثلاثة طلاب" data-top3-picker><b>⭐ أفضل ٣ طلاب هذا الأسبوع</b><div class="mu">يُحفظ الاختيار لهذا الأسبوع ولا يُرسل للأهل تلقائيًا.</div>'+selector+slots+msg+'<div style="margin-top:8px"><b>معاينة الترتيب</b>'+top3List(r)+'</div></section>';
+}
+C.top3mode=el=>{const k=el.dataset.week,d=top3Get(k);if(!['auto','manual'].includes(el.value))return;d.mode=el.value;if(top3Set(k,d))render(true)};
+C.top3slot=el=>{const k=el.dataset.week,d=top3Get(k),i=Number(el.dataset.slot),id=el.value;if(d.mode!=='manual'||!Number.isInteger(i)||i<0||i>2)return;
+ if(id&&(!act().some(s=>String(s.id)===id)||d.ids.some((v,j)=>j!==i&&v===id))){toast("اختر طالبًا مختلفًا لكل مركز");render(true);return}d.ids[i]=id||null;if(top3Set(k,d))render(true)};
+function top3PublishPreview(k){if(!honOn(k))return "";const H=top3ForDate(k);if(!H)return "";const r=top3Rows(H);
+ return'<section class="card" aria-label="معاينة قائمة الأهل"><b>أفضل ٣ طلاب للأهل · '+(r.mode==='manual'?'اختيار المعلم':'تلقائي حسب النقاط')+'</b>'+top3List(r)+(r.ready?'':'<div class="mu">أكمل اختيار الثلاثة من «لوحة الشرف» لهذا الأسبوع قبل النشر.</div>')+'</section>'}
+
 function vHonor(){const H=honor(ui.mg.hb);
  return'<div class="card"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap"><button type="button" class="btn s ic" data-a="hbw" data-v="1" aria-label="الأسبوع التالي">›</button><b style="text-align:center">'+(ui.mg.hb==0?"هذا الأسبوع":ui.mg.hb<0?"قبل "+(-ui.mg.hb)+" أسبوع":"بعد "+ui.mg.hb+" أسبوع")+" · "+dlab(H.ks[0])+" – "+dlab(H.ks[5])+'</b><button type="button" class="btn s ic" data-a="hbw" data-v="-1" aria-label="الأسبوع السابق">‹</button></div></div>'+
- '<div class="card"><div class="mgh" style="margin-top:0">🥇 الأكثر حفظاً</div>'+lstH(H.hf,r=>pgf(r.s.h))+'<div class="mgh">🌟 الأكثر التزاماً</div>'+lstH(H.cm,r=>r.s.rate+"% حضور · "+r.s.t+" أيام تسميع")+"</div>"}
+ top3PickCard(H)+'<div class="card"><div class="mgh" style="margin-top:0">🥇 الأكثر حفظاً</div>'+lstH(H.hf,r=>pgf(r.s.h))+'<div class="mgh">🌟 الأكثر التزاماً</div>'+lstH(H.cm,r=>r.s.rate+"% حضور · "+r.s.t+" أيام تسميع")+"</div>"}
 A.hbw=el=>{ui.mg.hb+=+el.dataset.v;render()};
 /* ---- follow-up (alerts) ---- */
 function vFollow(){const L=alertList(),c=cfgA();
@@ -4186,8 +4218,7 @@ function vPortal(){if(!S.students.length)return'<div class="card empty">أضف �
  return'<div class="ptchips">'+chipsH("portal",SUBS_PT,c)+'</div><div class="ptpane'+(fx?" ptin-"+fx:"")+'">'+b+'</div>'}
 function pubDays(a,b){const ks=[];let c=dOf(a);for(let i=0;i<14&&kf(c)<=b;i++){ks.push(kf(c));c.setDate(c.getDate()+1)}return ks}
 /* top students of the week for the parent page: exactly what the honor board (لوحة الشرف) shows */
-function pubHonor(a){try{const d=dOf(a);d.setHours(12,0,0,0);const off=Math.round((d-wkStartOf(new Date()))/6048e5),H=honor(off);if(H.ks[0]!==a)return null;
- const top3=act().map(s=>({n:String(s.name||""),s:st(s.id,H.ks)})).filter(r=>r.s.t>0).map(r=>({n:r.n,h:+r.s.h||0,r:+r.s.r||0,t:+r.s.t||0,rate:+r.s.rate||0,p:Math.round(((+r.s.h||0)+(+r.s.r||0)+(+r.s.t||0))*10)/10})).sort((x,y)=>y.p-x.p||(y.h+y.r)-(x.h+x.r)||y.rate-x.rate).slice(0,3).map(r=>({n:r.n,h:r.h,r:r.r,t:r.t,p:r.p}));
+function pubHonor(a){try{const H=top3ForDate(a);if(!H)return null;const top3=top3Rows(H).rows;
  return{hf:H.hf.map(r=>({n:String(r.n||""),h:+r.s.h||0})),cm:H.cm.map(r=>({n:String(r.n||""),rate:+r.s.rate||0,t:+r.s.t||0})),top3}}catch(e){return null}}
 function pubPayload(){const[a,b]=wrange(),ks=pubDays(a,b);
  const stm={[ATT_PENDING]:"present_pending","سمّع":"heard","لم يسمّع":"present_not_heard","إعادة":"present_redo","لم يسمّع (معذور)":"excused","غائب":"absent","غائب بعذر":"excused","إجازة":"off"};
@@ -4203,7 +4234,7 @@ function pubPayload(){const[a,b]=wrange(),ks=pubDays(a,b);
 const honOn=wk=>!!((S.hon||{})[wk]);
 C.pubh=el=>{const[a]=wrange();S.hon=S.hon||{};if(el.checked)S.hon[a]=1;else delete S.hon[a];sv()};
 function pubCard(){const c=pubCfg(),[a]=wrange(),l=(c.last||{})[a];
- return'<div class="card"><b>☁️ نشر للأولياء</b><details><summary class="mu">ماذا يُنشر؟</summary><div class="mu">«نشر تسميع اليوم» يرسل لولي الأمر ما سمّعه طالبه اليوم (السورة والآيات والصفحات) مساءً. يرفع ملخصاً أسبوعياً لكل طالب فقط (الأيام، ما سمّعه، الصفحات، الحضور والغياب، الهدف والمنجز، التقييم، ملاحظتك). لا يحذف شيئاً من بياناتك.</div></details><div class="mu">'+(l?"<br>آخر نشر لهذا الأسبوع: "+esc((d=>d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"))(new Date(l.t)))+" ("+l.n+" طالب). عدّلت شيئاً بعده؟ انشر مرة أخرى فيتحدّث.":"")+'</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-c="pubh"'+(honOn(a)?" checked":"")+'> أوافق على نشر لوحة الشرف وأفضل ٣ طلاب لهذا الأسبوع لأولياء الأمور (مخفية افتراضياً)</label><button type="button" class="btn w" style="margin-top:8px" data-a="pubToday"'+(ui.pubBusy?" disabled":"")+">"+(ui.pubBusy?"جاري النشر...":"📤 نشر تسميع اليوم")+'</button><button type="button" class="btn s w" style="margin-top:8px" data-a="pubGo"'+(ui.pubBusy?" disabled":"")+">☁️ نشر الأسبوع كاملاً</button></div>"}
+ return'<div class="card"><b>☁️ نشر للأولياء</b><details><summary class="mu">ماذا يُنشر؟</summary><div class="mu">«نشر تسميع اليوم» يرسل لولي الأمر ما سمّعه طالبه اليوم (السورة والآيات والصفحات) مساءً. يرفع ملخصاً أسبوعياً لكل طالب فقط (الأيام، ما سمّعه، الصفحات، الحضور والغياب، الهدف والمنجز، التقييم، ملاحظتك). لا يحذف شيئاً من بياناتك.</div></details><div class="mu">'+(l?"<br>آخر نشر لهذا الأسبوع: "+esc((d=>d.getDate()+"/"+(d.getMonth()+1)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"))(new Date(l.t)))+" ("+l.n+" طالب). عدّلت شيئاً بعده؟ انشر مرة أخرى فيتحدّث.":"")+'</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-c="pubh"'+(honOn(a)?" checked":"")+'> أوافق على نشر لوحة الشرف وأفضل ٣ طلاب لهذا الأسبوع لأولياء الأمور (مخفية افتراضياً)</label><button type="button" class="btn w" style="margin-top:8px" data-a="pubToday"'+(ui.pubBusy?" disabled":"")+">"+(ui.pubBusy?"جاري النشر...":"📤 نشر تسميع اليوم")+'</button><button type="button" class="btn s w" style="margin-top:8px" data-a="pubGo"'+(ui.pubBusy?" disabled":"")+">☁️ نشر الأسبوع كاملاً</button></div>"+top3PublishPreview(a)}
 function pubErr(r,j){const m=((j&&(j.message||j.error||j.msg))||"")+"";
  if(/forbidden/.test(m))return"كلمة سر النشر غير صحيحة";
  if(r.status==401||r.status==403||/api key|JWT|apikey/i.test(m))return"المفتاح العام غير صحيح أو غير مسموح";
@@ -4215,8 +4246,11 @@ function nextPlanRows(){const t=todayK();let k=addDays(t,1);for(let i=0;i<7&&off
 A.pubGo=async()=>{if(ui.pubBusy)return;const c=pubCfg();const pd=ui.pubDay;ui.pubDay=null;
  if(!pubReady(c)){toast("أكمل إعدادات النشر من تبويب الإعدادات أولاً",null,4500);return}
  if(navigator.onLine===false){toast("لا يوجد إنترنت الآن. لم يُنشر شيء، وتطبيقك يعمل كالمعتاد. انشر لاحقاً",null,5000);return}
+ const a=wrange()[0],board=honOn(a)?top3ForDate(a):null,top=board?top3Rows(board):null;
+ if(top?.mode==='manual'&&!top.ready){toast("أكمل اختيار ثلاثة طلاب مختلفين من لوحة الشرف قبل النشر",null,5000);return}
+ const preview=top&&top.rows.length?"\n\nأفضل ٣ طلاب ("+(top.mode==='manual'?"اختيار المعلم":"تلقائي حسب النقاط")+"):\n"+top.rows.map((r,i)=>(i+1)+". "+r.n).join("\n"):"";
  const P=pubPayload();if(pd)P.notify_day=pd;if(!P.students.length){toast("لا يوجد طلاب في هذا الأسبوع");return}
- if(!confirm((pd?"نشر تسميع اليوم "+dlab(pd)+" لـ "+P.students.length+" طالب. يصل لأولياء الأمور ما سمّعه الطالب اليوم، ويُرفع معه بقية الأسبوع حتى اليوم (كما في النشر الأسبوعي). الأسماء:\n":"نشر أسبوع "+dlab(P.week_start)+" – "+dlab(P.week_end)+" لـ "+P.students.length+" طالب. تظهر الأسماء كاملة كما يلي:\n")+P.students.map(x=>"• "+x.first_name).join("\n")+"\n\n"+(honOn(P.week_start)?"✅ ستظهر لوحة الشرف وأفضل ٣ طلاب لأولياء الأمور.":"🔒 لن تُنشر لوحة الشرف وأفضل ٣ طلاب (لم توافق عليها).")+"\n\nيُرفع الملخص الأسبوعي فقط إلى مشروع Supabase الخاص بك. متابعة؟"))return;
+ if(!confirm((pd?"نشر تسميع اليوم "+dlab(pd)+" لـ "+P.students.length+" طالب. يصل لأولياء الأمور ما سمّعه الطالب اليوم، ويُرفع معه بقية الأسبوع حتى اليوم (كما في النشر الأسبوعي). الأسماء:\n":"نشر أسبوع "+dlab(P.week_start)+" – "+dlab(P.week_end)+" لـ "+P.students.length+" طالب. تظهر الأسماء كاملة كما يلي:\n")+P.students.map(x=>"• "+x.first_name).join("\n")+"\n\n"+(honOn(P.week_start)?"✅ ستظهر لوحة الشرف وأفضل ٣ طلاب لأولياء الأمور.":"🔒 لن تُنشر لوحة الشرف وأفضل ٣ طلاب (لم توافق عليها).")+preview+"\n\nيُرفع الملخص الأسبوعي فقط إلى مشروع Supabase الخاص بك. متابعة؟"))return;
  ui.pubBusy=true;render(true);
  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
   const h={"Content-Type":"application/json",apikey:c.key};if(c.key.split(".").length==3)h.Authorization="Bearer "+c.key;
@@ -4276,7 +4310,7 @@ function mergeApply(inc){const ex=new Map(S.students.map(s=>[s.id,s]));
  inc.students.forEach(s=>{const l=ex.get(s.id);if(!l)S.students.push(clone(s));else if((s.m||0)>(l.m||0))Object.assign(l,clone(s))});
  Object.keys(inc.days).forEach(k=>Object.keys(inc.days[k]).forEach(id=>{const a=inc.days[k][id],b=rd(k,id);if(!b||(a.m||0)>(b.m||0)){(S.days[k]=S.days[k]||{})[id]=clone(a)}}));
  const fill=(a,b)=>Object.keys(b||{}).forEach(k=>{if(a[k]===undefined)a[k]=clone(b[k])});
- fill(S.wk,inc.wk);Object.keys(inc.wov||{}).forEach(w=>{S.wov[w]=S.wov[w]||{};fill(S.wov[w],inc.wov[w])});fill(S.stars,inc.stars);fill(S.sp,inc.sp);fill(S.jz,inc.jz);Object.keys(inc.gwk||{}).forEach(w=>{S.gwk[w]=S.gwk[w]||{};fill(S.gwk[w],inc.gwk[w])});Object.keys(inc.gwk2||{}).forEach(w=>Object.keys(inc.gwk2[w]||{}).forEach(id=>gpStore(w,id,Object.assign({},gpPair(inc.gwk2[w][id]),gpOverride(id,w)))));fill(S.tpl,inc.tpl);Object.keys(inc.dm||{}).forEach(k=>{if(!S.dm[k])S.dm[k]=clone(inc.dm[k])})}
+ fill(S.wk,inc.wk);Object.keys(inc.wov||{}).forEach(w=>{S.wov[w]=S.wov[w]||{};fill(S.wov[w],inc.wov[w])});fill(S.stars,inc.stars);fill(S.top3Mode,inc.top3Mode);fill(S.sp,inc.sp);fill(S.jz,inc.jz);Object.keys(inc.gwk||{}).forEach(w=>{S.gwk[w]=S.gwk[w]||{};fill(S.gwk[w],inc.gwk[w])});Object.keys(inc.gwk2||{}).forEach(w=>Object.keys(inc.gwk2[w]||{}).forEach(id=>gpStore(w,id,Object.assign({},gpPair(inc.gwk2[w][id]),gpOverride(id,w)))));fill(S.tpl,inc.tpl);Object.keys(inc.dm||{}).forEach(k=>{if(!S.dm[k])S.dm[k]=clone(inc.dm[k])})}
 function undoTo(before,msg){toast(msg,()=>{S=normalize(JSON.parse(before));saveNow();render();renderHeader();applyTheme()})}
 async function importFlow(p,label){let inc=p.st;const keepPin=S.pin,keepLbk=S.lbk;
  const incM=p.kind==="old"?mapOldIds(inc):inc,d=mergeDiff(incM);
@@ -4448,6 +4482,7 @@ function syncEntries(st){const out=[],mod=+st.mod||0;const add=(kind,key,payload
  Object.keys(st.wk||{}).forEach(id=>add("item","wk|"+id,st.wk[id],mod));
  Object.keys(st.wov||{}).forEach(w=>Object.keys(st.wov[w]||{}).forEach(id=>add("item","wov|"+w+"|"+id,st.wov[w][id],mod)));
  Object.keys(st.stars||{}).forEach(w=>add("item","star|"+w,st.stars[w],mod));
+ Object.entries(top3Normalize(st.top3Mode)).forEach(([w,d])=>add("item","top3mode|"+w,d,mod));
  Object.keys(st.dm||{}).forEach(k=>add("item","daymeta|"+k,st.dm[k],mod));
  Object.keys(st.sp||{}).forEach(id=>Object.keys(st.sp[id]||{}).forEach(h=>add("item","sp|"+id+"|"+h,st.sp[id][h],mod)));
  Object.keys(st.jz||{}).forEach(id=>Object.keys(st.jz[id]||{}).forEach(j=>add("item","jz|"+id+"|"+j,st.jz[id][j],mod)));
@@ -4486,6 +4521,7 @@ function syncApplyRecords(records){let n=0;(records||[]).forEach(r=>{if(r.device
  if(typ==="wk"){if(r.deleted)delete S.wk[p[1]];else S.wk[p[1]]=r.payload||{}}
  else if(typ==="wov"){const w=p[1],id=p.slice(2).join("|");if(r.deleted){if(S.wov[w]){delete S.wov[w][id];if(!Object.keys(S.wov[w]).length)delete S.wov[w]}}else{(S.wov[w]=S.wov[w]||{})[id]=r.payload||{}}}
  else if(typ==="star"){if(r.deleted)delete S.stars[p[1]];else S.stars[p[1]]=r.payload}
+ else if(typ==="top3mode"){const w=p[1];if(!top3Week(w))return;S.top3Mode=S.top3Mode||{};if(r.deleted)delete S.top3Mode[w];else{const d=top3Draft(r.payload);if(!d)return;S.top3Mode[w]=d}}
  else if(typ==="daymeta"){if(r.deleted)delete S.dm[p[1]];else S.dm[p[1]]=r.payload||{}}
  else if(typ==="sp"){const id=p[1],h=p[2];if(r.deleted){if(S.sp[id])delete S.sp[id][h]}else{(S.sp[id]=S.sp[id]||{})[h]=r.payload||{}}}
  else if(typ==="jz"){const id=p[1],j=p[2];if(r.deleted){if(S.jz[id])delete S.jz[id][j]}else{(S.jz[id]=S.jz[id]||{})[j]=r.payload}}
