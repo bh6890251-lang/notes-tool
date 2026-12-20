@@ -995,12 +995,12 @@ function chSeen(m){const pr=CHP.peer;if(!pr||new Date(m.created_at)>new Date(pr)
 (()=>{const s=document.createElement("style");s.textContent='.p-cert-file{display:grid;gap:6px;min-width:165px}.p-cert-file small{margin:0}.p-cert-file button{width:100%;margin:4px 0}.p-exr-file{border-inline-start:2px solid currentColor;padding-inline-start:10px}.p-exr-file strong{margin-top:2px}';document.head.appendChild(s)})();
 const cpEndpoint=op=>URL_+"/functions/v1/halaqa-cert-v1/parent/"+op;
 // Typed online attachment metadata stays in memory and is never put in parent_chat_list's cache.
-const CPD={map:new Map(),key:null,ids:'',at:0,seq:0};
+const CPD={map:new Map(),downloads:new Map(),key:null,ids:'',at:0,seq:0};
 const cpUUID=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 const cpTitle=m=>m.kind==='exam_result'?'نتيجة اختبار الحفظ':'شهادة حفظ القرآن';
 const cpSummary=x=>x&&typeof x.student==='string'&&x.student.trim()&&x.student.length<=250&&typeof x.title==='string'&&x.title.length<=180&&typeof x.day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.day)&&[x.score,x.threshold].every(y=>typeof y==='number'&&Number.isFinite(y)&&y>=0&&y<=100);
 const cpAr=n=>String(n).replace('.', '٫').replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-function cpReset(){const changed=CPD.map.size>0;CPD.key=null;CPD.ids='';CPD.at=0;CPD.seq++;CPD.map.clear();return changed}
+function cpReset(){const changed=CPD.map.size>0;CPD.key=null;CPD.ids='';CPD.at=0;CPD.seq++;CPD.map.clear();CPD.downloads.clear();return changed}
 async function cpFetch(token,op,data){
  if(!token||TOKEN!==token||navigator.onLine===false)throw Error('unavailable');
  const r=await fetch(cpEndpoint(op),{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({token,...data}),signal:AbortSignal.timeout(20000),cache:'no-store',redirect:'error',credentials:'omit'});
@@ -1021,21 +1021,26 @@ async function cpLoad(items){
 }
 function cpCard(m){
  const c=TOKEN===CPD.key&&m.from==='teacher'&&navigator.onLine!==false&&!CHP.blocked?CPD.map.get(m.id):null;if(!c)return '';
+ const busy=CPD.downloads.has(m.id)?' disabled':'';
  if(c.kind==='exam_result'){
   const q=c.summary,ok=q.score>=q.threshold;
-  return '<div class="p-cert-file p-exr-file" dir="rtl"><b>نتيجة اختبار الحفظ</b><span>'+esc(q.student)+'</span><small>'+esc(q.title)+' · <bdi>'+esc(q.day)+'</bdi></small><strong><bdi>'+cpAr(q.score)+'٪</bdi> · '+(ok?'اجتاز':'لم يجتز')+'</strong><button type="button" class="btn s" data-cert-msg="'+esc(m.id)+'">تنزيل النتيجة (PDF)</button></div>';
+  return '<div class="p-cert-file p-exr-file" dir="rtl"><b>نتيجة اختبار الحفظ</b><span>'+esc(q.student)+'</span><small>'+esc(q.title)+' · <bdi>'+esc(q.day)+'</bdi></small><strong><bdi>'+cpAr(q.score)+'٪</bdi> · '+(ok?'اجتاز':'لم يجتز')+'</strong><button type="button" class="btn s" data-cert-msg="'+esc(m.id)+'"'+busy+'>تنزيل النتيجة (PDF)</button></div>';
  }
- return '<div class="p-cert-file"><b>شهادة حفظ القرآن</b><small>'+c.format.toUpperCase()+' · من المحفّظ</small><button type="button" class="btn s" data-cert-msg="'+esc(m.id)+'">تنزيل الشهادة ('+c.format.toUpperCase()+')</button></div>';
+ return '<div class="p-cert-file"><b>شهادة حفظ القرآن</b><small>'+c.format.toUpperCase()+' · من المحفّظ</small><button type="button" class="btn s" data-cert-msg="'+esc(m.id)+'"'+busy+'>تنزيل الشهادة ('+c.format.toUpperCase()+')</button></div>';
 }
 document.addEventListener('click',async e=>{
- const b=e.target.closest?.('[data-cert-msg]');if(!b||b.disabled||CPD.key!==TOKEN||CHP.blocked)return;
- const msg=b.dataset.certMsg,c=CPD.map.get(msg),token=TOKEN;if(!c||!CHP.items.some(m=>m.id===msg&&m.from==='teacher'))return;
- b.disabled=true;try{
+ const b=e.target.closest?.('[data-cert-msg]');if(!b||b.disabled)return;
+ const msg=b.dataset.certMsg,c=CPD.map.get(msg),token=TOKEN,sid=ST.sid,attempt={};
+ // Chat repaint replaces its buttons. Bind the download to the live session and message instead.
+ const current=()=>TOKEN===token&&CPD.key===token&&ST.sid===sid&&ST.tab==='fu'&&ST.view!=='notes'&&!!document.getElementById('chm')&&!CHP.blocked&&CHP.items.some(m=>m.id===msg&&m.from==='teacher'&&m.body===cpTitle(c))&&CPD.map.get(msg)?.id===c.id;
+ if(!token||!c||!current()||CPD.downloads.has(msg))return;
+ CPD.downloads.set(msg,attempt);b.disabled=true;try{
   const r=await cpFetch(token,'file',{id:c.id}),blob=await r.blob();
-  if(TOKEN!==token||CPD.map.get(msg)?.id!==c.id||CHP.blocked||!b.isConnected||blob.size<9||blob.size>3000000||blob.type!==(c.format==='pdf'?'application/pdf':'image/png'))throw Error('unavailable');
+  if(CPD.downloads.get(msg)!==attempt||!current()||navigator.onLine===false)return;
+  if(blob.size<9||blob.size>3000000||blob.type!==(c.format==='pdf'?'application/pdf':'image/png'))throw Error('unavailable');
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(c.kind==='exam_result'?'نتيجة اختبار الحفظ.':'شهادة الحفظ.')+c.format;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
- }catch(_){cpReset();chPaint(false);toast(c.kind==='exam_result'?'لم تُفتح النتيجة. تحقق من الاتصال أو اطلب من المحفّظ مراجعة الرابط.':'لم تُفتح الشهادة. تحقق من الاتصال أو اطلب من المحفّظ مراجعة الرابط.')}
- finally{b.disabled=false}
+ }catch(_){if(CPD.downloads.get(msg)===attempt&&current()){cpReset();chPaint(false);toast(c.kind==='exam_result'?'لم تُفتح النتيجة. تحقق من الاتصال أو اطلب من المحفّظ مراجعة الرابط.':'لم تُفتح الشهادة. تحقق من الاتصال أو اطلب من المحفّظ مراجعة الرابط.')}}
+ finally{if(CPD.downloads.get(msg)===attempt){CPD.downloads.delete(msg);for(const button of document.querySelectorAll('#chm [data-cert-msg]'))if(button.dataset.certMsg===msg)button.disabled=false;}}
 });
 window.addEventListener('offline',()=>{if(cpReset())chPaint(false)});
 window.addEventListener('pagehide',cpReset);
