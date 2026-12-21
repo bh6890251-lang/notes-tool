@@ -457,6 +457,12 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
  }
 }
 </style>
+<style id="hq-parent-title-highlight">
+#main .hq-card > h2 > .hq-title-text{
+ background:linear-gradient(color-mix(in srgb,var(--gold) 42%,transparent) 0 0) left 0 bottom .23em / 100% .25em no-repeat;
+ border-radius:.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+</style>
 <style id="hq-parent-gold-frames">
 /* The same gold frame as the teacher's open student card. Leave size, fill and shadow untouched. */
 :is(#hq-student > .hq-selector,#hq-student > .hq-student-name,#hq-latest,#main > .hq-plan,#main > .hq-summary){
@@ -832,12 +838,12 @@ function hqDayLabel(s){return DAY[pd(s).getDay()]+' '+dl(s);}
 function weeklyDays(r){return (Array.isArray(r?.days)?r.days:[]).filter(d=>d&&hqDate(d.day_date)).slice().sort((a,b)=>b.day_date.localeCompare(a.day_date));}
 function latestCard(ds){
  const t=fd(new Date()),d=ds.find(x=>x.day_date<=t&&x.status!=='off'&&(STT[x.status]||x.lesson_type==='dawah'||x.lesson_type==='tarbiyah'||x.note?.trim?.()||x.items?.length));
- if(!d)return '<section class="sc hq-card" id="hq-latest"><h2>آخر متابعة مسجّلة</h2><p class="hq-meta">لا توجد متابعة مسجّلة لهذا الطالب في الأسبوع المختار.</p></section>';
+ if(!d)return '<section class="sc hq-card" id="hq-latest"><h2><span class="hq-title-text">آخر متابعة مسجّلة</span></h2><p class="hq-meta">لا توجد متابعة مسجّلة لهذا الطالب في الأسبوع المختار.</p></section>';
  const lesson=d.lesson_type==='dawah'||d.lesson_type==='tarbiyah';
  const s=lesson?(d.lesson_attendance==='present'?['حاضر','ok']:d.lesson_attendance==='absent'?['غائب','bad']:['الحضور غير مسجّل','neu']):(STT[d.status]||['متابعة مسجّلة','neu']);
  const items=(d.items||[]).filter(x=>x.name);
  const rec=items.slice(0,2).map(x=>'<li>'+esc(x.type==='review'?'🔁 ':'📖 ')+esc(x.name)+(x.ay?' · الآيات: <bdi dir="ltr">'+esc(nm(x.ay))+'</bdi>':'')+'</li>').join('');
- return '<section class="sc hq-card" id="hq-latest"><h2>آخر متابعة مسجّلة</h2><div class="hq-status-line"><span class="hq-meta">'+esc(hqDayLabel(d.day_date))+'</span><span class="tag '+s[1]+'">'+esc(d.status==='excused'&&!lesson?'غائب بعذر':s[0])+'</span></div>'+(rec?'<ul class="hq-rec">'+rec+'</ul>':'')+(items.length>2?'<p class="hq-meta">وتسميعات أخرى في تفاصيل اليوم</p>':'')+'<button class="hq-inline" type="button" data-a="goto" data-d="'+esc(d.day_date)+'" aria-controls="d-'+esc(d.day_date)+'">عرض تفاصيل '+DAY[pd(d.day_date).getDay()]+' <span class="hq-arrow" aria-hidden="true">‹</span></button></section>';
+ return '<section class="sc hq-card" id="hq-latest"><h2><span class="hq-title-text">آخر متابعة مسجّلة</span></h2><div class="hq-status-line"><span class="hq-meta">'+esc(hqDayLabel(d.day_date))+'</span><span class="tag '+s[1]+'">'+esc(d.status==='excused'&&!lesson?'غائب بعذر':s[0])+'</span></div>'+(rec?'<ul class="hq-rec">'+rec+'</ul>':'')+(items.length>2?'<p class="hq-meta">وتسميعات أخرى في تفاصيل اليوم</p>':'')+'<button class="hq-inline" type="button" data-a="goto" data-d="'+esc(d.day_date)+'" aria-controls="d-'+esc(d.day_date)+'">عرض تفاصيل '+DAY[pd(d.day_date).getDay()]+' <span class="hq-arrow" aria-hidden="true">‹</span></button></section>';
 }
 function nextHomework(r,rows,now=fd(new Date())){
  const tmr=shift(now,1),days=weeklyDays(r),recorded=new Set(days.filter(d=>STT[d.status]||d.lesson_attendance||d.items?.length).map(d=>d.day_date));
@@ -855,10 +861,10 @@ function homeworkCard(r){
  if(!task&&!closed&&!remaining.length)return '';
  const closure=closed?'<p class="hq-notice">الغد · '+esc(hqDayLabel(tmr))+' · إجازة مسجّلة في التقرير</p>':'';
  if(task){const title=task.day===tmr?'واجب الغد':task.day===now?'واجب اليوم':'الواجب القادم';
-  return '<section class="sc hq-card hq-homework" id="hq-homework"><h2>'+title+'</h2>'+closure+'<p class="hq-meta">'+esc(hqDayLabel(task.day))+'</p><p><b>'+esc(task.txt.trim())+'</b></p></section>';
+  return '<section class="sc hq-card hq-homework" id="hq-homework"><h2><span class="hq-title-text">'+title+'</span></h2>'+closure+'<p class="hq-meta">'+esc(hqDayLabel(task.day))+'</p><p><b>'+esc(task.txt.trim())+'</b></p></section>';
  }
  const rem=remaining.length?'<p class="hq-remaining"><b>'+remaining.map(x=>esc((x.modern?x.n+': ':'')+pgf(x.rem))).join(' · ')+'</b></p><p class="hq-meta">هذه صفحات متبقية من الخطة، وليست واجبًا حدّده المحفّظ.</p>':'';
- return '<section class="sc hq-card hq-homework" id="hq-homework"><h2>'+(remaining.length?'المتبقي من الخطة':'الواجب القادم')+'</h2>'+closure+rem+'</section>';
+ return '<section class="sc hq-card hq-homework" id="hq-homework"><h2><span class="hq-title-text">'+(remaining.length?'المتبقي من الخطة':'الواجب القادم')+'</span></h2>'+closure+rem+'</section>';
 }
 async function weekFetchHomework(c,current){
  try{
@@ -924,12 +930,12 @@ function draw(){
  }
  const r=ST.reps.find(x=>x.student_id===ST.sid);
  if(ST.weekReady.savedAt)h+=hqCachedBanner(ST.weekReady);
- if(!r){M.innerHTML=h+'<div class="sc empty hq-card" role="status"><h2>لم يُنشر تقرير لهذا الأسبوع</h2><p class="hq-meta">'+(pw?'يمكنك الرجوع لأسبوع سابق بزر «السابق».':'سيظهر التقرير هنا بعد نشره.')+'</p></div><div id="hq-task-slot">'+homeworkCard(null)+'</div>'+top3Card();return;}
+ if(!r){M.innerHTML=h+'<div class="sc empty hq-card" role="status"><h2><span class="hq-title-text">لم يُنشر تقرير لهذا الأسبوع</span></h2><p class="hq-meta">'+(pw?'يمكنك الرجوع لأسبوع سابق بزر «السابق».':'سيظهر التقرير هنا بعد نشره.')+'</p></div><div id="hq-task-slot">'+homeworkCard(null)+'</div>'+top3Card();return;}
  const ds=weeklyDays(r).filter(d=>d.day_date<=fd(new Date()));
  h+=latestCard(ds)+'<div id="hq-task-slot">'+homeworkCard(r)+'</div>';
  const plans=parentPlans(r).map(parentPlanBar).join('');
- if(plans)h+='<section class="sc hq-card hq-plan"><h2>خطة الأسبوع</h2>'+plans+'</section>';
- h+='<section class="sc hq-card hq-summary"><h2>ملخّص الأسبوع</h2><p class="hq-meta">'+esc([r.center_name,r.halaqa_name].filter(Boolean).join(' · '))+'</p>';
+ if(plans)h+='<section class="sc hq-card hq-plan"><h2><span class="hq-title-text">خطة الأسبوع</span></h2>'+plans+'</section>';
+ h+='<section class="sc hq-card hq-summary"><h2><span class="hq-title-text">ملخّص الأسبوع</span></h2><p class="hq-meta">'+esc([r.center_name,r.halaqa_name].filter(Boolean).join(' · '))+'</p>';
  h+='<div class="st4"><div><b>'+nm(r.hifz_pages||0)+'</b><span>📖 حفظ</span></div><div><b>'+nm(r.review_pages||0)+'</b><span>🔁 مراجعة</span></div><div><b>'+nm(r.present_days||0)+'</b><span>✅ حضور</span></div><div><b>'+nm((r.absent_days||0)+(r.excused_days||0))+'</b><span>❌ غياب'+((r.excused_days||0)>0?' ('+nm(r.excused_days)+' بعذر)':'')+'</span></div></div>';
  if(r.rating!=null)h+='<div style="margin-top:10px">⭐ التقييم: <b>'+nm(r.rating)+' / ١٠</b></div>';
  if(r.upcoming_exam)h+='<div style="margin-top:6px">📝 الاختبار القادم: <b>'+esc(r.upcoming_exam)+'</b></div>';
