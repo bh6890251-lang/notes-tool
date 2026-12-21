@@ -492,8 +492,7 @@ html[data-hq-page="week"]{--card-soft:#FAF7EC;--border:#E2DDCB;--primary-soft:#E
 #main .hq-card-head .hq-date{font-size:11.5px;font-weight:500;color:var(--text-soft);margin:0;white-space:nowrap}
 #main #hq-latest .hq-rec li,#main .hq-homework .hq-assignment{font-size:15.5px;font-weight:750}
 #main #hq-latest .hq-status-line{justify-content:flex-start}
-#main .hq-daily-link{border-color:#789889}.hq-days-badge{display:inline-block;background:var(--card);color:var(--ptx);border-radius:8px;padding:0 6px;margin-inline-start:5px;font-size:11px;white-space:nowrap}
-#hq-daily-region[hidden]{display:none}.hq-daily-link[aria-expanded="true"] .hq-arrow{transform:rotate(180deg)}
+#main .hq-daily-link{border-color:#789889}
 #main .hq-summary .st4{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 #main .hq-summary .st4 > div{display:grid;align-content:center;gap:4px;min-width:0;padding:7px 2px;background:var(--card-soft);border:1px solid var(--border);border-radius:10px}
 #main .hq-summary .st4 b{margin:0;padding:0;min-width:0;line-height:1.15;background:none;color:var(--ptx);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -751,8 +750,6 @@ function prevW(){const l=wlist().filter(w=>w<ST.week);return l.length?l[l.length
 function nextW(){const l=wlist().filter(w=>w>ST.week);return l.length?l[0]:null}
 // A displayed weekly snapshot and its requests are bound to the same parent, child and selected week.
 let weekLoadSerial=0;
-let weekDaysShown=null;
-function hqDaysExpanded(){return weekCurrent(weekDaysShown)}
 function weekContext(){return {token:TOKEN,sid:ST.sid,week:ST.week}}
 function weekCurrent(c){return !!c&&c.token===TOKEN&&c.sid===ST.sid&&c.week===ST.week}
 function weekReports(j,w){return (Array.isArray(j?.reports)?j.reports:[]).filter(r=>r&&String(r.week_start).slice(0,10)===w)}
@@ -764,7 +761,6 @@ function weekCache(c){
 }
 async function load(){
  const c=weekContext(),seq=++weekLoadSerial,current=()=>weekCurrent(c)&&seq===weekLoadSerial;
- if(!weekCurrent(weekDaysShown))weekDaysShown=null;
  if(!c.week||!c.sid)return;
  const body={p_token:c.token,p_week_start:c.week};
  const cache=weekCache(c);ST.busy=true;ST.err='';ST.weekError=null;ST.weekFault='';
@@ -950,9 +946,6 @@ function hqRefreshTabs(box,markup){
   if(!dot&&nextDot)b.append(nextDot);else if(dot&&!nextDot)dot.remove();
  });
 }
-function hqDaysButton(count,open){
- return '<button class="hq-daily-link" type="button" data-a="showDays" aria-controls="hq-daily-region" aria-expanded="'+open+'"><span><span class="hq-days-label">'+(open?'إخفاء أيام التسميع':'عرض أيام التسميع')+'</span> <small class="hq-days-badge">'+(count===1?'يوم واحد':count===2?'يومان':nm(count)+' أيام')+'</small></span><span class="hq-arrow" aria-hidden="true">⌄</span></button>';
-}
 function hqWeekSkeleton(){
  const current=ST.week===curWeek(),card=(key,status='')=>'<div class="sc hq-card hq-skeleton-card hq-skeleton-'+key+'">'+status+'<i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>';
  return '<div class="hq-skeleton">'+card('latest','<p class="hq-skeleton-status" id="ldm" role="status">جارٍ تحميل تقرير الأسبوع…</p>')+(current?card('task'):'')+card('plan')+card('summary')+'</div>';
@@ -1000,11 +993,10 @@ function draw(){
  if(r.rating!=null)h+='<div style="margin-top:10px">⭐ التقييم: <b>'+nm(r.rating)+' / ١٠</b></div>';
  if(r.upcoming_exam)h+='<div style="margin-top:6px">📝 الاختبار القادم: <b>'+esc(r.upcoming_exam)+'</b></div>';
  if(r.teacher_note)h+='<div class="note">'+esc(r.teacher_note)+'</div>';
- const daysOpen=hqDaysExpanded();
- if(ds.length)h+=hqDaysButton(ds.length,daysOpen);
- h+='</section><div id="hq-daily-region"'+(ds.length&&!daysOpen?' hidden':'')+'><h2 id="hq-daily" class="sec" tabindex="-1">📅 التسميع اليومي <span class="mu">(الأحدث أولاً)</span></h2>';
+ if(ds.length)h+='<button class="hq-daily-link" type="button" data-a="showDays" aria-controls="hq-daily">انتقل إلى أيام التسميع <span class="hq-arrow" aria-hidden="true">⌄</span></button>';
+ h+='</section><h2 id="hq-daily" class="sec" tabindex="-1">📅 التسميع اليومي <span class="mu">(الأحدث أولاً)</span></h2>';
  h+=ds.length?'<div class="dl hq-daylist">'+ds.map(dayRow).join('')+'</div>':'<div class="sc hq-card mu">لا توجد أيام مسجلة.</div>';
- hqWeekPaint(M,h+'</div>'+top3Card()+honorCard());
+ hqWeekPaint(M,h+top3Card()+honorCard());
 }
 /* ===== parent monthly circle report (DRAFT) ===== */
 const MCF="Tahoma,'Segoe UI','Noto Sans Arabic',system-ui,Arial,sans-serif";
@@ -1499,18 +1491,13 @@ document.addEventListener("click",async ev=>{
   hqCloseChooser();if(k.student_id===ST.sid)return;
   ST.sid=k.student_id;load();if(ST.tab==="gen"&&ST.gtab==="mo")loadBoth();window.scrollTo(0,0)
  }
- else if(a=="showDays"){
-  const region=$('#hq-daily-region'),label=b.querySelector('.hq-days-label');if(!region||!label)return;
-  const open=!hqDaysExpanded();weekDaysShown=open?weekContext():null;region.hidden=!open;
-  b.setAttribute('aria-expanded',String(open));label.textContent=open?'إخفاء أيام التسميع':'عرض أيام التسميع';
- }
+ else if(a=="showDays"){hqGoTo($("#hq-daily"))}
  else if(a=="chatJump"){hqGoTo($("#hq-chat-heading"))}
  else if(a=="prev"){const w=prevW();if(w){if(b.hasAttribute('data-hq-empty-prev'))$('.hq-week-nav [data-a="prev"]')?.focus({preventScroll:true});ST.week=w;load()}}
  else if(a=="next"){const w=nextW();if(w){ST.week=w;load()}}
  else if(a=="retry"){load()}
  else if(a=="tgl"||a=="goto"){
   const d=b.dataset.d;if(!document.getElementById("d-"+d))return;
-  if(a==="goto")weekDaysShown=weekContext();
   ST.open=a==="tgl"&&ST.open[d]?{}:{[d]:1};draw();
   const row=document.getElementById("d-"+d)?.querySelector(".dsum");
   if(a==="goto")hqGoTo(row);else row?.focus({preventScroll:true});
