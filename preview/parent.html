@@ -458,11 +458,11 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
 }
 </style>
 <style id="hq-parent-title-highlight">
-:is(#main .hq-card > h2,#hq-student > :is(.hq-selector,.hq-student-name) > span:first-child) > .hq-title-text{
+:is(#main .hq-card > h2,#main .hq-card-head > h2,#hq-student > :is(.hq-selector,.hq-student-name) > span:first-child) > .hq-title-text{
  background:linear-gradient(color-mix(in srgb,var(--gold) var(--hq-marker-strength,42%),transparent) 0 0) center / 100% 1.18em no-repeat;
  border-radius:.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone;
 }
-@media(prefers-color-scheme:dark){:is(#main .hq-card > h2,#hq-student > :is(.hq-selector,.hq-student-name) > span:first-child) > .hq-title-text{--hq-marker-strength:28%}}
+@media(prefers-color-scheme:dark){:is(#main .hq-card > h2,#main .hq-card-head > h2,#hq-student > :is(.hq-selector,.hq-student-name) > span:first-child) > .hq-title-text{--hq-marker-strength:28%}}
 </style>
 <style id="hq-parent-gold-frames">
 /* The same gold frame as the teacher's open student card. Leave size, fill and shadow untouched. */
@@ -475,6 +475,43 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
 @media(prefers-color-scheme:dark){
  :is(#hq-student > .hq-selector,#hq-student > .hq-student-name,#hq-latest,#main > .hq-plan,#main > .hq-summary){--hq-frame:#c5a059;--hq-frame-soft:#705b36}
 }
+</style>
+<style id="hq-week-polish">
+/* Preserve the botanical layer, gold accents and existing navigation. */
+html[data-hq-page="week"]{--card-soft:#FAF7EC;--border:#E2DDCB;--primary-soft:#E5EFE8;--text-soft:#4D6055}
+@media(prefers-color-scheme:dark){html[data-hq-page="week"]{
+ --bg:#111B16;--bg-mint:#14231C;--card:#1B2B23;--card-soft:#24362D;--border:#3B5145;
+ --primary:#236947;--primary-soft:#283E33;--ptx:#B6E2C9;--text:#F7F5EA;--text-soft:#C9D5CA;
+ --gold-soft:#3C3426;--brown:#EFCF93}
+ html[data-hq-page="week"] #kb .hq-tabs[role=tablist]:last-of-type{--hq-motion-bg:27,43,35}
+ html[data-hq-page="week"] #main .tag.ok{background:#30473A;color:#CCE9D6}
+ html[data-hq-page="week"] #main .hq-plan .bar i.lo{background:#7DB597}
+}
+#main .hq-card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:7px}
+#main .hq-card-head .hq-date{font-size:11.5px;font-weight:500;color:var(--text-soft);margin:0;white-space:nowrap}
+#main #hq-latest .hq-rec li,#main .hq-homework .hq-assignment{font-size:15.5px;font-weight:750}
+#main #hq-latest .hq-status-line{justify-content:flex-start}
+#main .hq-daily-link{border-color:#789889}.hq-days-badge{display:inline-block;background:var(--card);color:var(--ptx);border-radius:8px;padding:0 6px;margin-inline-start:5px;font-size:11px;white-space:nowrap}
+#hq-daily-region[hidden]{display:none}.hq-daily-link[aria-expanded="true"] .hq-arrow{transform:rotate(180deg)}
+#main .hq-summary .st4{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#main .hq-summary .st4 > div{display:grid;align-content:center;gap:4px;min-width:0;padding:7px 2px;background:var(--card-soft);border:1px solid var(--border);border-radius:10px}
+#main .hq-summary .st4 b{margin:0;padding:0;min-width:0;line-height:1.15;background:none;color:var(--ptx);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#main .hq-summary .st4 span{font-size:12px;font-weight:750;color:var(--text)}
+#main .hq-summary .hq-excused{margin-top:6px}
+#hq-chooser .hq-close{position:relative;width:56px;height:56px;display:grid;place-items:center;border:0;background:none;border-radius:14px}
+#hq-chooser .hq-close::before{content:"";position:absolute;inset:6px;border:1px solid var(--border);border-radius:12px;background:var(--card);pointer-events:none}
+#hq-chooser .hq-close span{position:relative;line-height:1}
+#main .hq-daylist .lnk{min-height:44px}
+#main .hq-skeleton{margin:0;min-width:0}html #main .hq-skeleton-card{display:grid;align-content:center;justify-items:start;gap:8px;background:var(--card-soft)}
+#main .hq-skeleton-card i{width:43%;height:9px;border-radius:5px;background:var(--primary-soft);display:block}
+#main .hq-skeleton-card i:nth-of-type(2){width:73%;background:var(--border)}
+#main .hq-skeleton-card i:nth-of-type(3){width:55%;background:var(--border)}
+#main .hq-skeleton-status{font-size:12px;font-weight:700;color:var(--text-soft);margin:0 0 2px}
+#main .hq-skeleton-latest{min-height:168px}#main .hq-skeleton-task{min-height:112px}
+#main .hq-skeleton-plan{min-height:122px}#main .hq-skeleton-summary{min-height:156px}
+html #main .hq-empty-week{padding:22px 12px 20px;text-align:center;background:var(--card-soft)}
+#main .hq-empty-icon{width:48px;height:48px;margin:0 auto 9px;border-radius:14px;display:grid;place-items:center;background:var(--primary-soft);color:var(--ptx)}
+#main .hq-empty-week > button{margin-top:12px;min-height:44px;padding-inline:13px;background:var(--primary);border-color:var(--primary);color:#fff}
 </style>
 </head><body><div id="app"><div class="top" id="top"><header><img id="circleHeaderLogo" src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 5-2 7-2 7h16s-2-2-2-7M10 19a2 2 0 0 0 4 0"/></svg><span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="hq-student" class="hq-student" hidden></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><dialog id="hq-chooser" aria-labelledby="hq-chooser-title"></dialog><div id="tt" class="toast hid" role="status"></div>
 <script>
@@ -713,6 +750,8 @@ function prevW(){const l=wlist().filter(w=>w<ST.week);return l.length?l[l.length
 function nextW(){const l=wlist().filter(w=>w>ST.week);return l.length?l[0]:null}
 // A displayed weekly snapshot and its requests are bound to the same parent, child and selected week.
 let weekLoadSerial=0;
+let weekDaysShown=null;
+function hqDaysExpanded(){return weekCurrent(weekDaysShown)}
 function weekContext(){return {token:TOKEN,sid:ST.sid,week:ST.week}}
 function weekCurrent(c){return !!c&&c.token===TOKEN&&c.sid===ST.sid&&c.week===ST.week}
 function weekReports(j,w){return (Array.isArray(j?.reports)?j.reports:[]).filter(r=>r&&String(r.week_start).slice(0,10)===w)}
@@ -724,6 +763,7 @@ function weekCache(c){
 }
 async function load(){
  const c=weekContext(),seq=++weekLoadSerial,current=()=>weekCurrent(c)&&seq===weekLoadSerial;
+ if(!weekCurrent(weekDaysShown))weekDaysShown=null;
  if(!c.week||!c.sid)return;
  const body={p_token:c.token,p_week_start:c.week};
  const cache=weekCache(c);ST.busy=true;ST.err='';ST.weekError=null;ST.weekFault='';
@@ -844,7 +884,7 @@ function latestCard(ds){
  const s=lesson?(d.lesson_attendance==='present'?['حاضر','ok']:d.lesson_attendance==='absent'?['غائب','bad']:['الحضور غير مسجّل','neu']):(STT[d.status]||['متابعة مسجّلة','neu']);
  const items=(d.items||[]).filter(x=>x.name);
  const rec=items.slice(0,2).map(x=>'<li>'+esc(x.type==='review'?'🔁 ':'📖 ')+esc(x.name)+(x.ay?' · الآيات: <bdi dir="ltr">'+esc(nm(x.ay))+'</bdi>':'')+'</li>').join('');
- return '<section class="sc hq-card" id="hq-latest"><h2><span class="hq-title-text">آخر متابعة مسجّلة</span></h2><div class="hq-status-line"><span class="hq-meta">'+esc(hqDayLabel(d.day_date))+'</span><span class="tag '+s[1]+'">'+esc(d.status==='excused'&&!lesson?'غائب بعذر':s[0])+'</span></div>'+(rec?'<ul class="hq-rec">'+rec+'</ul>':'')+(items.length>2?'<p class="hq-meta">وتسميعات أخرى في تفاصيل اليوم</p>':'')+'<button class="hq-inline" type="button" data-a="goto" data-d="'+esc(d.day_date)+'" aria-controls="d-'+esc(d.day_date)+'">عرض تفاصيل '+DAY[pd(d.day_date).getDay()]+' <span class="hq-arrow" aria-hidden="true">‹</span></button></section>';
+ return '<section class="sc hq-card" id="hq-latest"><div class="hq-card-head"><h2><span class="hq-title-text">آخر متابعة مسجّلة</span></h2><time class="hq-date" datetime="'+esc(d.day_date)+'">'+esc(hqDayLabel(d.day_date))+'</time></div><div class="hq-status-line"><span class="tag '+s[1]+'">'+esc(d.status==='excused'&&!lesson?'غائب بعذر':s[0])+'</span></div>'+(rec?'<ul class="hq-rec">'+rec+'</ul>':'')+(items.length>2?'<p class="hq-meta">وتسميعات أخرى في تفاصيل اليوم</p>':'')+'<button class="hq-inline" type="button" data-a="goto" data-d="'+esc(d.day_date)+'" aria-controls="d-'+esc(d.day_date)+'">عرض تفاصيل '+DAY[pd(d.day_date).getDay()]+' <span class="hq-arrow" aria-hidden="true">‹</span></button></section>';
 }
 function nextHomework(r,rows,now=fd(new Date())){
  const tmr=shift(now,1),days=weeklyDays(r),recorded=new Set(days.filter(d=>STT[d.status]||d.lesson_attendance||d.items?.length).map(d=>d.day_date));
@@ -862,7 +902,7 @@ function homeworkCard(r){
  if(!task&&!closed&&!remaining.length)return '';
  const closure=closed?'<p class="hq-notice">الغد · '+esc(hqDayLabel(tmr))+' · إجازة مسجّلة في التقرير</p>':'';
  if(task){const title=task.day===tmr?'واجب الغد':task.day===now?'واجب اليوم':'الواجب القادم';
-  return '<section class="sc hq-card hq-homework" id="hq-homework"><h2><span class="hq-title-text">'+title+'</span></h2>'+closure+'<p class="hq-meta">'+esc(hqDayLabel(task.day))+'</p><p><b>'+esc(task.txt.trim())+'</b></p></section>';
+  return '<section class="sc hq-card hq-homework" id="hq-homework"><div class="hq-card-head"><h2><span class="hq-title-text">'+title+'</span></h2><time class="hq-date" datetime="'+esc(task.day)+'">'+esc(hqDayLabel(task.day))+'</time></div>'+closure+'<p class="hq-assignment"><b>'+esc(task.txt.trim())+'</b></p></section>';
  }
  const rem=remaining.length?'<p class="hq-remaining"><b>'+remaining.map(x=>esc((x.modern?x.n+': ':'')+pgf(x.rem))).join(' · ')+'</b></p><p class="hq-meta">هذه صفحات متبقية من الخطة، وليست واجبًا حدّده المحفّظ.</p>':'';
  return '<section class="sc hq-card hq-homework" id="hq-homework"><h2><span class="hq-title-text">'+(remaining.length?'المتبقي من الخطة':'الواجب القادم')+'</span></h2>'+closure+rem+'</section>';
@@ -884,7 +924,7 @@ function hqStudent(){
 }
 function hqOpenChooser(){
  const el=$('#hq-chooser');if(!ST.kids.length||el.open)return;
- el.innerHTML='<div class="hq-picker-head"><h2 id="hq-chooser-title">اختر الطالب</h2><button class="hq-close" type="button" data-a="closeKid" aria-label="إغلاق">×</button></div>'+ST.kids.map(k=>'<button type="button" class="hq-option" data-a="kid" data-id="'+esc(k.student_id)+'" aria-pressed="'+(k.student_id===ST.sid)+'"'+(k.student_id===ST.sid?' autofocus':'')+'><span>'+esc(k.first_name)+'</span>'+(k.student_id===ST.sid?'<span aria-hidden="true">✓</span>':'')+'</button>').join('');
+ el.innerHTML='<div class="hq-picker-head"><h2 id="hq-chooser-title">اختر الطالب</h2><button class="hq-close" type="button" data-a="closeKid" aria-label="إغلاق"><span aria-hidden="true">×</span></button></div>'+ST.kids.map(k=>'<button type="button" class="hq-option" data-a="kid" data-id="'+esc(k.student_id)+'" aria-pressed="'+(k.student_id===ST.sid)+'"'+(k.student_id===ST.sid?' autofocus':'')+'><span>'+esc(k.first_name)+'</span>'+(k.student_id===ST.sid?'<span aria-hidden="true">✓</span>':'')+'</button>').join('');
  if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','');
 }
 function hqCloseChooser(){const el=$('#hq-chooser');if(!el.open)return;if(typeof el.close==='function')el.close();else{el.removeAttribute('open');$('#hq-kid-trigger')?.focus({preventScroll:true});}}
@@ -909,6 +949,22 @@ function hqRefreshTabs(box,markup){
   if(!dot&&nextDot)b.append(nextDot);else if(dot&&!nextDot)dot.remove();
  });
 }
+function hqDaysButton(count,open){
+ return '<button class="hq-daily-link" type="button" data-a="showDays" aria-controls="hq-daily-region" aria-expanded="'+open+'"><span><span class="hq-days-label">'+(open?'إخفاء أيام التسميع':'عرض أيام التسميع')+'</span> <small class="hq-days-badge">'+(count===1?'يوم واحد':count===2?'يومان':nm(count)+' أيام')+'</small></span><span class="hq-arrow" aria-hidden="true">⌄</span></button>';
+}
+function hqWeekSkeleton(){
+ const current=ST.week===curWeek(),card=(key,status='')=>'<div class="sc hq-card hq-skeleton-card hq-skeleton-'+key+'">'+status+'<i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>';
+ return '<div class="hq-skeleton">'+card('latest','<p class="hq-skeleton-status" id="ldm" role="status">جارٍ تحميل تقرير الأسبوع…</p>')+(current?card('task'):'')+card('plan')+card('summary')+'</div>';
+}
+function hqWeekEmpty(pw){
+ const icon='<span class="hq-empty-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4m-7 9h6"/></svg></span>';
+ return '<section class="sc empty hq-card hq-empty-week">'+icon+'<div role="status"><h2>لم يُنشر تقرير لهذا الأسبوع</h2><p class="hq-meta">'+(pw?'جرّب أسبوعاً أقدم.':'سيظهر التقرير هنا بعد نشره.')+'</p></div>'+(pw?'<button type="button" class="btn" data-a="prev" data-hq-empty-prev>ارجع للأسبوع السابق</button>':'')+'</section>';
+}
+function hqWeekPaint(M,markup){
+ const focused=document.activeElement,nav=focused?.closest('.hq-week-nav'),direction=nav?.contains(focused)?focused.dataset.a:null;
+ M.innerHTML=markup;
+ if(direction){const button=M.querySelector('.hq-week-nav [data-a="'+direction+'"]:enabled')||M.querySelector('.hq-week-nav button:enabled');button?.focus({preventScroll:true});}
+}
 function draw(){
  const M=$('#main'),KB=$('#kb'),root=document.documentElement;bell();hnSet();hcParentBrandUpdate();
  if(ST.view==='notes'&&ST.kids.length){root.dataset.hqPage='notes';KB.innerHTML='';$('#hq-student').hidden=true;hqCloseChooser();drawNotes();return;}
@@ -924,27 +980,30 @@ function draw(){
  if(!weekCurrent(ST.weekReady)){
   if(weekCurrent(ST.weekError)){
    const s=ST.weekFault==='offline'?(navigator.onLine===false?'لا يوجد اتصال بالإنترنت، ولا توجد نسخة محفوظة لهذا الطالب في الأسبوع المختار.':'تعذّر الاتصال، ولا توجد نسخة محفوظة لهذا الطالب في الأسبوع المختار.'):ST.err;
-   M.innerHTML=h+'<div class="err" role="status">'+esc(s)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>';return;
+   hqWeekPaint(M,h+'<div class="err" role="status">'+esc(s)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>');return;
   }
-  const c=weekContext();M.innerHTML=h+'<div class="ctr mu" id="ldm" role="status" aria-live="polite">جاري تحميل بيانات هذا الأسبوع...</div>';
+  const c=weekContext();hqWeekPaint(M,h+hqWeekSkeleton());
   draw.lt=setTimeout(()=>{const e=$('#ldm');if(e&&weekCurrent(c)&&!weekCurrent(ST.weekReady))e.textContent='الاتصال بطيء. بيانات هذا الأسبوع لم تصل بعد.'},8000);return;
  }
  const r=ST.reps.find(x=>x.student_id===ST.sid);
  if(ST.weekReady.savedAt)h+=hqCachedBanner(ST.weekReady);
- if(!r){M.innerHTML=h+'<div class="sc empty hq-card" role="status"><h2><span class="hq-title-text">لم يُنشر تقرير لهذا الأسبوع</span></h2><p class="hq-meta">'+(pw?'يمكنك الرجوع لأسبوع سابق بزر «السابق».':'سيظهر التقرير هنا بعد نشره.')+'</p></div><div id="hq-task-slot">'+homeworkCard(null)+'</div>'+top3Card();return;}
+ if(!r){hqWeekPaint(M,h+hqWeekEmpty(pw)+'<div id="hq-task-slot">'+homeworkCard(null)+'</div>'+top3Card());return;}
  const ds=weeklyDays(r).filter(d=>d.day_date<=fd(new Date()));
  h+=latestCard(ds)+'<div id="hq-task-slot">'+homeworkCard(r)+'</div>';
  const plans=parentPlans(r).map(parentPlanBar).join('');
  if(plans)h+='<section class="sc hq-card hq-plan"><h2><span class="hq-title-text">خطة الأسبوع</span></h2>'+plans+'</section>';
  h+='<section class="sc hq-card hq-summary"><h2><span class="hq-title-text">ملخّص الأسبوع</span></h2><p class="hq-meta">'+esc([r.center_name,r.halaqa_name].filter(Boolean).join(' · '))+'</p>';
- h+='<div class="st4"><div><b>'+nm(r.hifz_pages||0)+'</b><span>📖 حفظ</span></div><div><b>'+nm(r.review_pages||0)+'</b><span>🔁 مراجعة</span></div><div><b>'+nm(r.present_days||0)+'</b><span>✅ حضور</span></div><div><b>'+nm((r.absent_days||0)+(r.excused_days||0))+'</b><span>❌ غياب'+((r.excused_days||0)>0?' ('+nm(r.excused_days)+' بعذر)':'')+'</span></div></div>';
+ const excused=+r.excused_days||0;
+ h+='<div class="st4"><div><b>'+nm(r.hifz_pages||0)+'</b><span>حفظ</span></div><div><b>'+nm(r.review_pages||0)+'</b><span>مراجعة</span></div><div><b>'+nm(r.present_days||0)+'</b><span>حضور</span></div><div><b>'+nm((+r.absent_days||0)+excused)+'</b><span>غياب</span></div></div>';
+ if(excused>0)h+='<p class="hq-meta hq-excused">منها '+nm(excused)+' بعذر</p>';
  if(r.rating!=null)h+='<div style="margin-top:10px">⭐ التقييم: <b>'+nm(r.rating)+' / ١٠</b></div>';
  if(r.upcoming_exam)h+='<div style="margin-top:6px">📝 الاختبار القادم: <b>'+esc(r.upcoming_exam)+'</b></div>';
  if(r.teacher_note)h+='<div class="note">'+esc(r.teacher_note)+'</div>';
- if(ds.length)h+='<button class="hq-daily-link" type="button" data-a="showDays" aria-controls="hq-daily">عرض أيام التسميع <span class="hq-arrow" aria-hidden="true">⌄</span></button>';
- h+='</section><h2 id="hq-daily" class="sec" tabindex="-1">📅 التسميع اليومي <span class="mu">(الأحدث أولاً)</span></h2>';
+ const daysOpen=hqDaysExpanded();
+ if(ds.length)h+=hqDaysButton(ds.length,daysOpen);
+ h+='</section><div id="hq-daily-region"'+(ds.length&&!daysOpen?' hidden':'')+'><h2 id="hq-daily" class="sec" tabindex="-1">📅 التسميع اليومي <span class="mu">(الأحدث أولاً)</span></h2>';
  h+=ds.length?'<div class="dl hq-daylist">'+ds.map(dayRow).join('')+'</div>':'<div class="sc hq-card mu">لا توجد أيام مسجلة.</div>';
- M.innerHTML=h+top3Card()+honorCard();
+ hqWeekPaint(M,h+'</div>'+top3Card()+honorCard());
 }
 /* ===== parent monthly circle report (DRAFT) ===== */
 const MCF="Tahoma,'Segoe UI','Noto Sans Arabic',system-ui,Arial,sans-serif";
@@ -1439,13 +1498,18 @@ document.addEventListener("click",async ev=>{
   hqCloseChooser();if(k.student_id===ST.sid)return;
   ST.sid=k.student_id;load();if(ST.tab==="gen"&&ST.gtab==="mo")loadBoth();window.scrollTo(0,0)
  }
- else if(a=="showDays"){hqGoTo($("#hq-daily"))}
+ else if(a=="showDays"){
+  const region=$('#hq-daily-region'),label=b.querySelector('.hq-days-label');if(!region||!label)return;
+  const open=!hqDaysExpanded();weekDaysShown=open?weekContext():null;region.hidden=!open;
+  b.setAttribute('aria-expanded',String(open));label.textContent=open?'إخفاء أيام التسميع':'عرض أيام التسميع';
+ }
  else if(a=="chatJump"){hqGoTo($("#hq-chat-heading"))}
- else if(a=="prev"){const w=prevW();if(w){ST.week=w;load()}}
+ else if(a=="prev"){const w=prevW();if(w){if(b.hasAttribute('data-hq-empty-prev'))$('.hq-week-nav [data-a="prev"]')?.focus({preventScroll:true});ST.week=w;load()}}
  else if(a=="next"){const w=nextW();if(w){ST.week=w;load()}}
  else if(a=="retry"){load()}
  else if(a=="tgl"||a=="goto"){
   const d=b.dataset.d;if(!document.getElementById("d-"+d))return;
+  if(a==="goto")weekDaysShown=weekContext();
   ST.open=a==="tgl"&&ST.open[d]?{}:{[d]:1};draw();
   const row=document.getElementById("d-"+d)?.querySelector(".dsum");
   if(a==="goto")hqGoTo(row);else row?.focus({preventScroll:true});
