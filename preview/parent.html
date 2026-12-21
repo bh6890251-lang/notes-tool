@@ -458,11 +458,11 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
 }
 </style>
 <style id="hq-parent-title-highlight">
-#main .hq-card > h2 > .hq-title-text{
+:is(#main .hq-card > h2,#hq-student > :is(.hq-selector,.hq-student-name) > span:first-child) > .hq-title-text{
  background:linear-gradient(color-mix(in srgb,var(--gold) var(--hq-marker-strength,42%),transparent) 0 0) center / 100% 1.18em no-repeat;
  border-radius:.12em;box-decoration-break:clone;-webkit-box-decoration-break:clone;
 }
-@media(prefers-color-scheme:dark){#main .hq-card > h2 > .hq-title-text{--hq-marker-strength:28%}}
+@media(prefers-color-scheme:dark){:is(#main .hq-card > h2,#hq-student > :is(.hq-selector,.hq-student-name) > span:first-child) > .hq-title-text{--hq-marker-strength:28%}}
 </style>
 <style id="hq-parent-gold-frames">
 /* The same gold frame as the teacher's open student card. Leave size, fill and shadow untouched. */
@@ -878,7 +878,7 @@ async function weekFetchHomework(c,current){
 function hqStudent(){
  const el=$('#hq-student'),kid=ST.kids.find(x=>x.student_id===ST.sid);
  const name=kid?.first_name||'الطالب';
- const label='<span><small>الطالب</small><b>'+esc(name)+'</b></span>';
+ const label='<span><small>الطالب</small><b class="hq-title-text">'+esc(name)+'</b></span>';
  const markup=!kid?'':ST.kids.length===1?'<div class="hq-student-name">'+label+'</div>':'<button type="button" class="hq-selector" id="hq-kid-trigger" data-a="chooseKid" aria-haspopup="dialog" aria-controls="hq-chooser">'+label+'<span class="hq-switch-kids">التبديل بين الأبناء <span class="hq-arrow" aria-hidden="true">⌄</span></span></button>';
  if(el.hqMarkup!==markup){el.innerHTML=markup;el.hqMarkup=markup;}
 }
