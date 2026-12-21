@@ -856,7 +856,7 @@ async function weekFetchHomework(c,current){
 function hqStudent(){
  const el=$('#hq-student'),kid=ST.kids.find(x=>x.student_id===ST.sid);
  const name=kid?.first_name||'الطالب';
- const label='<span><small>الطالب المختار</small><b>'+esc(name)+'</b></span>';
+ const label='<span><small>الطالب</small><b>'+esc(name)+'</b></span>';
  const markup=!kid?'':ST.kids.length===1?'<div class="hq-student-name">'+label+'</div>':'<button type="button" class="hq-selector" id="hq-kid-trigger" data-a="chooseKid" aria-haspopup="dialog" aria-controls="hq-chooser">'+label+'<span class="hq-arrow" aria-hidden="true">⌄</span></button>';
  if(el.hqMarkup!==markup){el.innerHTML=markup;el.hqMarkup=markup;}
 }
