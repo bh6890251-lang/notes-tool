@@ -427,7 +427,34 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
  #main #chd,#main .hq-daylist textarea{font-size:16px}
  #hq-chooser{margin:auto auto calc(12px + var(--hq-safe));padding-block-end:12px}
 }
-</style></head><body><div id="app"><div class="top" id="top"><header><img id="circleHeaderLogo" src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 5-2 7-2 7h16s-2-2-2-7M10 19a2 2 0 0 0 4 0"/></svg><span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="hq-student" class="hq-student" hidden></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><dialog id="hq-chooser" aria-labelledby="hq-chooser-title"></dialog><div id="tt" class="toast hid" role="status"></div>
+</style>
+<style id="hq-parent-nav-motion">
+/* The three existing Halaqati tabs retain their layout, keyboard rules and desktop style. */
+@media(max-width:600px){
+ #kb .hq-tabs[role=tablist]:last-of-type{
+  --hq-motion-bg:255,255,255;--hq-motion-alpha:1;--hq-motion-shadow:.17;--hq-motion-rim:.10;
+  background-color:rgba(var(--hq-motion-bg),var(--hq-motion-alpha));
+  box-shadow:0 7px 25px rgba(23,56,44,var(--hq-motion-shadow)),0 2px 6px rgba(23,56,44,var(--hq-motion-rim));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:background-color 140ms ease-out,box-shadow 140ms ease-out;
+ }
+ #kb[data-hq-scrolling] .hq-tabs[role=tablist]:last-of-type{--hq-motion-alpha:.66;--hq-motion-shadow:.045;--hq-motion-rim:.025}
+ #kb .hq-tabs[role=tablist]:last-of-type .chip{isolation:isolate;transform:none;transition:none}
+ #kb .hq-tabs[role=tablist]:last-of-type .chip::before{
+  content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;
+  background:#FCF8EC;opacity:0;transform:scaleX(.66);transition:opacity 180ms ease,transform 180ms ease;
+ }
+ #kb .hq-tabs[role=tablist]:last-of-type .chip.on{background:transparent;color:#0B5538}
+ #kb .hq-tabs[role=tablist]:last-of-type .chip.on::before{opacity:1;transform:scaleX(1)}
+ #kb .hq-tabs[role=tablist]:last-of-type .chip.on svg{filter:drop-shadow(0 0 5px rgba(217,162,27,.55))}
+ @media(prefers-color-scheme:dark){#kb .hq-tabs[role=tablist]:last-of-type{--hq-motion-bg:22,36,30}}
+ @media(prefers-reduced-motion:reduce){
+  #kb[data-hq-scrolling] .hq-tabs[role=tablist]:last-of-type{--hq-motion-alpha:1;--hq-motion-shadow:.17;--hq-motion-rim:.10}
+  #kb .hq-tabs[role=tablist]:last-of-type,#kb .hq-tabs[role=tablist]:last-of-type .chip::before{transition:none}
+ }
+}
+</style>
+</head><body><div id="app"><div class="top" id="top"><header><img id="circleHeaderLogo" src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 5-2 7-2 7h16s-2-2-2-7M10 19a2 2 0 0 0 4 0"/></svg><span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="hq-student" class="hq-student" hidden></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><dialog id="hq-chooser" aria-labelledby="hq-chooser-title"></dialog><div id="tt" class="toast hid" role="status"></div>
 <script>
 "use strict";
 const URL_="https://tcvlffipaxrxvlmaliaq.supabase.co",KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b";
@@ -845,12 +872,27 @@ function hqCachedBanner(c){
  const label=ST.busy?'يجري التحقق من وجود نسخة أحدث.':navigator.onLine===false?'لا يوجد اتصال بالإنترنت.':'تعذّر تحديث التقرير. يمكنك المحاولة من جديد.';
  return '<div class="hq-banner" role="status"><b>آخر نسخة محفوظة</b><time datetime="'+stamp.toISOString()+'">'+esc(s)+'</time><div>'+label+'</div>'+(!ST.busy?'<button class="btn s" data-a="retry">إعادة المحاولة</button>':'')+'</div>';
 }
+// Keep the mobile tab nodes so CSS transitions and the tapped icon survive a report redraw.
+function hqRefreshTabs(box,markup){
+ const live=box.firstElementChild;
+ if(!markup||!live?.classList.contains('hq-tabs')||!matchMedia('(max-width:600px)').matches){box.innerHTML=markup;return}
+ const template=document.createElement('template');template.innerHTML=markup;
+ const before=[...live.children],after=[...template.content.firstElementChild.children];
+ if(before.length!==after.length||before.some((b,i)=>b.dataset.t!==after[i].dataset.t)){box.innerHTML=markup;return}
+ before.forEach((b,i)=>{
+  const selected=after[i].classList.contains('on');
+  b.classList.toggle('on',selected);
+  const aria=String(selected);if(b.getAttribute('aria-selected')!==aria)b.setAttribute('aria-selected',aria);
+  const dot=b.querySelector('.tdot'),nextDot=after[i].querySelector('.tdot');
+  if(!dot&&nextDot)b.append(nextDot);else if(dot&&!nextDot)dot.remove();
+ });
+}
 function draw(){
  const M=$('#main'),KB=$('#kb'),root=document.documentElement;bell();hnSet();hcParentBrandUpdate();
  if(ST.view==='notes'&&ST.kids.length){root.dataset.hqPage='notes';KB.innerHTML='';$('#hq-student').hidden=true;hqCloseChooser();drawNotes();return;}
  const tabs=ST.kids.length?tabsBar():'';
  root.toggleAttribute('data-hq-page',!!tabs);if(tabs)root.dataset.hqPage=ST.tab==='wk'?'week':'app';
- if(KB.innerHTML!==tabs)KB.innerHTML=tabs;
+ if(KB.innerHTML!==tabs)hqRefreshTabs(KB,tabs);
  $('#hq-student').hidden=!tabs;hqStudent();
  if(ST.tab&&ST.tab!=='wk'){drawX();return;}
  if(!ST.week||!ST.sid)return;
@@ -1650,6 +1692,40 @@ async function tlStBlob(p){const r=await fetch(URL_+"/storage/v1/object/tilawa-a
  window.addEventListener('resize',fitChat);
  vv?.addEventListener('resize',fitChat);
  update();
+})();
+</script>
+<script id="hq-parent-nav-motion-runtime">
+(()=>{
+ const nav=document.getElementById('kb');
+ if(!nav)return;
+ const active=matchMedia('(max-width:600px) and (prefers-reduced-motion:no-preference)');
+ let idle=0,bounce=null,skipResetUntil=0,lastY=window.scrollY;
+ function settle(){clearTimeout(idle);idle=0;nav.removeAttribute('data-hq-scrolling')}
+ function clear(){settle();bounce?.cancel();bounce=null;lastY=window.scrollY;skipResetUntil=0}
+ nav.addEventListener('click',event=>{
+  if(!active.matches)return;
+  const icon=event.target.closest('.hq-tabs button[data-a="tab"]')?.querySelector('svg');
+  if(!icon||!icon.animate)return;
+  settle();skipResetUntil=performance.now()+120;
+  bounce?.cancel();
+  bounce=icon.animate([
+   {transform:'translateY(0) scale(1)',offset:0,easing:'cubic-bezier(.2,.85,.35,1)'},
+   {transform:'translateY(-4px) scale(1.10)',offset:.34,easing:'ease-in-out'},
+   {transform:'translateY(1px) scale(.98)',offset:.72,easing:'ease-out'},
+   {transform:'translateY(0) scale(1)',offset:1}
+  ],{duration:480});
+ });
+ window.addEventListener('scroll',()=>{
+  const y=window.scrollY,changed=y!==lastY;lastY=y;
+  if(document.documentElement.hasAttribute("data-hq-editing")){settle();return}
+  if(!active.matches||!changed||(y===0&&performance.now()<skipResetUntil))return;
+  if(!idle)nav.setAttribute('data-hq-scrolling','');
+  clearTimeout(idle);idle=setTimeout(settle,150);
+ },{passive:true});
+ if(active.addEventListener)active.addEventListener('change',clear);
+ else if(active.addListener)active.addListener(clear);
+ window.addEventListener('pageshow',clear);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear()});
 })();
 </script>
 </body></html>
