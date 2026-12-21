@@ -529,8 +529,12 @@ const AR="٠١٢٣٤٥٦٧٨٩";const nm=n=>String(n).replace(/\d/g,d=>AR[d]);
 const MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 const DAY=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const DAYS=["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+function shortParentCode(v){v=String(v||'').trim();return /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(v)?v.replace('-','').toUpperCase():'';}
+let SHORT_LINK='';
 let TOKEN=(()=>{const q=/(?:^\?|&)k=([^&]+)/.exec(location.search);if(q){try{history.replaceState(null,"",location.pathname+"#k="+encodeURIComponent(decodeURIComponent(q[1]).trim()))}catch(e){}}
- const m=/(?:^#|&)k=([^&]+)/.exec(location.hash);let t=m?decodeURIComponent(m[1]).trim():"";if(!t){try{t=localStorage.getItem("hq_tok")||""}catch(e){}}return t})();
+ const m=/(?:^#|&)k=([^&]+)/.exec(location.hash);let t='';try{t=m?decodeURIComponent(m[1]).trim():'';}catch(_){}
+ if(m&&(SHORT_LINK=shortParentCode(t))){try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}return '';}
+ if(!t){try{t=localStorage.getItem('hq_tok')||'';}catch(_){}}return shortParentCode(t)||t;})();
 let ST={parent:"",kids:[],sid:null,week:null,reps:[],busy:false,err:"",view:"rep",notes:[],newIds:{},unseen:0,honor:null,weekReady:null,weekError:null,weeks:[],push:"",canInstall:false,open:{}};
 function pd(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)}
 function fd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -556,14 +560,14 @@ function offOn(t){OFFT=OFFT?Math.min(OFFT,t):t;showOff()}
 function offOff(){if(OFFT){OFFT=0;showOff()}}
 const RMEMO={};
 function rpc(fn,body,strict=false){if(strict)return rpc0(fn,body,true);if(!CF[fn]||fn=="parent_login")return rpc0(fn,body);const k=fn+JSON.stringify(body),m=RMEMO[k];if(m&&Date.now()-m.t<60000)return m.p;const p=rpc0(fn,body);RMEMO[k]={t:Date.now(),p};p.catch(()=>{if(RMEMO[k]&&RMEMO[k].p===p)delete RMEMO[k]});return p}
-async function rpc0(fn,body,strict=false){
+async function rpc0(fn,body,strict=false,save=true){
  if(navigator.onLine===false){const c0=!strict&&cget(fn,body);if(c0){offOn(c0.t);return c0.v}throw{code:"net"}}
  const h={"Content-Type":"application/json",apikey:KEY};
  let r,j=null;const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
  try{r=await fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body),signal:ctl.signal})}catch(e){clearTimeout(tm);const c=!strict&&cget(fn,body);if(c){offOn(c.t);return c.v}throw{code:"net"}}
  clearTimeout(tm);j=await r.json().catch(()=>null);
  if(!r.ok){const m=(j&&(j.message||""))+"";const k=Object.keys(ERR).find(k=>m.indexOf(k)>=0);if(k=="bad_token"||k=="revoked"||k=="expired")cpurge();throw{code:k||"other",status:r.status}}
- cput(fn,body,j);if(CF[fn])offOff();return j}
+ if(save)cput(fn,body,j);if(CF[fn])offOff();return j}
 function fail(e){return e&&ERR[e.code]?ERR[e.code]:e&&e.code=="net"&&navigator.onLine===false?"لا يوجد اتصال بالإنترنت، وهذه الصفحة لم تُحفظ على جوالك بعد. ستظهر عند عودة الاتصال.":e&&e.code=="net"?"تعذّر الاتصال بالإنترنت. تأكد من الشبكة ثم أعد المحاولة.":"حدث خطأ غير متوقع. حاول مرة أخرى لاحقاً، أو افتح الرابط الذي أرسله لك المحفظ من جديد."}
 function showErr(m,retry){$("#main").innerHTML='<div class="err">'+esc(m)+'</div>'+(retry?'<div class="ctr"><button class="btn" id="rt">إعادة المحاولة</button></div>':"");if(retry)$("#rt").onclick=retry}
 
@@ -700,7 +704,7 @@ addEventListener('online',()=>{hcParentBrandUpdate(true)});
 addEventListener('offline',()=>{hcParentBrandUpdate()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hcParentBrandUpdate(true)});
 
-function codeScreen(msg){
+function codeScreen(msg,openCode){
  hcParentBrandReset();CSHOW=true;CBUSY=false;const sb=$("#sub");if(sb)sb.textContent="";const kb=$("#kb");if(kb)kb.innerHTML="";document.documentElement.removeAttribute("data-hq-page");$("#hq-student").hidden=true;hqCloseChooser();
  $("#main").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 150px)"><div class="sc" style="text-align:center;padding:30px 18px;margin:0;width:100%;max-width:430px"><div style="line-height:1;margin-bottom:6px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8A6A1F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="#FAF0D0"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4" fill="#8A6A1F" stroke="none"/></svg></div><div style="font-size:21px;font-weight:700;margin:10px 0 4px">أدخل رمز الدخول</div><div class="mu" style="margin-bottom:14px">الرمز (٨ خانات) الذي أرسله لك المحفظ. يمكنك أيضاً فتح الرابط الذي أرسله لك من جديد.</div><input id="cin" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="300" placeholder="XXXXXXXX" aria-label="رمز الدخول" autofocus style="width:100%;max-width:300px;font-size:28px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:12px 8px;caret-color:var(--primary);border:2px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--tx)"><div id="cer" role="alert" style="color:var(--rd);min-height:24px;margin:10px 0 4px;font-weight:600"></div><button class="btn" id="cgo" type="button" style="min-width:160px">دخول</button></div></div>';
  const inp=$("#cin"),er=$("#cer"),go=$("#cgo");if(msg)er.textContent=msg;
@@ -708,16 +712,24 @@ function codeScreen(msg){
  const run=async()=>{
   if(CBUSY)return;const v=inp.value.trim();er.textContent="";
   if(!v){er.textContent="اكتب الرمز أولاً.";return}
-  const c=v.replace(/[^A-Za-z0-9]/g,""),m=/[?#&]k=([A-Za-z0-9_\-]+)/.exec(v);let t="";
+  const m=/[?#&]k=([A-Za-z0-9_\-]+)/.exec(v),short=shortParentCode(m?m[1]:v),c=v.replace(/[^A-Za-z0-9]/g,'');let t='';
   CBUSY=true;go.disabled=true;inp.readOnly=true;go.textContent="جاري التحقق...";
-  if(m)t=m[1];
-  else if(c.length<=10){
+  if(m&&!short)t=m[1];
+  else if(short||c.length<=10){
    if(c.length<4){reset("الرمز قصير، تأكد من كتابته كاملاً.");return}
-   try{const j=await rpc("parent_resolve_code",{p_code:c});if(j&&j.ok)t=j.token;else{reset("الرمز غير صحيح، تأكد منه وحاول مرة أخرى.");return}}
+   try{const j=await rpc("parent_resolve_code",{p_code:short||c});if(j&&j.ok&&typeof j.token==='string')t=j.token;else{reset("الرمز غير صحيح، تأكد منه وحاول مرة أخرى.");return}}
    catch(e){reset(e&&e.code=="net"?"تعذّر الاتصال بالإنترنت. تأكد من الشبكة ثم أعد المحاولة.":fail(e));return}}
   else t=v.replace(/[^A-Za-z0-9_\-]/g,"");
-  if(t.length<16){reset("الرمز أو الرابط غير صحيح.");return}
-  go.textContent="جاري الدخول...";
+  const resolvedShort=short&&shortParentCode(t)===short;
+  if(t.length<16&&!resolvedShort){reset('الرمز أو الرابط غير صحيح.');return;}
+  go.textContent='جاري الدخول...';
+  if(resolvedShort){
+   let login;try{login=await rpc0('parent_login',{p_token:short},true,false);if(!login?.ok||!Array.isArray(login.children))throw {code:'other'};}
+   catch(e){reset(fail(e));return;}
+   try{if(localStorage.getItem('hq_tok')!==short)cpurge();localStorage.setItem('hq_tok',short);}catch(_){}
+   TOKEN=short;cput('parent_login',{},login);try{history.replaceState(null,'',location.pathname+location.search);}catch(_){}
+   return init(login);
+  }
   TOKEN=t;try{localStorage.setItem("hq_tok",t)}catch(e){}
   let bad=null;
   try{await Promise.race([Promise.all([rpc("parent_login",{p_token:t}),rpc("parent_weekly",{p_token:t,p_week_start:curWeek()}).catch(()=>0)]),new Promise(r=>setTimeout(r,4000))])}
@@ -728,21 +740,22 @@ function codeScreen(msg){
  inp.addEventListener("paste",()=>setTimeout(()=>{if(inp.value.trim().length>10)run()},0));
  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();run()}});
  go.onclick=run;
- setTimeout(()=>{try{inp.focus()}catch(e){}},50)}
+ if(openCode){inp.value=openCode;setTimeout(run,0)}else setTimeout(()=>{try{inp.focus()}catch(e){}},50)}
 function navTo(kd,ws,sid){try{if(!ST.kids.length)return;let w=ws||"";if(kd=="daily_report"&&w)w=fd(satOf(pd(w)));if(kd=="monthly_report"&&w)w=String(w).slice(0,7)+"-01";const b=document.createElement("button");b.dataset.a="note";b.dataset.k=kd||"";b.dataset.w=w;if(sid)b.dataset.sid=sid;document.body.appendChild(b);b.click();b.remove()}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="nav")navTo(d.kind,d.ws,d.sid)});
 let parentInitSerial=0;
-async function init(){
+async function init(verifiedShort){
+ if(SHORT_LINK){const code=SHORT_LINK;SHORT_LINK='';codeScreen('',code);return;}
  const brandToken=TOKEN,initId=++parentInitSerial,valid=()=>TOKEN===brandToken&&initId===parentInitSerial;
- if(!TOKEN||TOKEN.length<16){if(!CSHOW)codeScreen("");return}
+ if(!TOKEN||TOKEN.length<16&&!shortParentCode(TOKEN)){if(!CSHOW)codeScreen("");return;}
  try{const o=localStorage.getItem("hq_tok");if(o&&o!==TOKEN)cpurge()}catch(e){}
- try{const c1=!ST.kids.length&&cget("parent_login",{});
+ try{const c1=!verifiedShort&&!ST.kids.length&&cget("parent_login",{});
   if(c1?.v?.children?.length){ST.parent=c1.v.parent;ST.kids=c1.v.children;ST.sid=ST.kids[0].student_id;ST.week=curWeek();const c=weekContext(),saved=weekCache(c);
    if(saved)weekShow(c,saved.reps,saved.honor,saved.at);else if(navigator.onLine===false){ST.weekError=c;ST.weekFault="offline";}
    ST.err="";ST.busy=navigator.onLine!==false;hnSet();showApp();draw()}
  }catch(e){}
  try{rpc("parent_weeks",{p_token:TOKEN}).catch(()=>{});
-  const j=await rpc("parent_login",{p_token:brandToken});if(!valid())return;
+  const j=verifiedShort||await rpc("parent_login",{p_token:brandToken});if(!valid())return;
   try{localStorage.setItem("hq_tok",TOKEN)}catch(e){}
   ST.parent=j.parent;ST.kids=j.children||[];
   hnSet();showApp();
@@ -752,7 +765,7 @@ async function init(){
   try{const q=/[?&]n=([^&#]+)/.exec(location.search);if(q){const p=decodeURIComponent(q[1]).split("|");history.replaceState(null,"",location.pathname+location.hash);setTimeout(()=>navTo(p[0],p[1],p[2]),300)}}catch(e){}
   setTimeout(()=>{obFlush();loadAl();probeGen();loadNotes();pushSync().then(()=>{if(ST.view=="rep")draw()})},1500);
   await load();if(valid())setTimeout(warm,2500)}
- catch(e){if(!valid())return;showErr(fail(e),e.code=="net"||e.code=="other"?init:null);if(["bad_token","revoked","expired"].includes(e.code))codeScreen(fail(e))}}
+ catch(e){if(!valid())return;showErr(fail(e),e.code=="net"||e.code=="other"?()=>init():null);if(["bad_token","revoked","expired"].includes(e.code))codeScreen(fail(e))}}
 /* warm cache: after a normal online open, quietly save the recent weeks, months and alerts so the tabs also open offline */
 async function warm(){
  if(navigator.onLine===false||!TOKEN||!ST.kids.length)return;
