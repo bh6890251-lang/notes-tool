@@ -1020,6 +1020,11 @@ html #main>.chips .chip[data-tab="students"][data-v="data"]{white-space:normal;l
  html:root body nav.bot[data-hq-nav] button[data-t].on::after{animation:none;position:absolute;bottom:2px;margin:0}
  html:root body nav.bot[data-hq-nav] button[data-t] span{white-space:nowrap;flex:none}
  @media(max-width:359px){html:root body nav.bot[data-hq-nav] button[data-t] span{font-size:10px}}
+ @media(max-width:420px){
+  html:root body nav.bot[data-hq-nav] button[data-t]{padding-inline:1px}
+  html:root body nav.bot[data-hq-nav] button[data-t] span{font-size:clamp(8.5px,2.55vw,11px)}
+  html:root body nav.bot[data-hq-nav] button[data-t="portal"] span{font-size:clamp(8px,2.27vw,10px)}
+ }
  html:root body nav.bot[data-hq-nav] button[data-t="portal"] span{font-size:clamp(9px,2.65vw,11.5px)}
  @media(prefers-reduced-motion:reduce){
   html:root body nav.bot[data-hq-nav][aria-label],html:root body nav.bot[data-hq-nav] button[data-t]::before{transition:none}
@@ -1413,12 +1418,12 @@ function undoOrderF(){if(!S.undoOrder)return;const m={};S.students.forEach(s=>m[
 /* ########## MODULE: UI framework ########## */
 /* ================= UI framework: toast, modal, events, router ================= */
 const A={},C={};   /* click actions, change/input actions (event delegation) */
-const ui={tab:"today",sub:{students:"list",reports:"daily"},open:{},q:"",flt:null,wvb:null,qTab:0,qOpen:!!window.UIV2,qOpenAdk:null,exp:{},mg:{sort:"name",flt:"all",grp:"",by:false,open:{},hb:0},prof:null,rev:{},wkOff:0,csel:{st:0,ty:0,dt:"",su:0,jz:1,f:1,e:1,c:{},ed:false},pm:"",pmsg:"",adk:null,cnt:{}};
-const ICONS={today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2.5 2.5L16 13"/></svg>',
+const ui={tab:"today",sub:{students:"list",reports:"daily",tools:"index"},open:{},q:"",flt:null,wvb:null,qTab:0,qOpen:!!window.UIV2,qOpenAdk:null,exp:{},mg:{sort:"name",flt:"all",grp:"",by:false,open:{},hb:0},prof:null,rev:{},wkOff:0,csel:{st:0,ty:0,dt:"",su:0,jz:1,f:1,e:1,c:{},ed:false},pm:"",pmsg:"",adk:null,cnt:{}};
+const ICONS={tools:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="3.5"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></svg>',today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2.5 2.5L16 13"/></svg>',
  students:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/></svg>',
  reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>'};
-const NAV=[["today","اليوم"],["students","الطلاب"],["reports","التقارير"],["portal","أولياء الأمور"],["settings","الإعدادات"]];
+const NAV=[["today","اليوم"],["students","الطلاب"],["reports","التقارير"],["portal","أولياء الأمور"],["tools","الأدوات"],["settings","الإعدادات"]];
 
 /* ---- toast with undo ---- */
 function toast(msg,undo,ms){const box=$("#toast");if(!box)return;box.querySelectorAll(".tst").forEach(x=>x.remove());const t=document.createElement("div");t.className="tst";t.setAttribute("role","status");
@@ -1450,10 +1455,10 @@ function reelExtra(){const b=document.body,t=ui.tab,extra=t==="settings"||t==="p
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",reelExtra);
 function studentGridBg(){const light=!S.theme||S.theme==="light"||S.theme==="auto"&&!window.matchMedia("(prefers-color-scheme: dark)").matches;document.body.toggleAttribute("data-student-grid-bg",light&&ui.tab==="students"&&!ui.prof&&["honor","follow","archive"].includes(ui.sub.students));}
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(S)studentGridBg()});
-function render(keep){excGateLeave();const y=window.scrollY;const m=$("#main");if(!m)return;const reelScreen=ui.tab==="today"||ui.tab==="students"&&!ui.prof&&(!ui.sub.students||ui.sub.students==="list")||ui.tab==="reports"&&(!ui.sub.reports||ui.sub.reports==="daily"||ui.sub.reports==="parent");const reelLight=!S.theme||S.theme==="light"||S.theme==="auto"&&!window.matchMedia("(prefers-color-scheme: dark)").matches;document.body.toggleAttribute("data-reel-style",reelScreen&&reelLight);studentGridBg();reelExtra();m.innerHTML=({today:vToday,students:vStudents,reports:vReports,portal:vPortal,settings:vSettings}[ui.tab]||vToday)();
+function render(keep){excGateLeave();const y=window.scrollY;const m=$("#main");if(!m)return;const reelScreen=ui.tab==="today"||ui.tab==="students"&&!ui.prof&&(!ui.sub.students||ui.sub.students==="list")||ui.tab==="reports"&&(!ui.sub.reports||ui.sub.reports==="daily"||ui.sub.reports==="parent");const reelLight=!S.theme||S.theme==="light"||S.theme==="auto"&&!window.matchMedia("(prefers-color-scheme: dark)").matches;document.body.toggleAttribute("data-reel-style",reelScreen&&reelLight);studentGridBg();reelExtra();m.innerHTML=({today:vToday,students:vStudents,reports:vReports,portal:vPortal,tools:vTools,settings:vSettings}[ui.tab]||vToday)();
  $$("nav.bot button").forEach(b=>b.classList.toggle("on",b.dataset.t===ui.tab));renderBars();if(keep!==false)window.scrollTo(0,y);afterRender()}
 function dkAnim(){const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;$$("[data-cnt]").forEach(e=>{const n=+e.dataset.cnt;if(rm||!n){e.textContent=n;return}const t0=performance.now();e.textContent=0;const f=t=>{const p=Math.min(1,(t-t0)/800);e.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)});setTimeout(()=>$$(".dkbar i[data-w]").forEach(e=>e.style.width=e.dataset.w+"%"),60)}
-function afterRender(){bkBar();if(ui.tab==="reports"&&ui.sub.reports==="daily")dkAnim();if(ui.tab==="reports"&&ui.sub.reports==="exams")cu();exbSync()}
+function afterRender(){bkBar();if(ui.tab==="reports"&&ui.sub.reports==="daily")dkAnim();if(ui.tab==="tools"&&ui.sub.tools==="exams")cu();exbSync()}
 function go(t,sub){ui.tab=t;if(sub){ui.sub[t]=sub}render(false);window.scrollTo(0,0)}
 A.nav=el=>{if(ui.tab===el.dataset.t){window.scrollTo(0,0);return}if(ui.tab==="today")ui.flt=null;go(el.dataset.t)};
 A.sub=el=>{if(el.dataset.tab==="portal"){const o=SUBS_PT.map(x=>x[0]);ui.ptfx=o.indexOf(el.dataset.v)>o.indexOf(ptCur())?"l":"r"}ui.sub[el.dataset.tab]=el.dataset.v;ui.prof=null;render(false);window.scrollTo(0,0)};
@@ -1638,7 +1643,7 @@ A.cpGrp=async el=>{const s=stu(el.dataset.id);if(!s||!s.grp)return;const L=act()
 /* ########## MODULE: Views: Students ########## */
 /* ================= Views: Students ================= */
 const groupsList=()=>{const o={};act().forEach(s=>{if(s.grp)o[s.grp]=1});return Object.keys(o).sort((a,b)=>a.localeCompare(b,"ar"))};
-const SUBS_ST=[["list","الطلاب"],["data","بيانات الطلاب"],["honor","لوحة الشرف"],["follow","المتابعة"],["certificates","الشهادات"],["archive","الأرشيف"]];
+const SUBS_ST=[["list","الطلاب"],["data","بيانات الطلاب"],["honor","لوحة الشرف"],["follow","المتابعة"],["archive","الأرشيف"]];
 const chipsH=(tab,subs,cur)=>'<div class="chips" role="tablist">'+subs.map(([v,l])=>'<button type="button" role="tab" aria-selected="'+(v===cur)+'" class="chip'+(v===cur?" on":"")+'" data-a="sub" data-tab="'+tab+'" data-v="'+v+'">'+l+(v==="follow"&&tab==="students"&&alertList().length?' <span class="badge rd">'+alertList().length+"</span>":"")+"</button>").join("")+"</div>";
 /* Private roster: position comes from the existing index, never a second progress calculation. */
 const STD_HEAD=['اسم الطالب','رقم الهوية','تاريخ الميلاد','رقم ولي الأمر','آخر موضع حفظ'];
@@ -1705,7 +1710,7 @@ function vStudentData(){
  return '<section class="card std-card" aria-labelledby="std-title"><h2 id="std-title">بيانات الطلاب</h2><p class="mu">بيانات خاصة بالمحفّظ. لا تظهر في التقارير المنشورة أو صفحة الأهل.</p>'+(L.length?'<p class="mu std-file-note">الملفات تحتوي بيانات خاصة. احفظها في مكان آمن ولا تشاركها دون إذن.</p><div class="flex std-download"><button type="button" class="btn s" data-a="stdPdf">تنزيل PDF</button><button type="button" class="btn s" data-a="stdXlsx">تنزيل Excel</button></div><p class="mu std-hint">مرّر الجدول أفقيًا على الموبايل. اضغط اسم الطالب لفتح ملفّه.</p><div class="std-scroll" tabindex="0" role="region" aria-label="جدول بيانات الطلاب، يمكن تمريره أفقيًا"><table class="std-table" aria-label="بيانات طلاب الحلقة"><colgroup><col style="width:108px"><col style="width:122px"><col style="width:118px"><col style="width:136px"><col style="width:146px"></colgroup><thead><tr>'+STD_HEAD.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="mu">لا يوجد طلاب نشطون.</p>')+'</section>';
 }
 function vStudents(){if(ui.prof&&stu(ui.prof))return vProfile(stu(ui.prof));const c=ui.sub.students;
- return chipsH("students",SUBS_ST,c)+({list:vList,data:vStudentData,honor:vHonor,follow:vFollow,archive:vArchive,certificates:excGateView}[c]||vList)()}
+ return chipsH("students",SUBS_ST,c)+({list:vList,data:vStudentData,honor:vHonor,follow:vFollow,archive:vArchive}[c]||vList)()}
 function newStudent(name){const s={id:uid(),name:name,grp:"",goal:gNorm(0),arch:false,ex:"",m:Date.now()};S.students.push(s);return s}
 const archByName=n=>{const k=nz(n);return S.students.find(s=>s.arch&&nz(s.name)===k)};
 function restoreStu(s){s.arch=false;delete s.archAt;delete s.orph;s.m=Date.now();sv();render()}
@@ -2092,8 +2097,10 @@ A.ixAll=el=>{ixSt().all=el.dataset.v=="1";render(true)};
 A.ixMore=(el,e)=>{const x=ixSt();x.mo[el.dataset.k]=!x.mo[el.dataset.k];render(true);if(e&&e.stopPropagation)e.stopPropagation()};
 C.ixq=el=>{ixSt().q=el.value;const b=$("#ixbody");if(b)b.innerHTML=ixBody()};
 
-const SUBS_RP=[["daily","يومي"],["weekly","أسبوعي"],["monthly","شهري"],["exams","الاختبارات"],["index","الفهرس"]]; /* "parent" tab hidden at the user's request (30 Nov), code kept; */ /* "star" and "excel" tabs hidden at the user's request; their code is kept */
-function vReports(){const c=ui.sub.reports=="parent"?"daily":ui.sub.reports;return chipsH("reports",SUBS_RP,c)+({daily:vDaily,weekly:vWeekly,monthly:vMonthly,exams:vExams,index:vIndex,parent:vParent,star:vStar,excel:vExcel}[c]||vDaily)()}
+const SUBS_RP=[["daily","يومي"],["weekly","أسبوعي"],["monthly","شهري"]]; /* "parent" tab hidden at the user's request (30 Nov), code kept; */ /* "star" and "excel" tabs hidden at the user's request; their code is kept */
+function vReports(){const c=ui.sub.reports=="parent"?"daily":ui.sub.reports;return chipsH("reports",SUBS_RP,c)+({daily:vDaily,weekly:vWeekly,monthly:vMonthly,parent:vParent,star:vStar,excel:vExcel}[c]||vDaily)()}
+const SUBS_TOOLS=[["index","الفهرس"],["exams","الاختبارات"],["certificates","الشهادات"]];
+function vTools(){const c=ui.sub.tools;return chipsH("tools",SUBS_TOOLS,c)+({index:vIndex,exams:vExams,certificates:excGateView}[c]||vIndex)()}
 const outCard=(id,title,txt,kind)=>'<div class="card"><b>'+title+'</b><div class="text-out" id="'+id+'" dir="rtl">'+esc(txt)+'</div><div class="flex" style="margin-top:8px"><button type="button" class="btn" data-a="cp" data-k="'+kind+'"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 13.5h6"/></svg> نسخ</button><button type="button" class="btn s" data-a="wa" data-k="'+kind+'"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.6a8.4 8.4 0 01-12.3 7.4L3.5 20.5l1.6-4.5a8.4 8.4 0 1115.4-4.4z"/></svg> واتساب</button>'+(kind=="d"||kind=="w"?'<button type="button" class="btn au" data-a="img" data-k="'+kind+'"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.5-4 3.5 3 3-2.5 4 3.5"/></svg> صورة</button>':"")+"</div></div>";
 const txtOf=k=>k=="d"?dText():k=="w"?wText():k=="r"?wRankText():/^d[1-5]$/.test(k)?dkText(k):"";
 A.cp=el=>copyText(txtOf(el.dataset.k));A.wa=el=>waText(txtOf(el.dataset.k));
@@ -2541,7 +2548,7 @@ window.addEventListener('storage',e=>{
  if(excGateHere()&&(unlocked||!EXCG.busy))render();
 });
 
-const excGateHere=()=>ui.tab==='students'&&ui.sub.students==='certificates'&&!ui.prof;
+const excGateHere=()=>ui.tab==='tools'&&ui.sub.tools==='certificates'&&!ui.prof;
 function excGateView(){
  if(EXCG.art&&exckCheck()){queueMicrotask(cdProbe);return excCertView();}
  exckScheduleRestore();
@@ -2834,7 +2841,7 @@ function exbMount(){
 function exbSync(){
  const selecting=EXMARK.active&&EXMARK.pick.size>0;
  const recent=EXBAR.recent===null?null:EXMARK.groups.find(g=>g.id===EXBAR.recent);
- const show=ui.tab==='reports'&&ui.sub.reports==='exams'&&!!document.querySelector('.exg-question')&&(selecting||recent);
+ const show=ui.tab==='tools'&&ui.sub.tools==='exams'&&!!document.querySelector('.exg-question')&&(selecting||recent);
  if(!show){if(EXBAR.node)EXBAR.node.hidden=true;document.documentElement.classList.remove('exb-on');document.body.classList.remove('exb-on');return}
  const bar=exbMount(),prev=bar.querySelector('.exb-cats')?.scrollLeft||0;
  bar.hidden=false;document.documentElement.classList.add('exb-on');document.body.classList.add('exb-on');
@@ -3244,7 +3251,7 @@ window.addEventListener('storage',event=>{
  if(event.key!==PUBKEY&&event.key!==null)return;
  if(!exvRefresh())return;
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
- exmSync();if(ui.tab==='reports'&&ui.sub.reports==='exams')render(true);
+ exmSync();if(ui.tab==='tools'&&ui.sub.tools==='exams')render(true);
 });
 
 const EXASSESS={key:null,started:false,done:new Set(),locations:new Map(),manual:new Map(),approved:null,busy:false,drawWarning:''};
@@ -4920,7 +4927,7 @@ A.bkApply=()=>{const b=ui.bulk,ids=Object.keys(b.sel).filter(id=>stu(id));if(!id
   toast("سُجّلت مراجعة ("+revTxt(list)+") لـ "+n+" طلاب"+(skipped.length?" · تخطّي "+skipped.length+" (غائب/لم يسمّع)":""),()=>{snaps.forEach(([id,sn])=>{const dd=S.days[k]||(S.days[k]={});if(sn)dd[id]=sn;else delete dd[id]});sv();render()},9000)})};
 /* ########## MODULE: App boot ########## */
 /* ================= App: boot ================= */
-function bootRender(){window.__booted=true;applyTheme();renderHeader();renderNav();render(false);setTimeout(syncInit,300);
+function bootRender(){window.__booted=true;applyTheme();renderHeader();renderNav();if(location.hash==="#tools-certificates"){ui.tab="tools";ui.sub.tools="certificates";}render(false);setTimeout(syncInit,300);
  try{if(rollover()){render(false);toast("رُتّب الطلاب تلقائياً حسب تقييم الأسبوع الماضي",()=>{undoOrderF();render()},8000)}}catch(e){}}
 async function corruptFlow(){let L=[];try{L=await snapList()}catch(e){}
  const h='<div>لم أستطع قراءة البيانات المخزّنة على هذا الجهاز (ربما تالفة). <b>لم يُحذف شيء</b>: نسخة من النص التالف محفوظة. اختر نسخة تلقائية لاستعادتها أو ابدأ من جديد.</div>'+(L.length?L.slice(0,8).map(s=>'<div class="card" style="margin:6px 0;padding:8px"><div class="flex" style="flex-wrap:nowrap;justify-content:space-between"><span>'+esc(new Date(s.t).toLocaleString("ar",{dateStyle:"medium",timeStyle:"short"}))+'<br><small class="mu">'+s.n+' طالب</small></span><button type="button" class="btn" data-ck="'+esc(s.k)+'">استعادة</button></div></div>').join(""):"");
