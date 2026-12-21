@@ -379,7 +379,55 @@ html .qc .ac button{min-height:36px}
 </style>
 <style>
 .aeng{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd,#dbe5dc);display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.aeng b{font-size:12px}.aeng small{font-size:11px;line-height:1.45;flex-basis:100%;color:var(--mu,#54635a)}.aeng-like{border:1px solid var(--bd,#dbe5dc);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:13px;min-height:44px;padding:4px 12px;cursor:pointer}.aeng-like[aria-pressed=true]{border-color:#6fac88;background:#e4f2e8;color:#16553d}.aeng-like:focus-visible{outline:2px solid #438363;outline-offset:2px}.aeng-like:disabled{opacity:.65}
-</style></head><body><div id="app"><div class="top" id="top"><header><img id="circleHeaderLogo" src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات">🔔<span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><div id="tt" class="toast hid" role="status"></div>
+</style><style id="hq-parent-layout">
+/* Parent-facing navigation and weekly layout. The report and chat use their existing content and actions. */
+.hq-nav-icon{display:none}
+.hq-student{margin:8px 0 10px}
+.hq-selector,.hq-student-name{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:4px 12px;text-align:start;border:1px solid var(--border);border-radius:15px;background:var(--card);color:var(--text)}
+.hq-selector{cursor:pointer}.hq-student small{display:block;font-size:12px;color:var(--text-soft);line-height:1.3}.hq-student b{font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.hq-arrow{color:var(--ptx);flex:none;font-size:18px}
+#hq-chooser{position:fixed;width:min(calc(100% - 24px),430px);max-height:85vh;max-height:85dvh;margin:auto;padding:12px;border:1px solid var(--border);border-radius:21px;background:var(--card);color:var(--text);box-shadow:0 12px 36px #162b2450;overflow:auto}
+#hq-chooser:not([open]){display:none}
+#hq-chooser::backdrop{background:#142b245c}
+.hq-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px}.hq-picker-head h2{font-size:18px;margin:0;color:var(--ptx)}
+.hq-close,.hq-option{font:inherit;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:pointer}
+.hq-close{height:44px;width:44px;flex:none;font-size:22px}.hq-option{min-height:55px;padding:7px 10px;margin-top:7px;width:100%;text-align:start;display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+.hq-option[aria-pressed=true]{background:var(--primary-soft);color:var(--ptx);border-color:var(--primary);font-weight:800}
+html #main .hq-card{padding:10px 12px;margin:0 0 10px;border-radius:15px;overflow-wrap:anywhere}
+.hq-card h2{font-size:17px;color:var(--ptx);margin:0;line-height:1.4}.hq-card p{margin:3px 0 0}
+.hq-meta{font-size:12px;color:var(--text-soft);margin:2px 0 0}.hq-status-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin:3px 0}
+.hq-status-line .tag{max-width:100%;white-space:normal}.hq-rec{padding:0;margin:4px 0 1px;list-style:none}.hq-rec li{line-height:1.55;font-size:15px}
+.hq-inline,.hq-chat-link,.hq-daily-link{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;text-align:start;cursor:pointer;font-weight:800;font-size:14px;color:var(--ptx);border:0;background:transparent}
+.hq-inline{padding:2px 0}.hq-chat-link,.hq-daily-link{width:100%;padding:4px 12px;border:1px solid var(--primary);border-radius:12px;background:var(--primary-soft);margin:0 0 10px}.hq-daily-link{margin:8px 0 0}
+.hq-banner{margin:0 0 10px;padding:8px 10px;border:1px solid var(--border);border-radius:12px;background:var(--card-soft);color:var(--text);overflow-wrap:anywhere;font-size:13px}.hq-banner .btn{margin-top:5px}.hq-banner b{display:block;color:var(--ptx)}
+html[data-hq-page=week] #off,html[data-hq-page] #top #apb{display:none}
+#main .hq-week-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px;align-items:center;padding:0 4px;margin:0 0 10px;border:1px solid var(--border);border-radius:15px;background:var(--card)}
+html #main .hq-week-nav .btn{min-height:44px;min-width:44px;padding:3px 7px;border:0;background:none;white-space:nowrap;font-size:12px}
+.hq-week-nav .mid{line-height:1.35;padding:4px 0}.hq-homework{border-inline-start:3px solid var(--primary)}.hq-homework .hq-remaining{font-size:14px}.hq-notice{padding:6px 8px;margin:4px 0;border-radius:8px;background:var(--gold-soft);color:var(--text)}
+.hq-plan .plan{margin:0;padding:7px 0;font-size:13px}.hq-plan .plan+.plan{border-top:1px solid var(--border)}
+html .hq-plan .bar{height:7px;margin:4px 0 0}
+.hq-summary .st4{grid-template-columns:repeat(4,minmax(0,1fr));padding-top:0;margin-top:8px;border-top:0;gap:4px}
+html .hq-summary .st4 b{font-size:15px;min-width:30px;padding:4px 6px}.hq-summary .st4 span{font-size:12px;overflow-wrap:anywhere}
+#hq-daily{font-size:15px;margin:10px 0 8px}.hq-daylist{border-radius:15px}.hq-daylist .dsum{gap:6px;min-height:48px}.hq-daylist .dsum:focus-visible{outline-offset:-3px}.hq-daylist .dsum .tag{padding:3px 6px;margin:0;max-width:42%;white-space:normal;line-height:1.35}.hq-daylist .dsum .mid{overflow-wrap:anywhere}
+header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#hq-chat-heading{font-size:15px}#hq-chat-heading:focus{outline-offset:-2px}
+@media(max-width:600px){
+ :root{--hq-safe:env(safe-area-inset-bottom,0px);--hq-nav-space:calc(73px + var(--hq-safe))}
+ html[data-hq-page=week],html[data-hq-page=app]{scroll-padding-block-end:var(--hq-nav-space)}
+ html[data-hq-page=week] body,html[data-hq-page=app] body{padding-block-end:calc(20px + var(--hq-nav-space))}
+ @keyframes hqFade{from{opacity:0}to{opacity:1}}
+ #app{animation-name:hqFade}
+ #kb .hq-tabs[role=tablist]:last-of-type{position:fixed;inset-inline:12px;inset-block-end:calc(12px + var(--hq-safe));max-inline-size:406px;margin:0 auto!important;padding:4px 6px;gap:8px;overflow:visible;border:1px solid var(--border);border-radius:21px;background:var(--card);box-shadow:0 7px 25px #17382c2c,0 2px 6px #17382c1a}
+ #kb .hq-tabs[role=tablist]:last-of-type .chip{flex:1 1 0;min-inline-size:0;min-height:44px!important;display:flex;flex-direction:column;gap:3px;justify-content:center;border-radius:12px;border:0;padding:2px!important;background:transparent;color:var(--text-soft);box-shadow:none;white-space:normal;font-size:13px!important;font-weight:700;line-height:1.15}
+ #kb .hq-tabs[role=tablist]:last-of-type .chip.on{background:var(--primary-soft);color:var(--ptx)}
+ .hq-nav-icon{display:block;width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+ html[data-hq-editing] #kb .hq-tabs[role=tablist]:last-of-type{display:none}
+ html[data-hq-page=week]:not([data-hq-editing]) .toast,html[data-hq-page=app]:not([data-hq-editing]) .toast{bottom:var(--hq-nav-space)}
+ html[data-hq-page=week] #main,html[data-hq-page=week] #hq-student{max-width:406px;margin-inline:auto}
+ #main #chd,#main .hq-daylist textarea{font-size:16px}
+ #hq-chooser{margin:auto auto calc(12px + var(--hq-safe));padding-block-end:12px}
+}
+</style></head><body><div id="app"><div class="top" id="top"><header><img id="circleHeaderLogo" src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 5-2 7-2 7h16s-2-2-2-7M10 19a2 2 0 0 0 4 0"/></svg><span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="hq-student" class="hq-student" hidden></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><dialog id="hq-chooser" aria-labelledby="hq-chooser-title"></dialog><div id="tt" class="toast hid" role="status"></div>
 <script>
 "use strict";
 const URL_="https://tcvlffipaxrxvlmaliaq.supabase.co",KEY="sb_publishable_Nno92kn3tJq0GTcfLqYQjg_7_3YJG4b";
@@ -416,12 +464,12 @@ function showOff(){const e=document.getElementById("off");if(!e)return;if(OFFT){
 function offOn(t){OFFT=OFFT?Math.min(OFFT,t):t;showOff()}
 function offOff(){if(OFFT){OFFT=0;showOff()}}
 const RMEMO={};
-function rpc(fn,body){if(!CF[fn]||fn=="parent_login")return rpc0(fn,body);const k=fn+JSON.stringify(body),m=RMEMO[k];if(m&&Date.now()-m.t<60000)return m.p;const p=rpc0(fn,body);RMEMO[k]={t:Date.now(),p};p.catch(()=>{if(RMEMO[k]&&RMEMO[k].p===p)delete RMEMO[k]});return p}
-async function rpc0(fn,body){
- if(navigator.onLine===false){const c0=cget(fn,body);if(c0){offOn(c0.t);return c0.v}throw{code:"net"}}
+function rpc(fn,body,strict=false){if(strict)return rpc0(fn,body,true);if(!CF[fn]||fn=="parent_login")return rpc0(fn,body);const k=fn+JSON.stringify(body),m=RMEMO[k];if(m&&Date.now()-m.t<60000)return m.p;const p=rpc0(fn,body);RMEMO[k]={t:Date.now(),p};p.catch(()=>{if(RMEMO[k]&&RMEMO[k].p===p)delete RMEMO[k]});return p}
+async function rpc0(fn,body,strict=false){
+ if(navigator.onLine===false){const c0=!strict&&cget(fn,body);if(c0){offOn(c0.t);return c0.v}throw{code:"net"}}
  const h={"Content-Type":"application/json",apikey:KEY};
  let r,j=null;const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),20000);
- try{r=await fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body),signal:ctl.signal})}catch(e){clearTimeout(tm);const c=cget(fn,body);if(c){offOn(c.t);return c.v}throw{code:"net"}}
+ try{r=await fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(body),signal:ctl.signal})}catch(e){clearTimeout(tm);const c=!strict&&cget(fn,body);if(c){offOn(c.t);return c.v}throw{code:"net"}}
  clearTimeout(tm);j=await r.json().catch(()=>null);
  if(!r.ok){const m=(j&&(j.message||""))+"";const k=Object.keys(ERR).find(k=>m.indexOf(k)>=0);if(k=="bad_token"||k=="revoked"||k=="expired")cpurge();throw{code:k||"other",status:r.status}}
  cput(fn,body,j);if(CF[fn])offOff();return j}
@@ -477,6 +525,7 @@ function bell(){const b=$("#bell");if(!b)return;b.classList.remove("hid");$("#bd
 function ago(iso){const d=new Date(iso),t=new Date(),m=Math.round((t-d)/60000);if(m<1)return"الآن";if(m<60)return"قبل "+nm(m)+" دقيقة";const h=Math.round(m/60);if(h<24)return"قبل "+nm(h)+" ساعة";return nm(d.getDate())+" "+MON[d.getMonth()]}
 function drawNotes(){
  let h='<div class="nav"><button class="btn s" data-a="back">رجوع ›</button><div class="mid">🔔 الإشعارات</div><span style="min-width:44px"></span></div>'+pushCard();
+ const apb=$("#apb");if(apb&&!apb.classList.contains("hid"))h+='<div class="apb hq-app-install">'+apb.innerHTML+'</div>';
  if(!ST.notes.length)h+='<div class="card mu" style="text-align:center">لا توجد إشعارات بعد. سيظهر هنا كل تقرير جديد لأبنائك.</div>';
  ST.notes.forEach(n=>{const nw=ST.newIds[n.id];
   h+='<button class="nt'+(nw?" new":"")+'" data-a="note" data-sid="'+esc(n.student_id)+'" data-w="'+esc(n.week_start||"")+'" data-k="'+esc(n.kind||"")+'"><span class="ni">📄</span><span><b>'+esc(n.title)+'</b>'+esc(n.body)+'<br><small>'+esc(ago(n.created_at))+'</small></span>'+(nw?'<span class="dot" aria-label="جديد"></span>':"")+'</button>'});
@@ -546,7 +595,7 @@ addEventListener('offline',()=>{hcParentBrandUpdate()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')hcParentBrandUpdate(true)});
 
 function codeScreen(msg){
- hcParentBrandReset();CSHOW=true;CBUSY=false;const sb=$("#sub");if(sb)sb.textContent="";const kb=$("#kb");if(kb)kb.innerHTML="";
+ hcParentBrandReset();CSHOW=true;CBUSY=false;const sb=$("#sub");if(sb)sb.textContent="";const kb=$("#kb");if(kb)kb.innerHTML="";document.documentElement.removeAttribute("data-hq-page");$("#hq-student").hidden=true;hqCloseChooser();
  $("#main").innerHTML='<div style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 150px)"><div class="sc" style="text-align:center;padding:30px 18px;margin:0;width:100%;max-width:430px"><div style="line-height:1;margin-bottom:6px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8A6A1F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" fill="#FAF0D0"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4" fill="#8A6A1F" stroke="none"/></svg></div><div style="font-size:21px;font-weight:700;margin:10px 0 4px">أدخل رمز الدخول</div><div class="mu" style="margin-bottom:14px">الرمز (٨ خانات) الذي أرسله لك المحفظ. يمكنك أيضاً فتح الرابط الذي أرسله لك من جديد.</div><input id="cin" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="300" placeholder="XXXXXXXX" aria-label="رمز الدخول" autofocus style="width:100%;max-width:300px;font-size:28px;letter-spacing:6px;text-align:center;text-transform:uppercase;padding:12px 8px;caret-color:var(--primary);border:2px solid var(--bd);border-radius:14px;background:var(--cd);color:var(--tx)"><div id="cer" role="alert" style="color:var(--rd);min-height:24px;margin:10px 0 4px;font-weight:600"></div><button class="btn" id="cgo" type="button" style="min-width:160px">دخول</button></div></div>';
  const inp=$("#cin"),er=$("#cer"),go=$("#cgo");if(msg)er.textContent=msg;
  const reset=m=>{CBUSY=false;go.disabled=false;go.textContent="دخول";inp.readOnly=false;er.textContent=m||"";try{inp.focus();inp.select()}catch(e){}};
@@ -581,16 +630,18 @@ async function init(){
  const brandToken=TOKEN,initId=++parentInitSerial,valid=()=>TOKEN===brandToken&&initId===parentInitSerial;
  if(!TOKEN||TOKEN.length<16){if(!CSHOW)codeScreen("");return}
  try{const o=localStorage.getItem("hq_tok");if(o&&o!==TOKEN)cpurge()}catch(e){}
- try{const c1=!ST.kids.length&&cget("parent_login",{}),w=curWeek(),c2=c1&&cget("parent_weekly",{p_week_start:w});
-  if(c1&&c1.v&&(c1.v.children||[]).length&&c2?.v){ST.parent=c1.v.parent;ST.kids=c1.v.children;ST.sid=ST.kids[0].student_id;ST.week=w;weekShow(weekContext(),weekReports(c2.v,w),cget("parent_honor",{p_week_start:w})?.v?.honor||null);ST.err="";ST.busy=false;hnSet();showApp();draw()}
+ try{const c1=!ST.kids.length&&cget("parent_login",{});
+  if(c1?.v?.children?.length){ST.parent=c1.v.parent;ST.kids=c1.v.children;ST.sid=ST.kids[0].student_id;ST.week=curWeek();const c=weekContext(),saved=weekCache(c);
+   if(saved)weekShow(c,saved.reps,saved.honor,saved.at);else if(navigator.onLine===false){ST.weekError=c;ST.weekFault="offline";}
+   ST.err="";ST.busy=navigator.onLine!==false;hnSet();showApp();draw()}
  }catch(e){}
- try{rpc("parent_weekly",{p_token:TOKEN,p_week_start:curWeek()}).catch(()=>{});rpc("parent_weeks",{p_token:TOKEN}).catch(()=>{});
+ try{rpc("parent_weeks",{p_token:TOKEN}).catch(()=>{});
   const j=await rpc("parent_login",{p_token:brandToken});if(!valid())return;
   try{localStorage.setItem("hq_tok",TOKEN)}catch(e){}
   ST.parent=j.parent;ST.kids=j.children||[];
   hnSet();showApp();
   swReg();
-  if(!ST.kids.length){$("#main").innerHTML='<div class="card">لا يوجد أبناء مرتبطون بهذا الرابط بعد. تواصل مع معلم الحلقة.</div>';return}
+  if(!ST.kids.length){document.documentElement.removeAttribute("data-hq-page");$("#kb").innerHTML="";$("#hq-student").hidden=true;hqCloseChooser();$("#main").innerHTML='<div class="card">لا يوجد أبناء مرتبطون بهذا الرابط بعد. تواصل مع معلم الحلقة.</div>';return}
   if(!ST.kids.some(k=>k.student_id==ST.sid))ST.sid=ST.kids[0].student_id;ST.week=ST.week||curWeek();hcParentBrandAuth(brandToken);loadWeeks();
   try{const q=/[?&]n=([^&#]+)/.exec(location.search);if(q){const p=decodeURIComponent(q[1]).split("|");history.replaceState(null,"",location.pathname+location.hash);setTimeout(()=>navTo(p[0],p[1],p[2]),300)}}catch(e){}
   setTimeout(()=>{obFlush();loadAl();probeGen();loadNotes();pushSync().then(()=>{if(ST.view=="rep")draw()})},1500);
@@ -615,28 +666,48 @@ function nextW(){const l=wlist().filter(w=>w>ST.week);return l.length?l[0]:null}
 let weekLoadSerial=0;
 function weekContext(){return {token:TOKEN,sid:ST.sid,week:ST.week}}
 function weekCurrent(c){return !!c&&c.token===TOKEN&&c.sid===ST.sid&&c.week===ST.week}
-function weekReports(j,w){return (Array.isArray(j?.reports)?j.reports:[]).filter(r=>r&&(!r.week_start||String(r.week_start).slice(0,10)===w))}
-function weekShow(c,reps,honor){ST.reps=reps;ST.honor=honor;ST.weekReady=c;autoOpen()}
+function weekReports(j,w){return (Array.isArray(j?.reports)?j.reports:[]).filter(r=>r&&String(r.week_start).slice(0,10)===w)}
+function weekShow(c,reps,honor,savedAt=0){ST.reps=reps;ST.honor=honor;ST.weekReady={...c,savedAt};}
+function weekCache(c){
+ const body={p_week_start:c.week},cache=cget('parent_weekly',body);
+ const reps=weekReports(cache?.v?.ok===false?null:cache?.v,c.week).filter(r=>r.student_id===c.sid);
+ return reps.length&&Number.isFinite(cache.t)&&cache.t>0&&Number.isFinite(new Date(cache.t).valueOf())?{reps,at:cache.t,honor:cget('parent_honor',body)?.v?.honor||null}:null;
+}
 async function load(){
  const c=weekContext(),seq=++weekLoadSerial,current=()=>weekCurrent(c)&&seq===weekLoadSerial;
  if(!c.week||!c.sid)return;
  const body={p_token:c.token,p_week_start:c.week};
- ST.busy=true;ST.err="";ST.weekError=null;
- if(!weekCurrent(ST.weekReady)){
-  ST.reps=[];ST.honor=null;ST.weekReady=null;ST.open={};
-  const cache=cget("parent_weekly",body);
-  if(cache?.v)weekShow(c,weekReports(cache.v,c.week),cget("parent_honor",body)?.v?.honor||null);
+ const cache=weekCache(c);ST.busy=true;ST.err='';ST.weekError=null;ST.weekFault='';
+ if(!weekCurrent(ST.weekReady)){ST.reps=[];ST.honor=null;ST.weekReady=null;ST.open={};}
+ if(!weekCurrent(ST.weekReady)||navigator.onLine===false){
+  if(cache)weekShow(c,cache.reps,cache.honor,cache.at);
+  else if(navigator.onLine===false){ST.reps=[];ST.honor=null;ST.weekReady=null;ST.open={};}
  }
- draw();
+ // A previous, server-confirmed empty report is not a current answer while reconnecting.
+ if(weekCurrent(ST.weekReady)&&!ST.reps.some(r=>r.student_id===c.sid))ST.weekReady=null;
+ if(navigator.onLine!==false)draw();
  try{
-  const honor=Promise.resolve(rpc("parent_honor",body)).catch(()=>null);
-  const j=await rpc("parent_weekly",body);if(!current())return;
-  const reps=weekReports(j,c.week),r=reps.find(x=>x.student_id==c.sid);
+  if(navigator.onLine===false)throw{code:'net'};
+  const honor=Promise.resolve(rpc('parent_honor',body)).catch(()=>null);
+  const j=await rpc('parent_weekly',body,true);if(!current())return;
+  if(!Array.isArray(j?.reports)||j?.ok===false)throw{code:'other'};
+  const reps=weekReports(j,c.week),r=reps.find(x=>x.student_id===c.sid);
   const [h]=await Promise.all([honor,r?loadMine(c,current):null]);if(!current())return;
+  const wasOpen=ST.open;if(r)ST.open=Object.fromEntries(Object.entries(wasOpen||{}).filter(([d])=>r.days?.some(x=>x.day_date===d)));else ST.open={};
   weekShow(c,reps,h?.honor||null);ST.busy=false;draw();
-  if(r)rpc("parent_record_view",{...body,p_student_id:c.sid}).catch(()=>{});
-  rpc("parent_next_plan",{p_token:c.token}).then(x=>{if(current()){NXP=x?.rows||[];draw()}}).catch(()=>{});
- }catch(e){if(!current())return;ST.busy=false;ST.reps=[];ST.honor=null;ST.weekReady=null;ST.open={};ST.err=fail(e);ST.weekError=c;draw()}
+  if(r)rpc('parent_record_view',{...body,p_student_id:c.sid}).catch(()=>{});
+  if(c.week===curWeek())void weekFetchHomework(c,current);
+ }catch(e){
+  if(!current())return;
+  ST.busy=false;ST.weekError=c;ST.weekFault=e?.code==='net'?'offline':'error';
+  const saved=e?.code==='net'&&weekCache(c);
+  if(saved){
+   weekShow(c,saved.reps,saved.honor,saved.at);ST.err='';draw();
+   void loadMine(c,current).then(()=>{if(current()&&ST.tab==='wk'&&ST.view==='rep'&&!document.activeElement?.matches('#main textarea'))draw()});
+   return;
+  }
+  ST.reps=[];ST.honor=null;ST.weekReady=null;ST.open={};ST.err=fail(e);draw();
+ }
 }
 /* own reactions and comments come from the server (parent_mine), cached in memory */
 let MINE={};
@@ -701,58 +772,116 @@ function dayRow(d){
   if(d.note)h+='<div class="note">📝 '+esc(d.note)+'</div>';
   h+=reactBox(d.day_date)+'</div>'}
  return h+'</div>'}
-function hnSet(){try{let n="";const rs=ST.reps||[];for(const r of rs){if(r&&r.halaqa_name){n=String(r.halaqa_name);break}}if(n){try{localStorage.setItem("hq_hn",n)}catch(e){}}else{try{n=localStorage.getItem("hq_hn")||""}catch(e){}}if(!n){for(const r of rs){if(r&&r.center_name){n=String(r.center_name);break}}}const s=$("#sub");if(s){s.textContent=n;s.style.display=n?"":"none"}}catch(e){}}
-/* ===== next-day work (exact plan from the teacher app via parent_next_plan; falls back to remaining weekly goal) ===== */
-let NXP=[];
+function hnSet(){
+ const el=$('#sub');if(!el)return;
+ const r=weekCurrent(ST.weekReady)?ST.reps.find(x=>x.student_id===ST.sid):null;
+ const n=r?.halaqa_name||r?.center_name||'';el.textContent=n;el.style.display=n?'':'none';
+}
+/* Existing published targets, including the legacy single-target report format. */
 function parentPlans(r){const p=r.plan_targets;if(p&&typeof p==='object'&&!Array.isArray(p))return [['hifz','حفظ جديد',r.hifz_pages],['review','مراجعة',r.review_pages]].filter(([t])=>Number.isFinite(+p[t])&&+p[t]>0).map(([t,n,a])=>({t,n,g:+p[t],a:Math.max(0,+a||0),modern:true}));
  const g=+r.goal_pages||0;if(!(g>0))return[];const t=r.goal_type;return [{t:t==='hifz'||t==='review'?t:'legacy',n:t==='hifz'?'حفظ':t==='review'?'مراجعة':String(t||''),g,a:r.achieved_pages==null?null:(+r.achieved_pages||0),modern:false}]}
 function parentPlanBar(x){const {g,a}=x,raw=a==null?null:Math.round(a/g*100),pct=raw==null?null:(x.modern&&a+1e-9<g?Math.min(99,raw):x.modern&&a+1e-9>=g?100:Math.min(100,raw));const title=x.modern?'هدف '+x.n:'الخطة'+(x.n?' ('+x.n+')':'');const width=Math.max(0,pct||0);
  return '<div class="plan" data-plan-type="'+x.t+'"><b>'+esc(title)+': '+nm(g)+' صفحة</b> · <b>المنجز: '+nm(a??0)+'</b>'+(raw>100?'':pct!=null?' ('+nm(pct)+'٪)':'')+'<div class="bar" role="progressbar" aria-label="'+esc(title)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+width+'"><i class="'+(width<100?'lo':'hi')+'" style="width:'+width+'%"></i></div>'+(raw>100?ovB(ovS(g,a)):'')+'</div>'}
 
-function nxCard(r){
- if(ST.week!=curWeek())return"";
- const t=fd(new Date()),nn=String(r.first_name||"").trim();
- const rec=new Set((r.days||[]).filter(d=>d.status).map(d=>String(d.day_date)));
- const pend=(NXP||[]).filter(x=>String(x.first_name||"").trim()==nn&&x.txt&&String(x.day)>=ST.week&&!rec.has(String(x.day))).sort((p,q)=>p.day<q.day?-1:1);
- const row=pend[0],more=pend.length-1;
- let day,txt;const tm=new Date();tm.setDate(tm.getDate()+1);let tom=0;
- if(row){day=pd(row.day).getDay();txt=row.txt;tom=row.day==fd(tm);var late=row.day<t}
- else{const tasks=parentPlans(r).map(x=>({...x,rem:Math.max(0,Math.round((x.g-(x.a??0))*100)/100)})).filter(x=>x.rem>0);if(!tasks.length)return"";day=tm.getDay();tom=1;txt="المتبقي من خطة الأسبوع: "+tasks.map(x=>(x.modern?x.n+" ":"")+nm(x.rem)+" صفحة").join(" · ")}
- return'<div class="sc nxd" style="margin-top:10px;padding:14px 16px"><div class="mu" style="font-size:15px">📌 واجب '+(tom?'الغد':'يوم')+' · '+DAY[day]+'</div><div style="font-size:19px;font-weight:700;line-height:1.6">'+esc(txt)+'</div>'+(typeof late!="undefined"&&late?'<div class="mu" style="font-size:14px;margin-top:4px">⏳ لم يُسجَّل بعد</div>':'')+'</div>'}
+/* The parent may get a dated assignment or a remaining target. These are not interchangeable. */
+let weekHomework=null;
+function hqDate(s){return typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&fd(pd(s))===s;}
+function hqDayLabel(s){return DAY[pd(s).getDay()]+' '+dl(s);}
+function weeklyDays(r){return (Array.isArray(r?.days)?r.days:[]).filter(d=>d&&hqDate(d.day_date)).slice().sort((a,b)=>b.day_date.localeCompare(a.day_date));}
+function latestCard(ds){
+ const t=fd(new Date()),d=ds.find(x=>x.day_date<=t&&x.status!=='off'&&(STT[x.status]||x.lesson_type==='dawah'||x.lesson_type==='tarbiyah'||x.note?.trim?.()||x.items?.length));
+ if(!d)return '<section class="sc hq-card" id="hq-latest"><h2>آخر متابعة مسجّلة</h2><p class="hq-meta">لا توجد متابعة مسجّلة لهذا الطالب في الأسبوع المختار.</p></section>';
+ const lesson=d.lesson_type==='dawah'||d.lesson_type==='tarbiyah';
+ const s=lesson?(d.lesson_attendance==='present'?['حاضر','ok']:d.lesson_attendance==='absent'?['غائب','bad']:['الحضور غير مسجّل','neu']):(STT[d.status]||['متابعة مسجّلة','neu']);
+ const items=(d.items||[]).filter(x=>x.name);
+ const rec=items.slice(0,2).map(x=>'<li>'+esc(x.type==='review'?'🔁 ':'📖 ')+esc(x.name)+(x.ay?' · الآيات: <bdi dir="ltr">'+esc(nm(x.ay))+'</bdi>':'')+'</li>').join('');
+ return '<section class="sc hq-card" id="hq-latest"><h2>آخر متابعة مسجّلة</h2><div class="hq-status-line"><span class="hq-meta">'+esc(hqDayLabel(d.day_date))+'</span><span class="tag '+s[1]+'">'+esc(d.status==='excused'&&!lesson?'غائب بعذر':s[0])+'</span></div>'+(rec?'<ul class="hq-rec">'+rec+'</ul>':'')+(items.length>2?'<p class="hq-meta">وتسميعات أخرى في تفاصيل اليوم</p>':'')+'<button class="hq-inline" type="button" data-a="goto" data-d="'+esc(d.day_date)+'" aria-controls="d-'+esc(d.day_date)+'">عرض تفاصيل '+DAY[pd(d.day_date).getDay()]+' <span class="hq-arrow" aria-hidden="true">‹</span></button></section>';
+}
+function nextHomework(r,rows,now=fd(new Date())){
+ const tmr=shift(now,1),days=weeklyDays(r),recorded=new Set(days.filter(d=>STT[d.status]||d.lesson_attendance||d.items?.length).map(d=>d.day_date));
+ const kid=ST.kids.find(x=>x.student_id===ST.sid),name=String(kid?.first_name||'').trim();
+ const canMatchName=name&&ST.kids.filter(x=>String(x.first_name||'').trim()===name).length===1;
+ const matches=x=>x.student_id!=null?String(x.student_id)===String(ST.sid):canMatchName&&String(x.first_name||'').trim()===name;
+ const task=(rows||[]).filter(x=>x&&matches(x)&&hqDate(x.day)&&x.day>=now&&typeof x.txt==='string'&&x.txt.trim()&&!recorded.has(x.day)).sort((a,b)=>a.day.localeCompare(b.day))[0];
+ const remaining=parentPlans(r||{}).map(x=>({...x,rem:x.a==null?null:Math.round((x.g-x.a)*100)/100})).filter(x=>x.rem>0);
+ return {task,tmr,closed:days.some(d=>d.day_date===tmr&&d.status==='off'),remaining};
+}
+function homeworkCard(r){
+ if(ST.week!==curWeek())return '';
+ const n=navigator.onLine!==false&&ST.weekFault!=='offline'&&weekHomework&&weekCurrent(weekHomework.ctx)?weekHomework:null,now=fd(new Date());
+ const {task,tmr,closed,remaining}=nextHomework(r,n?.date===now?n.rows:[],now);
+ if(!task&&!closed&&!remaining.length)return '';
+ const closure=closed?'<p class="hq-notice">الغد · '+esc(hqDayLabel(tmr))+' · إجازة مسجّلة في التقرير</p>':'';
+ if(task){const title=task.day===tmr?'واجب الغد':task.day===now?'واجب اليوم':'الواجب القادم';
+  return '<section class="sc hq-card hq-homework" id="hq-homework"><h2>'+title+'</h2>'+closure+'<p class="hq-meta">'+esc(hqDayLabel(task.day))+'</p><p><b>'+esc(task.txt.trim())+'</b></p></section>';
+ }
+ const rem=remaining.length?'<p class="hq-remaining"><b>'+remaining.map(x=>esc((x.modern?x.n+': ':'')+pgf(x.rem))).join(' · ')+'</b></p><p class="hq-meta">هذه صفحات متبقية من الخطة، وليست واجبًا حدّده المحفّظ.</p>':'';
+ return '<section class="sc hq-card hq-homework" id="hq-homework"><h2>'+(remaining.length?'المتبقي من الخطة':'الواجب القادم')+'</h2>'+closure+rem+'</section>';
+}
+async function weekFetchHomework(c,current){
+ try{
+  const j=await rpc('parent_next_plan',{p_token:c.token},true);
+  if(!current()||!Array.isArray(j?.rows))return;
+  weekHomework={ctx:c,rows:j.rows,date:fd(new Date())};
+  const el=$('#hq-task-slot');if(el&&ST.tab==='wk'&&ST.view==='rep'&&weekCurrent(ST.weekReady))el.innerHTML=homeworkCard(ST.reps.find(r=>r.student_id===ST.sid));
+ }catch(e){}
+}
+function hqStudent(){
+ const el=$('#hq-student'),kid=ST.kids.find(x=>x.student_id===ST.sid);
+ const name=kid?.first_name||'الطالب';
+ const label='<span><small>الطالب المختار</small><b>'+esc(name)+'</b></span>';
+ const markup=!kid?'':ST.kids.length===1?'<div class="hq-student-name">'+label+'</div>':'<button type="button" class="hq-selector" id="hq-kid-trigger" data-a="chooseKid" aria-haspopup="dialog" aria-controls="hq-chooser">'+label+'<span class="hq-arrow" aria-hidden="true">⌄</span></button>';
+ if(el.hqMarkup!==markup){el.innerHTML=markup;el.hqMarkup=markup;}
+}
+function hqOpenChooser(){
+ const el=$('#hq-chooser');if(!ST.kids.length||el.open)return;
+ el.innerHTML='<div class="hq-picker-head"><h2 id="hq-chooser-title">اختر الطالب</h2><button class="hq-close" type="button" data-a="closeKid" aria-label="إغلاق">×</button></div>'+ST.kids.map(k=>'<button type="button" class="hq-option" data-a="kid" data-id="'+esc(k.student_id)+'" aria-pressed="'+(k.student_id===ST.sid)+'"'+(k.student_id===ST.sid?' autofocus':'')+'><span>'+esc(k.first_name)+'</span>'+(k.student_id===ST.sid?'<span aria-hidden="true">✓</span>':'')+'</button>').join('');
+ if(typeof el.showModal==='function')el.showModal();else el.setAttribute('open','');
+}
+function hqCloseChooser(){const el=$('#hq-chooser');if(!el.open)return;if(typeof el.close==='function')el.close();else{el.removeAttribute('open');$('#hq-kid-trigger')?.focus({preventScroll:true});}}
+function hqGoTo(el,focus=true){if(!el)return;const top=$('#top').getBoundingClientRect().height+6;if(focus)el.focus({preventScroll:true});window.scrollTo({top:el.getBoundingClientRect().top+scrollY-top,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
+function hqCachedBanner(c){
+ const stamp=new Date(c.savedAt),s=new Intl.DateTimeFormat('ar-u-nu-arab',{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(stamp);
+ const label=ST.busy?'يجري التحقق من وجود نسخة أحدث.':navigator.onLine===false?'لا يوجد اتصال بالإنترنت.':'تعذّر تحديث التقرير. يمكنك المحاولة من جديد.';
+ return '<div class="hq-banner" role="status"><b>آخر نسخة محفوظة</b><time datetime="'+stamp.toISOString()+'">'+esc(s)+'</time><div>'+label+'</div>'+(!ST.busy?'<button class="btn s" data-a="retry">إعادة المحاولة</button>':'')+'</div>';
+}
 function draw(){
- const M=$("#main"),KB=$("#kb");bell();hnSet();hcParentBrandUpdate();
- if(ST.view=="notes"&&ST.kids.length){KB.innerHTML="";drawNotes();return}
- KB.innerHTML=ST.kids.length>1?'<div class="chips" role="tablist">'+ST.kids.map(k=>'<button class="chip'+(k.student_id==ST.sid?" on":"")+'" role="tab" aria-selected="'+(k.student_id==ST.sid)+'" data-a="kid" data-id="'+esc(k.student_id)+'"><span class="av">'+esc(String(k.first_name||"").trim().charAt(0))+'</span>'+esc(k.first_name)+'</button>').join("")+'</div>':"";KB.innerHTML+=tabsBar();if(ST.tab&&ST.tab!="wk"){drawX();return}
- let h=pushCard();const QC="";
- const kid=ST.kids.find(k=>k.student_id==ST.sid)||{};
+ const M=$('#main'),KB=$('#kb'),root=document.documentElement;bell();hnSet();hcParentBrandUpdate();
+ if(ST.view==='notes'&&ST.kids.length){root.dataset.hqPage='notes';KB.innerHTML='';$('#hq-student').hidden=true;hqCloseChooser();drawNotes();return;}
+ const tabs=ST.kids.length?tabsBar():'';
+ root.toggleAttribute('data-hq-page',!!tabs);if(tabs)root.dataset.hqPage=ST.tab==='wk'?'week':'app';
+ if(KB.innerHTML!==tabs)KB.innerHTML=tabs;
+ $('#hq-student').hidden=!tabs;hqStudent();
+ if(ST.tab&&ST.tab!=='wk'){drawX();return;}
+ if(!ST.week||!ST.sid)return;
  const we=shift(ST.week,5),pw=prevW(),nw=nextW();
- h+='<div class="nav"><button class="btn s" data-a="prev"'+(pw?"":" disabled")+' aria-label="الأسبوع السابق">السابق ›</button><div class="mid">'+(ST.week==curWeek()?"هذا الأسبوع":ST.week==lastWeek()?"الأسبوع الماضي":"أسبوع")+'<small>'+dl(ST.week)+" – "+dl(we)+'</small></div><button class="btn s" data-a="next"'+(nw?"":" disabled")+' aria-label="الأسبوع التالي">‹ التالي</button></div>';
+ let h='<div class="nav hq-week-nav"><button class="btn s" data-a="prev"'+(pw?'':' disabled')+' aria-label="الأسبوع السابق">السابق ›</button><div class="mid">'+(ST.week===curWeek()?'هذا الأسبوع':ST.week===lastWeek()?'الأسبوع الماضي':'أسبوع')+'<small>'+dl(ST.week)+' – '+dl(we)+'</small></div><button class="btn s" data-a="next"'+(nw?'':' disabled')+' aria-label="الأسبوع التالي">‹ التالي</button></div>';
  clearTimeout(draw.lt);
- if(ST.err&&weekCurrent(ST.weekError)){M.innerHTML=h+'<div class="err">'+esc(ST.err)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>'+QC;return}
- if(!weekCurrent(ST.weekReady)){const c=weekContext();M.innerHTML=h+QC+'<div class="ctr mu" id="ldm" role="status" aria-live="polite">جاري تحميل بيانات هذا الأسبوع...</div>';draw.lt=setTimeout(()=>{const e=document.getElementById("ldm");if(e&&weekCurrent(c)&&!weekCurrent(ST.weekReady))e.textContent="الاتصال بطيء. بيانات هذا الأسبوع لم تصل بعد."},8000);return}
- const r=(ST.reps||[]).find(x=>x.student_id==ST.sid);
- if(!r){M.innerHTML=h+'<div class="sc empty"><div class="nm">'+esc(kid.first_name||"")+'</div><div class="mu">لا يوجد تقرير منشور لهذا الأسبوع بعد.'+(pw?' يمكنك الرجوع لأسبوع سابق بزر «السابق».':"")+'</div></div>'+QC+top3Card();return}
- h+='<div class="sc"><div class="nm">'+esc(r.first_name)+'</div><div class="mu">'+esc([r.center_name,r.halaqa_name].filter(Boolean).join(" · "))+'</div>';
- h+=parentPlans(r).map(parentPlanBar).join('');
- h+='<div class="st4"><div><b>'+nm(r.hifz_pages||0)+'</b><span>📖 حفظ</span></div><div><b>'+nm(r.review_pages||0)+'</b><span>🔁 مراجعة</span></div><div><b>'+nm(r.present_days||0)+'</b><span>✅ حضور</span></div><div><b>'+nm((r.absent_days||0)+(r.excused_days||0))+'</b><span>❌ غياب'+((r.excused_days||0)>0?' ('+nm(r.excused_days)+' بعذر)':"")+'</span></div></div>';
- const ds=(r.days||[]).slice().sort((x,y)=>x.day_date<y.day_date?1:-1),dsa=ds.slice().reverse();
- if(dsa.length)h+='<div class="wk">'+dsa.map(d=>{const s=STT[d.status]||["","neu","📌"];return'<button data-a="goto" data-d="'+esc(d.day_date)+'" aria-label="'+DAY[pd(d.day_date).getDay()]+'"><i>'+s[2]+'</i>'+DAYS[pd(d.day_date).getDay()]+'</button>'}).join("")+'</div><div class="wkc">اضغط على اليوم لعرضه</div>';
+ if(!weekCurrent(ST.weekReady)){
+  if(weekCurrent(ST.weekError)){
+   const s=ST.weekFault==='offline'?(navigator.onLine===false?'لا يوجد اتصال بالإنترنت، ولا توجد نسخة محفوظة لهذا الطالب في الأسبوع المختار.':'تعذّر الاتصال، ولا توجد نسخة محفوظة لهذا الطالب في الأسبوع المختار.'):ST.err;
+   M.innerHTML=h+'<div class="err" role="status">'+esc(s)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>';return;
+  }
+  const c=weekContext();M.innerHTML=h+'<div class="ctr mu" id="ldm" role="status" aria-live="polite">جاري تحميل بيانات هذا الأسبوع...</div>';
+  draw.lt=setTimeout(()=>{const e=$('#ldm');if(e&&weekCurrent(c)&&!weekCurrent(ST.weekReady))e.textContent='الاتصال بطيء. بيانات هذا الأسبوع لم تصل بعد.'},8000);return;
+ }
+ const r=ST.reps.find(x=>x.student_id===ST.sid);
+ if(ST.weekReady.savedAt)h+=hqCachedBanner(ST.weekReady);
+ if(!r){M.innerHTML=h+'<div class="sc empty hq-card" role="status"><h2>لم يُنشر تقرير لهذا الأسبوع</h2><p class="hq-meta">'+(pw?'يمكنك الرجوع لأسبوع سابق بزر «السابق».':'سيظهر التقرير هنا بعد نشره.')+'</p></div><div id="hq-task-slot">'+homeworkCard(null)+'</div>'+top3Card();return;}
+ const ds=weeklyDays(r).filter(d=>d.day_date<=fd(new Date()));
+ h+=latestCard(ds)+'<div id="hq-task-slot">'+homeworkCard(r)+'</div>';
+ const plans=parentPlans(r).map(parentPlanBar).join('');
+ if(plans)h+='<section class="sc hq-card hq-plan"><h2>خطة الأسبوع</h2>'+plans+'</section>';
+ h+='<section class="sc hq-card hq-summary"><h2>ملخّص الأسبوع</h2><p class="hq-meta">'+esc([r.center_name,r.halaqa_name].filter(Boolean).join(' · '))+'</p>';
+ h+='<div class="st4"><div><b>'+nm(r.hifz_pages||0)+'</b><span>📖 حفظ</span></div><div><b>'+nm(r.review_pages||0)+'</b><span>🔁 مراجعة</span></div><div><b>'+nm(r.present_days||0)+'</b><span>✅ حضور</span></div><div><b>'+nm((r.absent_days||0)+(r.excused_days||0))+'</b><span>❌ غياب'+((r.excused_days||0)>0?' ('+nm(r.excused_days)+' بعذر)':'')+'</span></div></div>';
  if(r.rating!=null)h+='<div style="margin-top:10px">⭐ التقييم: <b>'+nm(r.rating)+' / ١٠</b></div>';
  if(r.upcoming_exam)h+='<div style="margin-top:6px">📝 الاختبار القادم: <b>'+esc(r.upcoming_exam)+'</b></div>';
  if(r.teacher_note)h+='<div class="note">'+esc(r.teacher_note)+'</div>';
- h+='</div>';
- h+=nxCard(r);
- h+=QC;h+='<div class="sec">📅 التسميع اليومي <span class="mu" style="font-weight:400;font-size:14px">(الأحدث أولاً)</span></div>';
- if(!ds.length)h+='<div class="sc mu">لا توجد أيام مسجلة.</div>';
- else h+='<div class="dl">'+ds.map(dayRow).join("")+'</div>';
- h+=top3Card();
- h+=honorCard();
- M.innerHTML=h}
-function autoOpen(){
- ST.open={};const r=(ST.reps||[]).find(x=>x.student_id==ST.sid);if(!r)return;
- const ds=(r.days||[]).slice().sort((x,y)=>x.day_date<y.day_date?1:-1);
- const t=fd(new Date());let d=ds.find(x=>x.day_date==t&&x.status!="off")||ds.find(x=>x.status=="heard"||(x.items||[]).length)||ds[0];
- if(d)ST.open[d.day_date]=1}
+ if(ds.length)h+='<button class="hq-daily-link" type="button" data-a="showDays" aria-controls="hq-daily">عرض أيام التسميع <span class="hq-arrow" aria-hidden="true">⌄</span></button>';
+ h+='</section><h2 id="hq-daily" class="sec" tabindex="-1">📅 التسميع اليومي <span class="mu">(الأحدث أولاً)</span></h2>';
+ h+=ds.length?'<div class="dl hq-daylist">'+ds.map(dayRow).join('')+'</div>':'<div class="sc hq-card mu">لا توجد أيام مسجلة.</div>';
+ M.innerHTML=h+top3Card()+honorCard();
+}
 /* ===== parent monthly circle report (DRAFT) ===== */
 const MCF="Tahoma,'Segoe UI','Noto Sans Arabic',system-ui,Arial,sans-serif";
 const MRMN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
@@ -861,9 +990,11 @@ const MD={},GD={},GT={},GTW={};
 function curMon(){return fd(new Date()).slice(0,7)}
 function mShift(m,n){const[a,b]=m.split("-").map(Number),d=new Date(a,b-1+n,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
 function mName(m){const[a,b]=m.split("-").map(Number);return MON[b-1]+" "+nm(a)}
+const HQ_TAB_PATH={wk:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v5m8-5v5M3 10h18"/>',gen:'<path d="M5 20V4h10l4 4v12zM8 15v2m4-4v4m4-7v7"/>',fu:'<path d="M21 5H3v12h4v4l5-4h9zM7 9h10M7 13h7"/>'};
+function hqTabIcon(t){return HQ_TAB_PATH[t]?'<svg class="hq-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+HQ_TAB_PATH[t]+'</svg>':'';}
 function tabsBar(){const n=(ST.al&&ST.al.items?ST.al.items.filter(x=>ST.kids.some(k=>k.student_id==x.student_id)).length:0);
  const T=[["wk","الأسبوع"],["gen","تقرير الحلقة"]].concat(FU_ON?[["fu","متابعة"]]:[],[["tl","تلاوة"]])/* qa tab ("آية وأذكار") hidden 2026-12-08 at the owner request; code kept (drawQa). Restore: add ,[["qa","آية وأذكار"]] back into this concat */;
- return'<div class="chips" role="tablist" style="margin-top:2px">'+T.map(t=>'<button class="chip'+(ST.tab==t[0]?" on":"")+'" role="tab" aria-selected="'+(ST.tab==t[0])+'" data-a="tab" data-t="'+t[0]+'" style="min-height:46px;font-size:16px;padding:6px 8px;position:relative">'+t[1]+((t[0]=="fu"&&n>0)||(t[0]=="tl"&&TLU()>0&&ST.tab!="tl")?'<i class="tdot"></i>':"")+'</button>').join("")+'</div>'}
+ return'<div class="chips hq-tabs" role="tablist" aria-label="أقسام حلقتي" style="margin-top:2px">'+T.map(t=>'<button class="chip'+(ST.tab==t[0]?" on":"")+'" role="tab" aria-selected="'+(ST.tab==t[0])+'" data-a="tab" data-t="'+t[0]+'" style="min-height:46px;font-size:16px;padding:6px 8px;position:relative">'+hqTabIcon(t[0])+'<span>'+t[1]+'</span>'+((t[0]=="fu"&&n>0)||(t[0]=="tl"&&TLU()>0&&ST.tab!="tl")?'<i class="tdot"></i>':"")+'</button>').join("")+'</div>'}
 function sum(a,f){return a.reduce((s,x)=>s+(+f(x)||0),0)}
 function moStats(D){const T=D.totals||{};const hp=+T.hifz||0,rp=+T.review||0,pr=+T.present||0,ab=+T.absent||0,ex=+T.excused||0;
  const tot=pr+ab+ex,att=tot>0?Math.round(pr/tot*100):null,g=+D.goal_pages||0,a=+D.achieved_pages||0,pct=g>0?Math.round(a/g*100):null;
@@ -940,7 +1071,12 @@ function drawGen(){const M=$("#main");let h='<div class="chips" role="tablist" s
  if(G.level=="full"&&(G.table||[]).length)h+='<div class="sec">📋 جدول الطلاب (الأسماء الأولى)</div><div class="dl">'+G.table.map(r=>'<div class="hb" style="padding:10px 12px"><b style="flex:1">'+esc(r.n)+'</b><small class="mu">'+esc(pgf(Math.round(r.pages||0)))+' · '+(r.att==null?"—":nm(Math.round(r.att))+"٪ حضور")+'</small></div>').join("")+'</div>';
  h+='<div class="rule">هذا التقرير عام لجميع أولياء الأمور ويعرض الإيجابيات فقط: لا غياب ولا ترتيب لبقية الطلاب ولا ملاحظات.</div>';
  M.innerHTML=h}
-function drawFu(){const M=$("#main"),kid=ST.kids.find(k=>k.student_id==ST.sid)||{};let h="";
+function drawFu(){const M=$("#main"),kid=ST.kids.find(k=>k.student_id==ST.sid)||{};
+ // Background refresh must not replace a focused composer and close the keyboard.
+ const focused=document.activeElement;
+ if(focused?.id==='chd'&&M.contains(focused)&&!CHP.blocked&&drawFu.token===TOKEN&&drawFu.sid===ST.sid)return;
+ drawFu.token=TOKEN;drawFu.sid=ST.sid;
+ let h='<button type="button" class="hq-chat-link" data-a="chatJump" aria-controls="chp">✉️ محادثة المحفّظ <span class="hq-arrow" aria-hidden="true">‹</span></button>';
  const cm=curMon(),D=MD[ST.sid+":"+cm];
  if(!D&&!ST.fuBusy&&!ST.fuTried){ST.fuTried=1;ST.fuBusy=true;getMonth(ST.sid,cm).catch(()=>{}).then(()=>{ST.fuBusy=false;ST.fuTried=0;if(ST.tab=="fu")draw()})}
  h+='<div class="sc"><div class="nm">'+esc(kid.first_name||"")+'</div><div class="mu">مستوى الطالب · '+mName(cm)+'</div>';
@@ -1071,7 +1207,7 @@ window.addEventListener('pagehide',cpReset);
 function chMsgsH(){if(!CHP.loaded)return'<div class="mu" style="text-align:center">'+(CHP.err?esc(CHP.err):"جاري التحميل...")+'</div>';
  if(!CHP.items.length)return'<div class="mu" style="text-align:center">لا توجد رسائل بعد. اكتب رسالتك للمعلم.</div>';
  return CHP.items.map(m=>'<div class="chb '+(m.from=="parent"?"me":"th")+'"'+(m.id&&!m.pending?' data-mid="'+esc(m.id)+'"':"")+aeTarget(AE.meta.get(String(m.id)))+'>'+(cpCard(m)||esc(m.body).replace(/\n/g,"<br>"))+'<small>'+(m.failed?'⚠️ تعذّر الإرسال':(m.pending?(navigator.onLine===false?'🕓 بالانتظار · بانتظار الإنترنت':'🕓 بالانتظار · جاري الإرسال…'):chWhen(m.created_at)))+'</small>'+(m.failed?'<button type="button" class="lnk" data-a="chRetry" data-cid="'+esc(m.cid||"")+'">إعادة المحاولة</button>':"")+(m.from=="parent"&&!m.pending&&!m.failed?chSeen(m):"")+((m.pending||m.failed)?"":chRxBar(m))+aeMarkup(AE.meta.get(String(m.id)),true)+'</div>').join("")}
-function chatH(){return'<div class="sec">✉️ محادثة مع محفظ الحلقة</div><div class="sc" id="chp"><div class="chm" id="chm">'+chMsgsH()+'</div>'+
+function chatH(){return'<h2 class="sec" id="hq-chat-heading" tabindex="-1">✉️ محادثة مع محفظ الحلقة</h2><div class="sc" id="chp"><div class="chm" id="chm">'+chMsgsH()+'</div>'+
  (CHP.blocked?'<div class="mu" style="text-align:center;margin-top:8px">أوقف المعلم المحادثة مؤقتاً.</div>':'<textarea class="cm" id="chd" maxlength="2000" placeholder="اكتب رسالتك للمعلم..." rows="2" aria-label="رسالة للمعلم">'+esc(CHP.draft)+'</textarea><button class="btn" data-a="chSend" id="chs"'+(CHP.sending?" disabled":"")+' style="width:100%;margin-top:8px">إرسال</button>')+'</div>'}
 function chPaint(stick){const e=document.getElementById("chm");if(!e)return;const near=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.innerHTML=chMsgsH();if(stick||near)e.scrollTop=e.scrollHeight}
 async function chLoad(quiet){if(CHP.busy||!TOKEN)return;CHP.busy=true;try{const j=await rpc0("parent_chat_list",{p_token:TOKEN,p_after:null,p_limit:60});CHP.err="";CHP.teacher=j.teacher||"";CHP.peer=j.peer_read_at||null;const wb=CHP.blocked;CHP.blocked=!!j.blocked;if(wb!==CHP.blocked&&ST.tab=="fu"&&CHP.loaded){draw();return}const pend=CHP.items.filter(x=>x.pending);CHP.items=(j.items||[]).concat(pend.filter(x=>!(j.items||[]).some(y=>y.body==x.body&&y.from=="parent"&&Math.abs(new Date(y.created_at)-x.t)<120000)));const items=CHP.items;void cpLoad(items).then(changed=>{if(changed&&CHP.items===items)chPaint(false)});void aeLoadChat(items).then(changed=>{if(changed&&CHP.items===items&&ST.tab==="fu"&&ST.view!=="notes")chPaint(false)});const first=!CHP.loaded;CHP.loaded=true;chPaint(first);
@@ -1230,14 +1366,26 @@ document.addEventListener("click",async ev=>{
  else if(a=="qtab"){ST.qTab=+b.dataset.v;qFill()}
  else if(a=="adk"){const k=+b.dataset.v;ST.adk=ST.adk===k?null:k;if(ST.adk!==null)ST.cnt={};qFill()}
  else if(a=="adc"){const i=+b.dataset.i,a2=HM_A[i];ST.cnt=ST.cnt||{};let c=ST.cnt[i]||0;if(c<a2[1]){c++;ST.cnt[i]=c;b.textContent=c>=a2[1]?"تم ✓":"اضغط للعدّ · "+c+" / "+a2[1];if(c>=a2[1])b.className="dn"}}
- else if(a=="ibx"){try{localStorage.setItem("hq_ib",String(Date.now()))}catch(x){}const e=document.getElementById("apb");if(e)e.classList.add("hid")}
+ else if(a=="ibx"){try{localStorage.setItem("hq_ib",String(Date.now()))}catch(x){}const e=document.getElementById("apb");if(e)e.classList.add("hid");$(".hq-app-install")?.remove()}
  else if(a=="install"){if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;ST.canInstall=false;draw()}}
- else if(a=="kid"){ST.sid=b.dataset.id;load();if(ST.tab=="gen"&&ST.gtab=="mo")loadBoth();window.scrollTo(0,0)}
+ else if(a=="chooseKid"){hqOpenChooser()}
+ else if(a=="closeKid"){hqCloseChooser()}
+ else if(a=="kid"){
+  const k=ST.kids.find(x=>String(x.student_id)===b.dataset.id);if(!k)return;
+  hqCloseChooser();if(k.student_id===ST.sid)return;
+  ST.sid=k.student_id;load();if(ST.tab==="gen"&&ST.gtab==="mo")loadBoth();window.scrollTo(0,0)
+ }
+ else if(a=="showDays"){hqGoTo($("#hq-daily"))}
+ else if(a=="chatJump"){hqGoTo($("#hq-chat-heading"))}
  else if(a=="prev"){const w=prevW();if(w){ST.week=w;load()}}
  else if(a=="next"){const w=nextW();if(w){ST.week=w;load()}}
  else if(a=="retry"){load()}
- else if(a=="tgl"){const d=b.dataset.d;if(ST.open[d])delete ST.open[d];else ST.open[d]=1;draw()}
- else if(a=="goto"){const d=b.dataset.d;ST.open[d]=1;draw();const e=document.getElementById("d-"+d);if(e){const t=$("#top").offsetHeight+6;window.scrollTo({top:e.getBoundingClientRect().top+scrollY-t,behavior:"smooth"})}}
+ else if(a=="tgl"||a=="goto"){
+  const d=b.dataset.d;if(!document.getElementById("d-"+d))return;
+  ST.open=a==="tgl"&&ST.open[d]?{}:{[d]:1};draw();
+  const row=document.getElementById("d-"+d)?.querySelector(".dsum");
+  if(a==="goto")hqGoTo(row);else row?.focus({preventScroll:true});
+ }
  else if(a=="heart"){const d=b.dataset.d||null;b.disabled=true;
   if(navigator.onLine===false||OFFT){obAdd({sid:ST.sid,week:ST.week,day:d,kind:"mashallah"});addMine({kind:"mashallah",day_date:d,comment:null,pending:1});toast("حُفظت وستصل للمعلم عند عودة الإنترنت ❤️");draw();return}
   try{await rpc("parent_interact",{p_token:TOKEN,p_student_id:ST.sid,p_week_start:ST.week,p_day_date:d,p_kind:"mashallah",p_comment:null});addMine({kind:"mashallah",day_date:d,comment:null});toast("وصلت ما شاء الله للمعلم ❤️");draw()}
@@ -1265,7 +1413,10 @@ document.addEventListener("click",async ev=>{
    clr();const k=mk();MINE[k]=(MINE[k]||[]).filter(x=>!(x.kind=="comment"&&(x.day_date||null)==d&&x.comment==c.comment&&(x.created_at||ca)==ca));toast("تم حذف التعليق");draw()}
   catch(e){b.disabled=false;toast(fail(e))}}
 });
-addEventListener("online",()=>{if(!CSHOW&&(OFFT||!ST.kids.length))init();obFlush()});
+$('#hq-chooser').addEventListener('close',()=>$('#hq-kid-trigger')?.focus({preventScroll:true}));
+$('#hq-chooser').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;const b=e.currentTarget.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)hqCloseChooser()});
+addEventListener("online",()=>{if(!CSHOW){if(OFFT||!ST.kids.length)init();else if(ST.weekFault||ST.weekReady?.savedAt)void load();}obFlush()});
+addEventListener('offline',()=>{if(!CSHOW&&ST.kids.length&&ST.tab==='wk'&&ST.view==='rep')void load()});
 setInterval(()=>{if(navigator.onLine!==false&&!CSHOW&&(OFFT||!ST.kids.length)&&!ST.busy)init();obFlush()},60000);
 init();
 
@@ -1459,6 +1610,41 @@ async function tlStBlob(p){const r=await fetch(URL_+"/storage/v1/object/tilawa-a
   const b=e.target.closest?.('[data-a^="tl"],[data-a="tab"][data-t="tl"],[data-a="note"][data-k="tilawa"]');
   if(!b)return;e.preventDefault();e.stopImmediatePropagation();notice();
  },true);
+})();
+</script>
+<script id="hq-parent-keyboard">
+/* Floating tabs must not compete with the on-screen keyboard. */
+(()=>{
+ const root=document.documentElement,mobile=matchMedia('(max-width:600px)'),vv=window.visualViewport;
+ let normalHeight=0,width=innerWidth,timer=0;
+ const editing=()=>document.activeElement?.matches('#main textarea,#main input:not([type=button]):not([type=submit]),#main [contenteditable=true]');
+ function update(){
+  const e=editing(),h=vv?.height??innerHeight,scale=vv?.scale??1;
+  if(innerWidth!==width){width=innerWidth;normalHeight=0;}
+  if(scale===1){if(!normalHeight)normalHeight=h;else if(!e&&normalHeight-h<120)normalHeight=h;else normalHeight=Math.max(h,normalHeight);}
+  const keyboard=scale===1&&normalHeight-h>=120&&root.hasAttribute('data-hq-editing');
+  root.toggleAttribute('data-hq-editing',mobile.matches&&!!(e||keyboard));
+ }
+ function fitChat(){
+  update();clearTimeout(timer);
+  if(!mobile.matches||document.activeElement?.id!=='chd')return;
+  timer=setTimeout(()=>{
+   const t=document.getElementById('chd'),send=document.getElementById('chs');
+   if(document.activeElement!==t||!send)return;
+   const top=(vv?.offsetTop??0)+document.getElementById('top').getBoundingClientRect().height+8;
+   const bottom=(vv?.offsetTop??0)+(vv?.height??innerHeight)-12;
+   const a=t.getBoundingClientRect(),b=send.getBoundingClientRect();
+   if(b.bottom-a.top<=bottom-top){
+    if(b.bottom>bottom)window.scrollBy(0,b.bottom-bottom);
+    else if(a.top<top)window.scrollBy(0,a.top-top);
+   }else if(a.bottom>bottom||a.top<top)window.scrollBy(0,a.top-top);
+  },120);
+ }
+ document.addEventListener('focusin',fitChat);
+ document.addEventListener('focusout',()=>setTimeout(update,0));
+ window.addEventListener('resize',fitChat);
+ vv?.addEventListener('resize',fitChat);
+ update();
 })();
 </script>
 </body></html>
