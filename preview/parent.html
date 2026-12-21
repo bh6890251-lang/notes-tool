@@ -198,8 +198,8 @@ details.pbar summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 .cmq{text-align:center;font-size:16px;padding:6px}
 .chb.me{align-self:flex-start;background:var(--primary);color:var(--white);border-end-end-radius:4px}
 .chb.th{align-self:flex-end;background:var(--card-soft);color:var(--text);border:1px solid var(--border);border-end-start-radius:4px}
-#kb .chips[role=tablist]:last-of-type{gap:6px}
-#kb .chips[role=tablist]:last-of-type .chip{min-width:0;font-size:var(--t3)!important;padding:var(--sp) 4px!important}
+#kb .chips[data-hq-hnav]:last-of-type{gap:6px}
+#kb .chips[data-hq-hnav]:last-of-type .chip{min-width:0;font-size:var(--t3)!important;padding:var(--sp) 4px!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .wvp{display:flex;align-items:center;gap:8px;min-width:230px}.wvb{min-width:44px;min-height:44px;flex:none}.wvm{flex:1;min-width:0;display:flex;flex-direction:column}.wvc{width:100%;height:44px;display:block;touch-action:none}.wvt{font-size:12px;opacity:.8;margin-top:2px}.rwc{width:100%;height:64px;display:block;background:rgba(31,107,79,.06);border-radius:10px}
 .wvk{display:flex;gap:6px;margin-top:4px}.wvs{background:rgba(255,255,255,.14);border:1px solid rgba(31,107,79,.35);border-radius:10px;font:inherit;font-size:12px;min-height:32px;padding:0 10px;color:inherit;cursor:pointer}
@@ -295,7 +295,7 @@ details.pbar summary{min-height:39px}
 .cme{font-size:24px;height:51px;width:49px;height:49px}
 .cmi{min-height:42px;border-radius:10px;font-size:14.5px}
 .cmq{font-size:14.5px;padding:5px}
-#kb .chips[role=tablist]:last-of-type{gap:5px}
+#kb .chips[data-hq-hnav]:last-of-type{gap:5px}
 html .card,html .sc,html .pbar,html .nt,html .pc,html .dcard{padding:10px;margin:10px 0}
 html .chip{min-height:36px;padding:5px 10px}
 html .chip .av{width:24px;height:24px}
@@ -421,11 +421,11 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
  html[data-hq-page=week] body,html[data-hq-page=app] body{padding-block-end:calc(20px + var(--hq-nav-space) + var(--hq-keyboard-extra,0px))}
  @keyframes hqFade{from{opacity:0}to{opacity:1}}
  #app{animation-name:hqFade}
- #kb .hq-tabs[role=tablist]:last-of-type{position:fixed;inset-inline:12px;inset-block-end:calc(12px + var(--hq-safe));max-inline-size:406px;margin:0 auto!important;padding:4px 6px;gap:8px;overflow:visible;border:1px solid var(--border);border-radius:21px;background:var(--card);box-shadow:0 7px 25px #17382c2c,0 2px 6px #17382c1a}
- #kb .hq-tabs[role=tablist]:last-of-type .chip{flex:1 1 0;min-inline-size:0;min-height:44px!important;display:flex;flex-direction:column;gap:3px;justify-content:center;border-radius:12px;border:0;padding:2px!important;background:transparent;color:var(--text-soft);box-shadow:none;white-space:normal;font-size:13px!important;font-weight:700;line-height:1.15}
- #kb .hq-tabs[role=tablist]:last-of-type .chip.on{background:var(--primary-soft);color:var(--ptx)}
+ #kb .hq-tabs[data-hq-hnav]:last-of-type{position:fixed;inset-inline:12px;inset-block-end:calc(12px + var(--hq-safe));max-inline-size:406px;margin:0 auto!important;padding:4px 6px;gap:8px;overflow:visible;border:1px solid var(--border);border-radius:21px;background:var(--card);box-shadow:0 7px 25px #17382c2c,0 2px 6px #17382c1a}
+ #kb .hq-tabs[data-hq-hnav]:last-of-type .chip{flex:1 1 0;min-inline-size:0;min-height:44px!important;display:flex;flex-direction:column;gap:3px;justify-content:center;border-radius:12px;border:0;padding:2px!important;background:transparent;color:var(--text-soft);box-shadow:none;white-space:normal;font-size:13px!important;font-weight:700;line-height:1.15}
+ #kb .hq-tabs[data-hq-hnav]:last-of-type .chip.on{background:var(--primary-soft);color:var(--ptx)}
  .hq-nav-icon{display:block;width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
- html[data-hq-editing] #kb .hq-tabs[role=tablist]:last-of-type{display:none}
+ html[data-hq-editing] #kb .hq-tabs[data-hq-hnav]:last-of-type{display:none}
  html[data-hq-page=week]:not([data-hq-editing]) .toast,html[data-hq-page=app]:not([data-hq-editing]) .toast{bottom:var(--hq-nav-space)}
  html[data-hq-page=week] #main,html[data-hq-page=week] #hq-student{max-width:406px;margin-inline:auto}
  #main #chd,#main .hq-daylist textarea{font-size:16px}
@@ -440,26 +440,26 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
 <style id="hq-parent-nav-motion">
 /* The three existing Halaqati tabs retain their layout, keyboard rules and desktop style. */
 @media(max-width:600px){
- #kb .hq-tabs[role=tablist]:last-of-type{
+ #kb .hq-tabs[data-hq-hnav]:last-of-type{
   --hq-motion-bg:255,255,255;--hq-motion-alpha:1;--hq-motion-shadow:.17;--hq-motion-rim:.10;
   background-color:rgba(var(--hq-motion-bg),var(--hq-motion-alpha));
   box-shadow:0 7px 25px rgba(23,56,44,var(--hq-motion-shadow)),0 2px 6px rgba(23,56,44,var(--hq-motion-rim));
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   transition:background-color 140ms ease-out,box-shadow 140ms ease-out;
  }
- #kb[data-hq-scrolling] .hq-tabs[role=tablist]:last-of-type{--hq-motion-alpha:.66;--hq-motion-shadow:.045;--hq-motion-rim:.025}
- #kb .hq-tabs[role=tablist]:last-of-type .chip{isolation:isolate;transform:none;transition:none}
- #kb .hq-tabs[role=tablist]:last-of-type .chip::before{
+ #kb[data-hq-scrolling] .hq-tabs[data-hq-hnav]:last-of-type{--hq-motion-alpha:.66;--hq-motion-shadow:.045;--hq-motion-rim:.025}
+ #kb .hq-tabs[data-hq-hnav]:last-of-type .chip{isolation:isolate;transform:none;transition:none}
+ #kb .hq-tabs[data-hq-hnav]:last-of-type .chip::before{
   content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;
   background:#FCF8EC;opacity:0;transform:scaleX(.66);transition:opacity 180ms ease,transform 180ms ease;
  }
- #kb .hq-tabs[role=tablist]:last-of-type .chip.on{background:transparent;color:#0B5538}
- #kb .hq-tabs[role=tablist]:last-of-type .chip.on::before{opacity:1;transform:scaleX(1)}
- #kb .hq-tabs[role=tablist]:last-of-type .chip.on svg{filter:drop-shadow(0 0 5px rgba(217,162,27,.55))}
- @media(prefers-color-scheme:dark){#kb .hq-tabs[role=tablist]:last-of-type{--hq-motion-bg:22,36,30}}
+ #kb .hq-tabs[data-hq-hnav]:last-of-type .chip.on{background:transparent;color:#0B5538}
+ #kb .hq-tabs[data-hq-hnav]:last-of-type .chip.on::before{opacity:1;transform:scaleX(1)}
+ #kb .hq-tabs[data-hq-hnav]:last-of-type .chip.on svg{filter:drop-shadow(0 0 5px rgba(217,162,27,.55))}
+ @media(prefers-color-scheme:dark){#kb .hq-tabs[data-hq-hnav]:last-of-type{--hq-motion-bg:22,36,30}}
  @media(prefers-reduced-motion:reduce){
-  #kb[data-hq-scrolling] .hq-tabs[role=tablist]:last-of-type{--hq-motion-alpha:1;--hq-motion-shadow:.17;--hq-motion-rim:.10}
-  #kb .hq-tabs[role=tablist]:last-of-type,#kb .hq-tabs[role=tablist]:last-of-type .chip::before{transition:none}
+  #kb[data-hq-scrolling] .hq-tabs[data-hq-hnav]:last-of-type{--hq-motion-alpha:1;--hq-motion-shadow:.17;--hq-motion-rim:.10}
+  #kb .hq-tabs[data-hq-hnav]:last-of-type,#kb .hq-tabs[data-hq-hnav]:last-of-type .chip::before{transition:none}
  }
 }
 </style>
@@ -489,7 +489,7 @@ html[data-hq-page="week"]{--card-soft:#FAF7EC;--border:#E2DDCB;--primary-soft:#E
  --bg:#111B16;--bg-mint:#14231C;--card:#1B2B23;--card-soft:#24362D;--border:#3B5145;
  --primary:#236947;--primary-soft:#283E33;--ptx:#B6E2C9;--text:#F7F5EA;--text-soft:#C9D5CA;
  --gold-soft:#3C3426;--brown:#EFCF93}
- html[data-hq-page="week"] #kb .hq-tabs[role=tablist]:last-of-type{--hq-motion-bg:27,43,35}
+ html[data-hq-page="week"] #kb .hq-tabs[data-hq-hnav]:last-of-type{--hq-motion-bg:27,43,35}
  html[data-hq-page="week"] #main .tag.ok{background:#30473A;color:#CCE9D6}
  html[data-hq-page="week"] #main .hq-plan .bar i.lo{background:#7DB597}
 }
@@ -517,6 +517,28 @@ html[data-hq-page="week"]{--card-soft:#FAF7EC;--border:#E2DDCB;--primary-soft:#E
 html #main .hq-empty-week{padding:22px 12px 20px;text-align:center;background:var(--card-soft)}
 #main .hq-empty-icon{width:48px;height:48px;margin:0 auto 9px;border-radius:14px;display:grid;place-items:center;background:var(--primary-soft);color:var(--ptx)}
 #main .hq-empty-week > button{margin-top:12px;min-height:44px;padding-inline:13px;background:var(--primary);border-color:var(--primary);color:#fff}
+</style>
+<style id="hq-ux-5-9">
+#main :is(button.btn,button.hq-daily-link,button.hq-inline,button.heart,button.rx,button[data-a=chRx],button[data-a=tlRx]),#top #bell,#hq-kid-trigger{min-height:44px;min-width:44px}
+#main :is(button.btn,button.heart):focus-visible,#bell:focus-visible,#hq-kid-trigger:focus-visible,#kb button:focus-visible,.hq-ux-hnav button:focus-visible,.grS:focus-visible,.hq-full-fallback:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+html #main :is(.grTb small,.chb small,.nt small,.dtm,.hq-mobile-metrics dd,.hq-card-head .hq-date),html #hq-kid-trigger .hq-switch-kids{font-size:max(12px,1em - 1px)}
+html #main .grTb small,html #main .grP{color:var(--text)}
+html #main .grN{color:#2B200C}
+html #top .bell .bd{color:#FFF;font-size:12px}
+@media(prefers-color-scheme:dark){html #top .bell .bd{color:#2F1711}html #kb .hq-tabs .chip.on{color:#F1F7F1}}
+.hq-report-scope{margin:15px 0 8px;padding:0 2px;font-size:1.12rem;line-height:1.48}
+.hq-mobile-report{display:none;margin:12px 0 5px;padding-inline:10px}
+.hq-mobile-report ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.hq-mobile-report li{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
+.hq-mobile-report .mu{margin:4px 0 10px}.hq-mobile-report h3{margin:0;font-size:1rem}
+.hq-mobile-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0 0}
+.hq-mobile-metrics div{background:var(--card-soft);border-radius:9px;padding:5px 7px;color:var(--text)}
+.hq-mobile-metrics dt{font-size:12px;color:var(--text-soft)}.hq-mobile-metrics dd{margin:0;font-weight:700}
+.hq-table-hint{padding:8px 10px;margin:0;text-align:center;font-size:12px}
+.hq-full-fallback{min-height:44px;display:inline-flex;align-items:center;margin:7px 0;font-weight:700;color:var(--text)}
+.grS{scroll-margin-top:130px}.grS:focus-visible{outline-offset:-3px}
+.hq-ux-hnav .chip{min-height:44px}
+@media(max-width:620px){.hq-mobile-report{display:block}}
 </style>
 </head><body><div id="app"><div class="top" id="top"><header><img id="circleHeaderLogo" src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 5-2 7-2 7h16s-2-2-2-7M10 19a2 2 0 0 0 4 0"/></svg><span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="hq-student" class="hq-student" hidden></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><dialog id="hq-chooser" aria-labelledby="hq-chooser-title"></dialog><div id="tt" class="toast hid" role="status"></div>
 <script>
@@ -913,7 +935,7 @@ function latestCard(ds){
  const lesson=d.lesson_type==='dawah'||d.lesson_type==='tarbiyah';
  const s=lesson?(d.lesson_attendance==='present'?['حاضر','ok']:d.lesson_attendance==='absent'?['غائب','bad']:['الحضور غير مسجّل','neu']):(STT[d.status]||['متابعة مسجّلة','neu']);
  const items=(d.items||[]).filter(x=>x.name);
- const rec=items.slice(0,2).map(x=>'<li>'+esc(x.type==='review'?'🔁 ':'📖 ')+esc(x.name)+(x.ay?' · الآيات: <bdi dir="ltr">'+esc(nm(x.ay))+'</bdi>':'')+'</li>').join('');
+ const rec=items.slice(0,2).map(x=>'<li>'+esc(x.type==='review'?'مراجعة: ':'تسميع: ')+esc(x.name)+(x.ay?' · الآيات: <bdi dir="ltr">'+esc(nm(x.ay))+'</bdi>':'')+'</li>').join('');
  return '<section class="sc hq-card" id="hq-latest"><div class="hq-card-head"><h2><span class="hq-title-text">آخر متابعة مسجّلة</span></h2><time class="hq-date" datetime="'+esc(d.day_date)+'">'+esc(hqDayLabel(d.day_date))+'</time></div><div class="hq-status-line"><span class="tag '+s[1]+'">'+esc(d.status==='excused'&&!lesson?'غائب بعذر':s[0])+'</span></div>'+(rec?'<ul class="hq-rec">'+rec+'</ul>':'')+(items.length>2?'<p class="hq-meta">وتسميعات أخرى في تفاصيل اليوم</p>':'')+'<button class="hq-inline" type="button" data-a="goto" data-d="'+esc(d.day_date)+'" aria-controls="d-'+esc(d.day_date)+'">عرض تفاصيل '+DAY[pd(d.day_date).getDay()]+' <span class="hq-arrow" aria-hidden="true">‹</span></button></section>';
 }
 function nextHomework(r,rows,now=fd(new Date())){
@@ -967,14 +989,14 @@ function hqCachedBanner(c){
 // Keep the mobile tab nodes so CSS transitions and the tapped icon survive a report redraw.
 function hqRefreshTabs(box,markup){
  const live=box.firstElementChild;
- if(!markup||!live?.classList.contains('hq-tabs')||!matchMedia('(max-width:600px)').matches){box.innerHTML=markup;return}
+ if(!markup||!live?.classList.contains('hq-tabs')){box.innerHTML=markup;return}
  const template=document.createElement('template');template.innerHTML=markup;
  const before=[...live.children],after=[...template.content.firstElementChild.children];
  if(before.length!==after.length||before.some((b,i)=>b.dataset.t!==after[i].dataset.t)){box.innerHTML=markup;return}
  before.forEach((b,i)=>{
   const selected=after[i].classList.contains('on');
   b.classList.toggle('on',selected);
-  const aria=String(selected);if(b.getAttribute('aria-selected')!==aria)b.setAttribute('aria-selected',aria);
+  if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   const dot=b.querySelector('.tdot'),nextDot=after[i].querySelector('.tdot');
   if(!dot&&nextDot)b.append(nextDot);else if(dot&&!nextDot)dot.remove();
  });
@@ -1089,10 +1111,14 @@ function grXl(){grRun((mk,rows)=>{const R=[MRH.slice()];rows.forEach(r=>R.push([
 function grImg(){grRun(async(mk,rows)=>{const c=await mrDraw(mk,rows,{first:true});saveBlob(await blobOf(c),"halaqa-monthly-"+mk+".png")})}
 function grPdf(){grRun(async(mk,rows)=>{const pg=mrPages(rows),P=[];for(let i=0;i<pg.length;i++){const c=await mrDraw(mk,pg[i],{first:i==0,H:1240,pg:"صفحة "+(i+1)+" من "+pg.length}),b=await new Promise((r,j)=>c.toBlob(q=>q?r(q):j(new Error("jpg")),"image/jpeg",.92));P.push({b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}saveBlob(mkPdf(P),"halaqa-monthly-"+mk+".pdf")})}
 
+function hqArabDigits(x){return String(x).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);}
+function hqTimeFlow(x){return '\u2066'+hqArabDigits(x)+'\u2069';}
+function hqPhoneReport(rows,period){const full='hq-report-table-'+period;return '<section class="hq-mobile-report" aria-label="ملخّص الهاتف"><h3>ملخّص سريع</h3><p class="mu">من نفس بيانات التقرير المنشور.</p><ul>'+rows.map(r=>'<li><b>'+esc(r.name||'')+'</b><dl class="hq-mobile-metrics"><div><dt>الصفحات</dt><dd>'+nm(+r.tot||0)+'</dd></div><div><dt>تفاصيل الصفحات</dt><dd>حفظ '+nm(+r.h||0)+'، مراجعة '+nm(+r.r||0)+'</dd></div></dl></li>').join('')+'</ul><a class="hq-full-fallback" href="#'+full+'" data-a="hqFullReport" data-id="'+full+'">انتقل إلى الجدول الكامل</a></section>';}
+function hqTableStart(period){const id='hq-report-table-'+period;return '<p class="mu hq-table-hint" id="'+id+'-help">الجدول الكامل: اسحب يميناً أو يساراً. بلوحة المفاتيح، ركّز داخل الجدول واستخدم السهمين.</p><div class="grS" role="region" tabindex="0" aria-label="الجدول الكامل" aria-describedby="'+id+'-help" id="'+id+'">';}
 function grTable(T,mk){const cell=(r)=>{const tot=r.tot,ab=r.a>0?'<span class="grAb">'+nm(r.a)+'</span>':'<span class="mu">لا يوجد</span>';
  return'<tr><td><i class="grN">'+nm(r.n)+'</i></td><td class="grNm">'+esc(r.name)+'</td><td><b class="grP">'+nm(tot)+'</b><small>صفحة</small>'+(tot>0?'<small>جديد '+nm(r.h)+' + مراجعة '+nm(r.r)+'</small>':'')+'</td><td class="grT">'+(r.rv?esc(r.rv):'<span class="mu">لا يوجد</span>')+'</td><td class="grT">'+(r.ex?esc(r.ex):'<span class="mu">لا يوجد</span>')+'</td><td>'+ab+'</td><td class="grT">'+esc(r.ev||"")+'</td><td class="grT">'+esc(r.nt||"")+'</td></tr>'};
- return'<div class="grW"><div class="grH"><b>تقرير المتابعة الشهري للحلقة</b><span>'+mName(mk)+'</span></div><div class="mu" style="text-align:center;padding:6px 0 0;font-size:12px">اسحب الجدول يميناً ويساراً لرؤية كل الأعمدة</div><div class="grS"><table class="grTb"><thead><tr>'+MRH.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+T.map(cell).join("")+'</tbody></table></div></div>'+
- '<div class="sc"><div class="nm">⬇️ تنزيل التقرير الشهري</div><div class="flex2"><button class="btn s" data-a="grxl"'+(ST.dlb?" disabled":"")+'>📊 Excel</button><button class="btn s" data-a="grpdf"'+(ST.dlb?" disabled":"")+'>📄 PDF</button><button class="btn s" data-a="grimg"'+(ST.dlb?" disabled":"")+'>🖼️ صورة</button></div></div>'}
+ return'<div class="grW"><div class="grH"><b>تقرير المتابعة الشهري للحلقة</b><span>'+mName(mk)+'</span></div>'+hqPhoneReport(T,'month')+hqTableStart('month')+'<table class="grTb"><thead><tr>'+MRH.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+T.map(cell).join("")+'</tbody></table></div></div>'+
+ '<div class="sc"><div class="nm">تنزيل تقرير الحلقة الشهري</div><div class="flex2"><button class="btn s" data-a="grxl" aria-label="تنزيل تقرير الحلقة الشهري Excel"'+(ST.dlb?" disabled":"")+'>📊 Excel</button><button class="btn s" data-a="grpdf" aria-label="تنزيل تقرير الحلقة الشهري PDF"'+(ST.dlb?" disabled":"")+'>📄 PDF</button><button class="btn s" data-a="grimg" aria-label="تنزيل تقرير الحلقة الشهري صورة"'+(ST.dlb?" disabled":"")+'>🖼️ صورة</button></div></div>'}
 (function(){const st=document.createElement("style");st.textContent=".grW{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin:10px 0}.grH{background:var(--primary);color:#fff;padding:14px 12px;text-align:center}.grH b{display:block;font-size:18px}.grH span{display:inline-block;margin-top:6px;padding:2px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.5);font-size:14px}.grS{overflow-x:auto;-webkit-overflow-scrolling:touch}.grTb{min-width:860px;border-collapse:collapse;width:100%}.grTb th{background:var(--primary-dark,#0B5538);color:#fff;padding:10px 6px;font-size:13px;text-align:center}.grTb td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}.grTb tbody tr:nth-child(even) td{background:var(--card-soft)}.grTb small{display:block;color:var(--text-soft);font-size:11px}.grN{display:inline-block;min-width:24px;border-radius:8px;background:var(--gold,#C99A2E);color:#fff;font-style:normal;font-weight:700}.grNm{font-weight:700;text-align:start!important;min-width:110px}.grP{font-size:18px;color:var(--primary);display:block}.grT{min-width:120px;max-width:170px;text-align:start!important;line-height:1.5}.grAb{display:inline-block;min-width:26px;padding:2px 8px;border-radius:12px;background:#fde7e5;color:#b3261e;font-weight:700}";document.head.appendChild(st)})();
 /* ===== weekly halaqa table (teacher-published): تقرير الحلقة > أسبوعي. Reads only parent_week_table. ===== */
 const GWH=["م","اسم الطالب","مقدار الحفظ","التقييم /10","الإنجاز مقابل الخطة","أيام الغياب","ملاحظات"],GWW=[60,250,260,300,300,120,384];
@@ -1115,9 +1141,9 @@ async function gwRun(f){const wk=ST.gwk,W=GTW[wk]||{},T=W.rows||[];if(!T.length)
 function gwXl(){gwRun((wk,we,rows)=>{const R=[GWH.slice()];rows.forEach(r=>R.push([r.n,r.name,r.tot,r.evt||"",r.plt||"",r.a,r.nt||""]));saveBlob(XL.xlsx([{name:"التقرير الأسبوعي",rows:R,w:[5,24,14,40,32,12,34]}]),"halaqa-weekly-"+wk+".xlsx")})}
 function gwImg(){gwRun(async(wk,we,rows)=>{const c=await gwDraw(wk,we,rows,{first:true});saveBlob(await blobOf(c),"halaqa-weekly-"+wk+".png")})}
 function gwPdf(){gwRun(async(wk,we,rows)=>{const pg=gwPages(rows),P=[];for(let i=0;i<pg.length;i++){const c=await gwDraw(wk,we,pg[i],{first:i==0,H:1240,pg:"صفحة "+(i+1)+" من "+pg.length}),b=await new Promise((r,j)=>c.toBlob(q=>q?r(q):j(new Error("jpg")),"image/jpeg",.92));P.push({b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}saveBlob(mkPdf(P),"halaqa-weekly-"+wk+".pdf")})}
-function gwTable(T,wk,we){const cell=r=>'<tr><td><i class="grN">'+nm(r.n)+'</i></td><td class="grNm">'+esc(r.name)+'</td><td><b class="grP">'+nm(r.tot)+'</b><small>صفحة</small>'+(+r.tot>0?'<small>جديد '+nm(r.h)+' + مراجعة '+nm(r.r)+'</small>':'')+'</td><td class="grT">'+esc(r.evt||(r.ev==null?"لا تقييم":r.ev+" من 10"))+'</td><td class="grT">'+esc(r.plt||(r.g>0?r.tot+" / "+r.g+" صفحة":r.tot+" صفحة · بدون خطة"))+'</td><td>'+(r.a>0?'<span class="grAb">'+nm(r.a)+'</span>':'<span class="mu">لا يوجد</span>')+'</td><td class="grT">'+esc(r.nt||"")+'</td></tr>';
- return'<div class="grW"><div class="grH"><b>تقرير المتابعة الأسبوعي للحلقة</b><span>'+dl(wk)+' – '+dl(gwEnd(wk,we))+'</span></div><div class="mu" style="text-align:center;padding:6px 0 0;font-size:12px">اسحب الجدول يميناً ويساراً لرؤية كل الأعمدة</div><div class="grS"><table class="grTb" style="min-width:900px"><thead><tr>'+GWH.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+T.map(cell).join("")+'</tbody></table></div></div>'+
- '<div class="sc"><div class="nm">⬇️ تنزيل التقرير الأسبوعي</div><div class="flex2"><button class="btn s" data-a="gwxl"'+(ST.dlb?" disabled":"")+'>📊 Excel</button><button class="btn s" data-a="gwpdf"'+(ST.dlb?" disabled":"")+'>📄 PDF</button><button class="btn s" data-a="gwimg"'+(ST.dlb?" disabled":"")+'>🖼️ صورة</button></div></div>'}
+function gwTable(T,wk,we){const cell=r=>'<tr><td><i class="grN">'+nm(r.n)+'</i></td><td class="grNm">'+esc(r.name)+'</td><td><b class="grP">'+nm(r.tot)+'</b><small>صفحة</small>'+(+r.tot>0?'<small>جديد '+nm(r.h)+' + مراجعة '+nm(r.r)+'</small>':'')+'</td><td class="grT">'+esc(hqArabDigits(r.evt||(r.ev==null?"لا تقييم":r.ev+" من 10")))+'</td><td class="grT">'+esc(hqArabDigits(r.plt||(r.g>0?r.tot+" من "+r.g+" صفحة":r.tot+" صفحة · بدون خطة")))+'</td><td>'+(r.a>0?'<span class="grAb">'+nm(r.a)+'</span>':'<span class="mu">لا يوجد</span>')+'</td><td class="grT">'+esc(r.nt||"")+'</td></tr>';
+ return'<div class="grW"><div class="grH"><b>تقرير المتابعة الأسبوعي للحلقة</b><span>'+dl(wk)+' – '+dl(gwEnd(wk,we))+'</span></div>'+hqPhoneReport(T,'week')+hqTableStart('week')+'<table class="grTb" style="min-width:900px"><thead><tr>'+GWH.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+T.map(cell).join("")+'</tbody></table></div></div>'+
+ '<div class="sc"><div class="nm">تنزيل تقرير الحلقة الأسبوعي</div><div class="flex2"><button class="btn s" data-a="gwxl" aria-label="تنزيل تقرير الحلقة الأسبوعي Excel"'+(ST.dlb?" disabled":"")+'>📊 Excel</button><button class="btn s" data-a="gwpdf" aria-label="تنزيل تقرير الحلقة الأسبوعي PDF"'+(ST.dlb?" disabled":"")+'>📄 PDF</button><button class="btn s" data-a="gwimg" aria-label="تنزيل تقرير الحلقة الأسبوعي صورة"'+(ST.dlb?" disabled":"")+'>🖼️ صورة</button></div></div>'}
 let genWeekSeq=0;
 async function loadGenW(force=false){const wk=ST.gwk=ST.gwk||curWeek(),token=TOKEN,seq=++genWeekSeq,body={p_token:token,p_week:wk},cur=()=>token===TOKEN&&seq===genWeekSeq&&wk===ST.gwk&&ST.gtab==='wk';
  const c=cget('parent_week_table',body);ST.gwSaved=null;
@@ -1130,11 +1156,11 @@ function hqRecover(message,action){return '<div class="err" role="status">'+esc(
 function hqSaved(c){return c?.t?'<div class="card mu" role="status">نسخة محفوظة · '+esc(ago(new Date(c.t).toISOString()))+'</div>':''}
 function drawGenW(M,h){const cw=curWeek(),wk=ST.gwk,W=GTW[wk]||{};const we=gwEnd(wk,W.week_end);
  h+='<div class="nav"><button class="btn s" data-a="gwprev" aria-label="الأسبوع السابق">السابق ›</button><div class="mid">'+(wk==cw?"هذا الأسبوع":wk==lastWeek()?"الأسبوع الماضي":"أسبوع")+'<small>'+dl(wk)+" – "+dl(we)+'</small></div><button class="btn s" data-a="gwnext"'+(wk>=cw?" disabled":"")+' aria-label="الأسبوع التالي">‹ التالي</button></div>';
- if(ST.moBusy){M.innerHTML=h+'<div class="ctr mu">جاري التحميل...</div>';return}
- if(ST.moErr){h+=hqRecover(ST.moErr,"genWeekRetry")+hqSaved(ST.gwSaved);if(!ST.gwSaved){M.innerHTML=h;return}}
+ if(ST.moBusy){hqGenPaint(M,h+'<div class="ctr mu">جاري التحميل...</div>');return}
+ if(ST.moErr){h+=hqRecover(ST.moErr,"genWeekRetry")+hqSaved(ST.gwSaved);if(!ST.gwSaved){hqGenPaint(M,h);return}}
  const T=W.rows||[];
- if(!T.length){M.innerHTML=h+'<div class="sc empty"><div class="mu">'+(W.soon?"هذه الميزة ستتوفر قريباً.":"لا يوجد تقرير أسبوعي منشور لهذا الأسبوع بعد.")+'</div></div>';return}
- M.innerHTML=h+gwTable(T,wk,we)}
+ if(!T.length){hqGenPaint(M,h+'<div class="sc empty"><div class="mu">'+(W.soon?"هذه الميزة ستتوفر قريباً.":"لا يوجد تقرير أسبوعي منشور لهذا الأسبوع بعد.")+'</div></div>');return}
+ hqGenPaint(M,h+gwTable(T,wk,we))}
 
 /* ===== NEXT: monthly report (private), general monthly report, follow-up level + alerts. Reads only through token-checked server functions. ===== */
 const FU_ON=true; /* follow-up level + alerts stay hidden until the teacher approves the thresholds */
@@ -1148,7 +1174,7 @@ const HQ_TAB_PATH={wk:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d=
 function hqTabIcon(t){return HQ_TAB_PATH[t]?'<svg class="hq-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+HQ_TAB_PATH[t]+'</svg>':'';}
 function tabsBar(){const n=(ST.al&&ST.al.items?ST.al.items.filter(x=>ST.kids.some(k=>k.student_id==x.student_id)).length:0);
  const T=[["wk","الأسبوع"],["gen","تقرير الحلقة"]].concat(FU_ON?[["fu","متابعة"]]:[],[["tl","تلاوة"]])/* qa tab ("آية وأذكار") hidden 2026-12-08 at the owner request; code kept (drawQa). Restore: add ,[["qa","آية وأذكار"]] back into this concat */;
- return'<div class="chips hq-tabs" role="tablist" aria-label="أقسام حلقتي" style="margin-top:2px">'+T.map(t=>'<button class="chip'+(ST.tab==t[0]?" on":"")+'" role="tab" aria-selected="'+(ST.tab==t[0])+'" data-a="tab" data-t="'+t[0]+'" style="min-height:46px;font-size:16px;padding:6px 8px;position:relative">'+hqTabIcon(t[0])+'<span>'+t[1]+'</span>'+((t[0]=="fu"&&n>0)||(t[0]=="tl"&&TLU()>0&&ST.tab!="tl")?'<i class="tdot"></i>':"")+'</button>').join("")+'</div>'}
+ return'<nav class="chips hq-tabs hq-ux-hnav" data-hq-hnav="main" aria-label="أقسام حلقتي" style="margin-top:2px">'+T.map(t=>'<button class="chip'+(ST.tab==t[0]?" on":"")+'"'+(ST.tab==t[0]?' aria-current="page"':'')+' data-a="tab" data-t="'+t[0]+'" style="min-height:46px;font-size:16px;padding:6px 8px;position:relative">'+hqTabIcon(t[0])+'<span>'+t[1]+'</span>'+((t[0]=="fu"&&n>0)||(t[0]=="tl"&&TLU()>0&&ST.tab!="tl")?'<i class="tdot"></i>':"")+'</button>').join("")+'</nav>'}
 function sum(a,f){return a.reduce((s,x)=>s+(+f(x)||0),0)}
 function moStats(D){const T=D.totals||{};const hp=+T.hifz||0,rp=+T.review||0,pr=+T.present||0,ab=+T.absent||0,ex=+T.excused||0;
  const tot=pr+ab+ex,att=tot>0?Math.round(pr/tot*100):null,g=+D.goal_pages||0,a=+D.achieved_pages||0,pct=g>0?Math.round(a/g*100):null;
@@ -1206,7 +1232,7 @@ function moHtml(){const kid=ST.kids.find(k=>k.student_id==ST.sid)||{};let h="";
  if(S.att!=null)h+='<div style="margin-top:10px">✅ نسبة الحضور: <b>'+nm(S.att)+'٪</b></div>';
  if(S.rate!=null)h+='<div style="margin-top:6px">⭐ التقييم: <b>'+nm(S.rate)+' / ١٠</b></div>';
  if(!S.jzApprox)h+='<div style="margin-top:6px">🎓 الأجزاء المكتملة: <b>'+nm(S.juz.length)+'</b>'+(S.juz.length?" <span class='mu'>("+S.juz.map(j=>"جزء "+nm(j)).join("، ")+")</span>":"")+'</div>';
- h+='<div class="flex2"><button class="btn s" data-a="mimg"'+(ST.dlb?" disabled":"")+'>🖼️ تنزيل صورة</button><button class="btn s" data-a="mpdf"'+(ST.dlb?" disabled":"")+'>📄 تنزيل PDF</button></div></div>';
+ h+='<div class="flex2"><button class="btn s" data-a="mimg" aria-label="تنزيل تقرير ابنك صورة"'+(ST.dlb?" disabled":"")+'>تنزيل صورة</button><button class="btn s" data-a="mpdf" aria-label="تنزيل تقرير ابنك PDF"'+(ST.dlb?" disabled":"")+'>تنزيل PDF</button></div></div>';
  return h}
 let genMonthSeq=0;
 async function loadBoth(force=false){const token=TOKEN,sid=ST.sid,mm=ST.mon,k=sid+":"+mm,seq=++genMonthSeq,group=ST.genOk===true,cur=()=>token===TOKEN&&sid===ST.sid&&mm===ST.mon&&seq===genMonthSeq&&ST.gtab==='mo';
@@ -1222,22 +1248,24 @@ async function loadBoth(force=false){const token=TOKEN,sid=ST.sid,mm=ST.mon,k=si
  if(!cur())return;let err=null;for(const x of result){if(x.value) x.store[x.key]=x.value;else delete x.store[x.key];if(x.error&&!err)err=x.error}
  ST.moSaved=saved.sort((a,b)=>a.t-b.t)[0]||null;ST.moNeedsRefresh=!!err;ST.moErr=err?fail(err):'';ST.moBusy=false;draw();}
 function drawQa(){const M=$("#main");ST.qOpen=true;M.innerHTML='<div class="qah">📖 آية اليوم وأذكار</div><div class="qc qbig open" id="qc" style="background:'+QBG[Q_KEY()%QBG.length]+'"><div class="qb" id="qbd">'+qBody()+'</div></div>'}
-function drawGen(){const M=$("#main");let h='<div class="chips" role="tablist" style="margin:2px 0 8px">'+(ST.genOk===true?[["wk","أسبوعي"],["mo","شهري"]]:[["mo","شهري"]]).map(t=>'<button class="chip'+(ST.gtab==t[0]?" on":"")+'" role="tab" aria-selected="'+(ST.gtab==t[0])+'" data-a="gt" data-t="'+t[0]+'">'+t[1]+'</button>').join("")+'</div>';
+function hqGenPaint(M,text){const focused=document.activeElement,kind=focused?.matches('[data-a="gt"]')&&M.contains(focused)?focused.dataset.t:null;M.innerHTML=text;if(kind)M.querySelector('[data-a="gt"][data-t="'+kind+'"]')?.focus({preventScroll:true});}
+function drawGen(){const M=$("#main");let h='<nav class="chips hq-ux-hnav" data-hq-hnav="report" aria-label="فترة التقرير" style="margin:2px 0 8px">'+(ST.genOk===true?[["wk","أسبوعي"],["mo","شهري"]]:[["mo","شهري"]]).map(t=>'<button class="chip'+(ST.gtab==t[0]?" on":"")+'"'+(ST.gtab==t[0]?' aria-current="page"':'')+' data-a="gt" data-t="'+t[0]+'">'+t[1]+'</button>').join("")+'</nav>';
  if(ST.gtab=="wk"&&ST.genOk===true){drawGenW(M,h);return}
  h+=monNav();
- if(ST.moBusy){M.innerHTML=h+'<div class="ctr mu">جاري التحميل...</div>';return}
+ if(ST.moBusy){hqGenPaint(M,h+'<div class="ctr mu">جاري التحميل...</div>');return}
  if(ST.moErr)h+=hqRecover(ST.moErr,"genMonthRetry")+hqSaved(ST.moSaved);
- if(MD[ST.sid+":"+ST.mon])h+=moHtml();if(ST.genOk!==true){M.innerHTML=h;return}
- const G=GD[ST.mon],TB=(GT[ST.mon]&&GT[ST.mon].rows)||[];if(TB.length){h+=grTable(TB,ST.mon)}if(ST.moErr&&!TB.length&&(!G||!G.ok||G.empty)){M.innerHTML=h;return}if(!TB.length&&(!G||!G.ok||G.empty)){M.innerHTML=h+'<div class="sc empty"><div class="mu">لا يوجد تقرير عام لهذا الشهر بعد.</div></div>';return}if(!G||!G.ok||G.empty){M.innerHTML=h;return}
- h+='<div class="sc"><div class="nm">تقرير الحلقة · '+mName(ST.mon)+'</div><div class="mu">'+esc(G.halaqa_name||"")+'</div>'+
-  st4([[nm(Math.round(G.total_pages||0)),"📖 صفحات الحلقة"],[G.avg_attendance==null?"—":nm(Math.round(G.avg_attendance))+"٪","✅ متوسط الحضور"],[G.juz_completed==null?"—":nm(G.juz_completed),"🎓 أجزاء مكتملة"],[nm(G.students||0),"👥 الطلاب"]])+'</div>';
+ if(MD[ST.sid+":"+ST.mon])h+='<h2 class="hq-report-scope">تقرير ابنك</h2>'+moHtml();if(ST.genOk!==true){hqGenPaint(M,h);return}
+ h+='<h2 class="hq-report-scope">تقرير الحلقة العام</h2>';
+ const G=GD[ST.mon],TB=(GT[ST.mon]&&GT[ST.mon].rows)||[];if(TB.length){h+=grTable(TB,ST.mon)}if(ST.moErr&&!TB.length&&(!G||!G.ok||G.empty)){hqGenPaint(M,h);return}if(!TB.length&&(!G||!G.ok||G.empty)){hqGenPaint(M,h+'<div class="sc empty"><div class="mu">لا يوجد تقرير عام لهذا الشهر بعد.</div></div>');return}if(!G||!G.ok||G.empty){hqGenPaint(M,h);return}
+ h+='<div class="sc"><div class="nm">ملخّص الحلقة · '+mName(ST.mon)+'</div><div class="mu">'+esc(G.halaqa_name||"")+'</div>'+
+  st4([[nm(Math.round(G.total_pages||0)),"صفحات الحلقة"],[G.avg_attendance==null?"—":nm(Math.round(G.avg_attendance))+"٪","متوسط الحضور"],[G.juz_completed==null?"—":nm(G.juz_completed),"أجزاء مكتملة"],[nm(G.students||0),"الطلاب"]])+'</div>';
  const hf=(G.honor&&G.honor.hifz)||[],cm=(G.honor&&G.honor.commit)||[],col=["var(--m1)","var(--m2)","var(--m3)","var(--line)","var(--line)"];
  const lst=(L,f)=>L.map((r,i)=>'<div class="hb"><span class="rank" style="background:'+col[i]+'">'+nm(i+1)+'</span><b style="flex:1">'+esc(r.n)+'</b><small class="mu">'+f(r)+'</small></div>').join("");
  if(G.honor)h+='<details class="sc" open><summary style="font-weight:700;font-size:17px;cursor:pointer;min-height:32px">🏆 لوحة الشرف لهذا الشهر</summary>'+
   (hf.length?'<div class="mgh">🥇 الأكثر حفظاً</div>'+lst(hf,r=>esc(pgf(r.h))):"")+(cm.length?'<div class="mgh">🌟 الأكثر التزاماً</div>'+lst(cm,r=>nm(Math.round(r.rate))+"٪ حضور"):"")+(!hf.length&&!cm.length?'<div class="mu">لا توجد بيانات كافية.</div>':"")+'</details>';
- if(G.level=="full"&&(G.table||[]).length)h+='<div class="sec">📋 جدول الطلاب (الأسماء الأولى)</div><div class="dl">'+G.table.map(r=>'<div class="hb" style="padding:10px 12px"><b style="flex:1">'+esc(r.n)+'</b><small class="mu">'+esc(pgf(Math.round(r.pages||0)))+' · '+(r.att==null?"—":nm(Math.round(r.att))+"٪ حضور")+'</small></div>').join("")+'</div>';
+ if(G.level=="full"&&(G.table||[]).length)h+='<div class="sec">جدول الطلاب (الأسماء الأولى)</div><div class="dl">'+G.table.map(r=>'<div class="hb" style="padding:10px 12px"><b style="flex:1">'+esc(r.n)+'</b><small class="mu">'+esc(pgf(Math.round(r.pages||0)))+' · '+(r.att==null?"—":nm(Math.round(r.att))+"٪ حضور")+'</small></div>').join("")+'</div>';
  h+='<div class="rule">هذا التقرير عام لجميع أولياء الأمور ويعرض الإيجابيات فقط: لا غياب ولا ترتيب لبقية الطلاب ولا ملاحظات.</div>';
- M.innerHTML=h}
+ hqGenPaint(M,h)}
 const HFM=new Map();let hfmToken=null;
 function hfmState(){if(hfmToken!==TOKEN){hfmToken=TOKEN;HFM.clear()}const k=ST.sid+':'+curMon();if(!HFM.has(k))HFM.set(k,{phase:'idle',value:null,cache:null});return HFM.get(k)}
 async function hfmLoad(force=false){const f=hfmState(),token=TOKEN,sid=ST.sid,month=curMon(),body={p_token:token,p_student_id:sid,p_month:month};
@@ -1277,7 +1305,7 @@ function hcdGet(sid){return hcdState().drafts.get(String(sid))||''}
 function hcdSet(sid,value){const st=hcdState(),id=String(sid);if(!sid)return;st.drafts.set(id,value.slice(0,2000));
  const save=()=>{if(st.token===TOKEN&&st.key)try{sessionStorage.setItem(st.key,JSON.stringify([...st.drafts].filter(x=>x[1]).slice(-20)))}catch(_){}};if(st.key)save();else st.ready?.then(save);}
 
-function chWhen(s){const x=new Date(s),t=new Date(),hm=String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0");return x.toDateString()==t.toDateString()?hm:x.getDate()+"/"+(x.getMonth()+1)+" "+hm}
+function chWhen(s){const x=new Date(s),t=new Date();if(!Number.isFinite(+x))return "";const hm=hqTimeFlow(String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0"));return x.toDateString()===t.toDateString()?hm:dl(fd(x))+" · "+hm}
 /* Announcement views and optional thumbs-up. Existing messages and cards remain in their original locations. */
 const AE={meta:new Map(),sig:"",metaAt:0,known:new Set(),shown:new Map(),pending:new Set(),busy:new Set(),inflight:false, retryAt:0, failures:0, metaRun:0};
 function aeTarget(x){return x&&x.engagement_id?' data-ann-view="'+esc(x.engagement_id)+'"':''}
@@ -1409,7 +1437,7 @@ const TL={items:[],sid:null,loaded:false,err:"",draft:"",rec:null,blob:null,url:
 function TLU(){return TL.sum?TL.sum.reduce((a,x)=>a+(+x.unread||0),0):0}
 async function tlRpc(fn,body){const r=await fetch(URL_+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok||!j||j.ok===false)throw new Error((j&&j.message)||"err");return j}
 function tlStars(n){return"★".repeat(n)+"☆".repeat(5-n)}
-function tlDur(s){s=Math.round(s||0);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function tlDur(s){s=Math.max(0,Math.round(s||0));return hqTimeFlow(Math.floor(s/60)+":"+String(s%60).padStart(2,"0"))}
 function tlMsgH(m){const me=m.from=="parent";let b;
  if(m.kind=="rating"){const rr=[];if(m.r_hifz!=null)rr.push('<div>الحفظ: <span class="tls">'+tlStars(m.r_hifz)+'</span></div>');if(m.r_tajweed!=null)rr.push('<div>التجويد: <span class="tls">'+tlStars(m.r_tajweed)+'</span></div>');b='<div class="tlr"><b>⭐ تقييم المحفظ</b>'+rr.join('')+(m.body?'<div style="margin-top:4px;white-space:pre-wrap">'+esc(m.body).replace(/\n/g,"<br>")+"</div>":'')+'</div>';}
  else if(m.kind=="audio")b='<button type="button" class="btn s tlp" data-a="tlPlay" data-id="'+esc(m.id)+'">'+(TL.play==m.id?"⏸ إيقاف":"▶ استمع")+" · "+tlDur(m.dur_s)+'</button>';
@@ -1530,6 +1558,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
  else if(a=="mimg")moDownload("img");else if(a=="mpdf")moDownload("pdf");else if(a=="grxl")grXl();else if(a=="grpdf")grPdf();else if(a=="grimg")grImg();else if(a=="gt"){ST.gtab=b.dataset.t;ST.moErr="";if(ST.gtab=="wk"){ST.gwk=ST.gwk||curWeek();loadGenW()}else loadBoth()}else if(a=="gwprev"){ST.gwk=shift(ST.gwk,-7);ST.moErr="";loadGenW()}else if(a=="gwnext"){if(ST.gwk<curWeek()){ST.gwk=shift(ST.gwk,7);ST.moErr="";loadGenW()}}else if(a=="gwxl")gwXl();else if(a=="gwpdf")gwPdf();else if(a=="gwimg")gwImg()},true);
 document.addEventListener("click",async ev=>{
  const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='hqFullReport'){ev.preventDefault();const el=document.getElementById(b.dataset.id);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start'});}return;}
  if(a=="bell"){ST.view="notes";draw();if(!HN.loaded||HN.phase!=='ready'||Date.now()-HN.at>=60000)loadNotes();window.scrollTo(0,0)}
  else if(a=="notesRetry"){loadNotes()}
  else if(a=="back"){ST.view="rep";draw()}
@@ -1598,6 +1627,9 @@ document.addEventListener("click",async ev=>{
    clr();const k=mk();MINE[k]=(MINE[k]||[]).filter(x=>!(x.kind=="comment"&&(x.day_date||null)==d&&x.comment==c.comment&&(x.created_at||ca)==ca));toast("تم حذف التعليق");draw()}
   catch(e){b.disabled=false;toast(fail(e))}}
 });
+document.addEventListener('keydown',e=>{const nav=e.target.closest?.('[data-hq-hnav]');if(!nav||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey)return;
+ const buttons=Array.from(nav.querySelectorAll('button:not([disabled]):not([hidden])')).filter(b=>b.getClientRects().length);const i=buttons.indexOf(e.target);if(i<0||buttons.length<2)return;
+ const j=e.key==='Home'?0:e.key==='End'?buttons.length-1:(i+(e.key==='ArrowLeft'?1:-1)+buttons.length)%buttons.length;e.preventDefault();buttons[j].focus({preventScroll:true});});
 $('#hq-chooser').addEventListener('close',()=>$('#hq-kid-trigger')?.focus({preventScroll:true}));
 $('#hq-chooser').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;const b=e.currentTarget.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)hqCloseChooser()});
 addEventListener("online",()=>{if(!CSHOW){if(OFFT||!ST.kids.length)init();else if(ST.weekFault||ST.weekReady?.savedAt)void load();}obFlush()});
