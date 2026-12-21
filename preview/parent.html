@@ -27,7 +27,8 @@
 --ptx:#7FD6A8;--ok-t:#6FD58F;--danger-t:#FF8F85;--gold-glow:rgba(224,178,70,.10);--shade:rgba(0,0,0,.4)}}
 @media(prefers-color-scheme:dark){.btn{color:#F8EFDA}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
+/* Continue the same tile on the root canvas below any short screen. */
+html{background:var(--pat),var(--bg)}
 body{margin:0;background:radial-gradient(60% 30% at 100% 0,var(--gold-glow),transparent 70%),var(--pat),linear-gradient(180deg,var(--bg-mint),var(--bg) 70%) fixed;color:var(--text);font:400 var(--t2)/1.7 var(--ft);direction:rtl;padding-bottom:calc(var(--sp)*5);overflow-x:hidden}
 button,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
