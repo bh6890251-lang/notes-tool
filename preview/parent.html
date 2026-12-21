@@ -414,7 +414,7 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
 @media(max-width:600px){
  :root{--hq-safe:env(safe-area-inset-bottom,0px);--hq-nav-space:calc(73px + var(--hq-safe))}
  html[data-hq-page=week],html[data-hq-page=app]{scroll-padding-block-end:var(--hq-nav-space)}
- html[data-hq-page=week] body,html[data-hq-page=app] body{padding-block-end:calc(20px + var(--hq-nav-space))}
+ html[data-hq-page=week] body,html[data-hq-page=app] body{padding-block-end:calc(20px + var(--hq-nav-space) + var(--hq-keyboard-extra,0px))}
  @keyframes hqFade{from{opacity:0}to{opacity:1}}
  #app{animation-name:hqFade}
  #kb .hq-tabs[role=tablist]:last-of-type{position:fixed;inset-inline:12px;inset-block-end:calc(12px + var(--hq-safe));max-inline-size:406px;margin:0 auto!important;padding:4px 6px;gap:8px;overflow:visible;border:1px solid var(--border);border-radius:21px;background:var(--card);box-shadow:0 7px 25px #17382c2c,0 2px 6px #17382c1a}
@@ -1623,7 +1623,12 @@ async function tlStBlob(p){const r=await fetch(URL_+"/storage/v1/object/tilawa-a
   if(innerWidth!==width){width=innerWidth;normalHeight=0;}
   if(scale===1){if(!normalHeight)normalHeight=h;else if(!e&&normalHeight-h<120)normalHeight=h;else normalHeight=Math.max(h,normalHeight);}
   const keyboard=scale===1&&normalHeight-h>=120&&root.hasAttribute('data-hq-editing');
-  root.toggleAttribute('data-hq-editing',mobile.matches&&!!(e||keyboard));
+  const active=mobile.matches&&!!(e||keyboard);
+  root.toggleAttribute('data-hq-editing',active);
+  // Overlay keyboards can shrink the visual viewport without shrinking the layout viewport.
+  // Make the composer scrollable above that occluded area even at the very end of the page.
+  const extra=active&&scale===1?Math.max(0,Math.ceil(innerHeight-h)):0;
+  if(extra)root.style.setProperty('--hq-keyboard-extra',extra+'px');else root.style.removeProperty('--hq-keyboard-extra');
  }
  function fitChat(){
   update();clearTimeout(timer);
