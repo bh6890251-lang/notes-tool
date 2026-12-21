@@ -459,14 +459,14 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
 </style>
 <style id="hq-parent-gold-frames">
 /* The same gold frame as the teacher's open student card. Leave size, fill and shadow untouched. */
-:is(#hq-student > .hq-selector,#hq-student > .hq-student-name,#hq-latest){
+:is(#hq-student > .hq-selector,#hq-student > .hq-student-name,#hq-latest,#main > .hq-plan,#main > .hq-summary){
  --hq-frame:#c79f51;--hq-frame-soft:#e8d3a5;border-color:var(--hq-frame);
 }
-:is(#hq-student > .hq-selector,#hq-student > .hq-student-name,#hq-latest):not(:focus-visible){
+:is(#hq-student > .hq-selector,#hq-student > .hq-student-name,#hq-latest,#main > .hq-plan,#main > .hq-summary):not(:focus-visible){
  outline:1px solid var(--hq-frame-soft);outline-offset:0;
 }
 @media(prefers-color-scheme:dark){
- :is(#hq-student > .hq-selector,#hq-student > .hq-student-name,#hq-latest){--hq-frame:#c5a059;--hq-frame-soft:#705b36}
+ :is(#hq-student > .hq-selector,#hq-student > .hq-student-name,#hq-latest,#main > .hq-plan,#main > .hq-summary){--hq-frame:#c5a059;--hq-frame-soft:#705b36}
 }
 </style>
 </head><body><div id="app"><div class="top" id="top"><header><img id="circleHeaderLogo" src="parent-icon2-192.png" alt=""><div><b id="ttl">حلقتي</b><small id="sub"></small></div><button class="bell hid" id="bell" data-a="bell" aria-label="الإشعارات"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 5-2 7-2 7h16s-2-2-2-7M10 19a2 2 0 0 0 4 0"/></svg><span class="bd" id="bd"></span></button></header><div id="off" class="hid offb"></div><div id="apb" class="hid apb"></div><div id="kb"></div></div><div id="hq-student" class="hq-student" hidden></div><div id="main"><div class="ctr mu">جاري التحميل...</div></div></div><dialog id="hq-chooser" aria-labelledby="hq-chooser-title"></dialog><div id="tt" class="toast hid" role="status"></div>
