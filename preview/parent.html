@@ -431,6 +431,11 @@ header .bell>svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:c
  #main #chd,#main .hq-daylist textarea{font-size:16px}
  #hq-chooser{margin:auto auto calc(12px + var(--hq-safe));padding-block-end:12px}
 }
+
+.hq-chat-scope{display:block;margin:6px 0 3px;color:var(--ptx);font-size:14px}
+.hq-chat-queue{display:grid;gap:6px;margin:8px 0;padding:10px;background:var(--card-soft);border:1px solid var(--border);border-radius:12px}
+.hq-chat-queued{padding:7px 0;border-top:1px solid var(--border);font-size:14px}.hq-chat-queued p{margin:3px 0 7px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hq-chat-queued button{min-height:44px}.err button{margin:6px}
 </style>
 <style id="hq-parent-nav-motion">
 /* The three existing Halaqati tabs retain their layout, keyboard rules and desktop style. */
@@ -600,21 +605,36 @@ function pushCard(){
  if(pdis())return'<div class="pbar pmin"><span class="t"><b>🔔 التنبيهات غير مفعّلة</b></span><button class="btn s" data-a="enable">تفعيل</button>'+inst+'</div>';
  return'<div class="pbar"><span class="t"><b>🔔 فعّل التنبيهات</b><br><small class="mu">يصلك إشعار فور نشر المعلم تقرير ابنك (اليومي أو الأسبوعي أو الشهري) أو رسالة متابعة. اضغط الزر ثم اختر «السماح» في النافذة التي تظهر.</small></span><button class="btn" data-a="enable">السماح بالتنبيهات</button>'+inst+'<button class="btn s" data-a="pdis">لاحقاً</button></div>'}
 
+const HN={token:null,loaded:false,phase:'idle',at:0,viewed:new Set(),op:null};
+async function hqLocalKey(prefix,token){if(!token||!crypto.subtle)return null;const v=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));return prefix+Array.from(new Uint8Array(v),b=>b.toString(16).padStart(2,'0')).join('')}
+function hnRecount(){ST.newIds=Object.create(null);for(const n of ST.notes)if(!n.seen&&!HN.viewed.has(String(n.id)))ST.newIds[n.id]=1;ST.unseen=Object.keys(ST.newIds).length}
+function hnPaint(){bell();if(ST.view==='notes'&&ST.kids.length)draw()}
+function hnOpened(id){if(HN.token!==TOKEN||!ST.newIds[id])return;const next=new Set([...HN.viewed,String(id)].slice(-300));HN.viewed=next;hnRecount();bell();const token=TOKEN;void hqLocalKey('hq_note_read:',token).then(k=>{if(k&&TOKEN===token)try{localStorage.setItem(k,JSON.stringify([...HN.viewed]))}catch(_){}})}
 async function loadNotes(){
- try{const j=await rpc("parent_notifications",{p_token:TOKEN});
-  ST.notes=j.items||[];ST.unseen=+j.unseen||0;
-  ST.newIds={};ST.notes.forEach(n=>{if(!n.seen)ST.newIds[n.id]=1});
-  rpc("parent_notifications_seen",{p_token:TOKEN}).catch(()=>{})}
- catch(e){}
- bell();if(ST.view=="notes"&&ST.kids.length)draw()}
+ const token=TOKEN;if(!token)return;if(HN.op?.token===token)return HN.op.promise;
+ if(HN.token!==token){Object.assign(HN,{token,loaded:false,phase:'idle',at:0,viewed:new Set(),op:null});ST.notes=[];ST.unseen=0}
+ const item={token,promise:null};HN.op=item;HN.phase='loading';hnPaint();
+ const body={p_token:token},cache=cget('parent_notifications',body);
+ item.promise=(async()=>{try{
+  const key=await hqLocalKey('hq_note_read:',token).catch(()=>null);if(HN.op!==item||TOKEN!==token)return;
+  if(key)try{const stored=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(stored))for(const id of stored.slice(-300))HN.viewed.add(String(id))}catch(_){}
+  const j=await rpc0('parent_notifications',body,true);if(HN.op!==item||TOKEN!==token)return;
+  ST.notes=Array.isArray(j?.items)?j.items:[];HN.loaded=true;HN.phase='ready';HN.at=Date.now();
+ }catch(_){if(HN.op!==item||TOKEN!==token)return;
+  if(!HN.loaded&&Array.isArray(cache?.v?.items)){ST.notes=cache.v.items;HN.loaded=true;HN.at=cache.t}
+  HN.phase=HN.loaded?'saved':'error';
+ }finally{if(HN.op===item&&TOKEN===token){HN.op=null;hnRecount();hnPaint()}}})();return item.promise;
+}
 function bell(){const b=$("#bell");if(!b)return;b.classList.remove("hid");$("#bd").textContent=ST.unseen>0?nm(Math.min(ST.unseen,99)):""}
 function ago(iso){const d=new Date(iso),t=new Date(),m=Math.round((t-d)/60000);if(m<1)return"الآن";if(m<60)return"قبل "+nm(m)+" دقيقة";const h=Math.round(m/60);if(h<24)return"قبل "+nm(h)+" ساعة";return nm(d.getDate())+" "+MON[d.getMonth()]}
 function drawNotes(){
  let h='<div class="nav"><button class="btn s" data-a="back">رجوع ›</button><div class="mid">🔔 الإشعارات</div><span style="min-width:44px"></span></div>'+pushCard();
  const apb=$("#apb");if(apb&&!apb.classList.contains("hid"))h+='<div class="apb hq-app-install">'+apb.innerHTML+'</div>';
- if(!ST.notes.length)h+='<div class="card mu" style="text-align:center">لا توجد إشعارات بعد. سيظهر هنا كل تقرير جديد لأبنائك.</div>';
+ if(!HN.loaded&&(HN.phase==='idle'||HN.phase==='loading'))h+='<div class="card mu" role="status">جارٍ تحميل الإشعارات…</div>';
+ else if(HN.phase==='error'||HN.phase==='saved')h+=hqRecover(HN.phase==='saved'?'تعذّر تحديث الإشعارات. تُعرض نسخة محفوظة من '+ago(new Date(HN.at).toISOString())+'.':'تعذّر تحميل الإشعارات.','notesRetry');
+ if(HN.loaded&&HN.phase==='ready'&&!ST.notes.length)h+='<div class="card mu" style="text-align:center">لا توجد إشعارات بعد. سيظهر هنا كل تقرير جديد لأبنائك.</div>';
  ST.notes.forEach(n=>{const nw=ST.newIds[n.id];
-  h+='<button class="nt'+(nw?" new":"")+'" data-a="note" data-sid="'+esc(n.student_id)+'" data-w="'+esc(n.week_start||"")+'" data-k="'+esc(n.kind||"")+'"><span class="ni">📄</span><span><b>'+esc(n.title)+'</b>'+esc(n.body)+'<br><small>'+esc(ago(n.created_at))+'</small></span>'+(nw?'<span class="dot" aria-label="جديد"></span>':"")+'</button>'});
+  h+='<button class="nt'+(nw?" new":"")+'" data-a="note" data-note-id="'+esc(n.id)+'" data-sid="'+esc(n.student_id)+'" data-w="'+esc(n.week_start||"")+'" data-k="'+esc(n.kind||"")+'"><span class="ni">📄</span><span><b>'+esc(n.title)+'</b>'+esc(n.body)+'<br><small>'+esc(ago(n.created_at))+'</small></span>'+(nw?'<span class="dot" aria-label="جديد"></span>':"")+'</button>'});
  $("#main").innerHTML=h}
 
 function showApp(){try{
@@ -1085,15 +1105,20 @@ function gwPdf(){gwRun(async(wk,we,rows)=>{const pg=gwPages(rows),P=[];for(let i
 function gwTable(T,wk,we){const cell=r=>'<tr><td><i class="grN">'+nm(r.n)+'</i></td><td class="grNm">'+esc(r.name)+'</td><td><b class="grP">'+nm(r.tot)+'</b><small>صفحة</small>'+(+r.tot>0?'<small>جديد '+nm(r.h)+' + مراجعة '+nm(r.r)+'</small>':'')+'</td><td class="grT">'+esc(r.evt||(r.ev==null?"لا تقييم":r.ev+" من 10"))+'</td><td class="grT">'+esc(r.plt||(r.g>0?r.tot+" / "+r.g+" صفحة":r.tot+" صفحة · بدون خطة"))+'</td><td>'+(r.a>0?'<span class="grAb">'+nm(r.a)+'</span>':'<span class="mu">لا يوجد</span>')+'</td><td class="grT">'+esc(r.nt||"")+'</td></tr>';
  return'<div class="grW"><div class="grH"><b>تقرير المتابعة الأسبوعي للحلقة</b><span>'+dl(wk)+' – '+dl(gwEnd(wk,we))+'</span></div><div class="mu" style="text-align:center;padding:6px 0 0;font-size:12px">اسحب الجدول يميناً ويساراً لرؤية كل الأعمدة</div><div class="grS"><table class="grTb" style="min-width:900px"><thead><tr>'+GWH.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+T.map(cell).join("")+'</tbody></table></div></div>'+
  '<div class="sc"><div class="nm">⬇️ تنزيل التقرير الأسبوعي</div><div class="flex2"><button class="btn s" data-a="gwxl"'+(ST.dlb?" disabled":"")+'>📊 Excel</button><button class="btn s" data-a="gwpdf"'+(ST.dlb?" disabled":"")+'>📄 PDF</button><button class="btn s" data-a="gwimg"'+(ST.dlb?" disabled":"")+'>🖼️ صورة</button></div></div>'}
-async function loadGenW(){const wk=ST.gwk=ST.gwk||curWeek();if(GTW[wk]!==undefined){ST.moBusy=false;return draw()}
+let genWeekSeq=0;
+async function loadGenW(force=false){const wk=ST.gwk=ST.gwk||curWeek(),token=TOKEN,seq=++genWeekSeq,body={p_token:token,p_week:wk},cur=()=>token===TOKEN&&seq===genWeekSeq&&wk===ST.gwk&&ST.gtab==='wk';
+ const c=cget('parent_week_table',body);ST.gwSaved=null;
+ if(GTW[wk]!==undefined&&!force&&navigator.onLine!==false){ST.moBusy=false;ST.moErr="";return draw()}
  ST.moBusy=true;ST.moErr="";draw();
- try{GTW[wk]=await rpc("parent_week_table",{p_token:TOKEN,p_week:wk})}
- catch(e){if(e&&e.code=="other"&&e.status==404)GTW[wk]={empty:true,soon:true};else ST.moErr=fail(e)}
- ST.moBusy=false;draw()}
+ try{const data=await rpc0('parent_week_table',body,true);if(!cur())return;GTW[wk]=data}
+ catch(e){if(!cur())return;if(e?.code==='other'&&e.status===404)GTW[wk]={empty:true,soon:true};else{ST.moErr=fail(e);ST.gwSaved=c;GTW[wk]=c?.v}}
+ if(cur()){ST.moBusy=false;draw()}}
+function hqRecover(message,action){return '<div class="err" role="status">'+esc(message)+' <button type="button" class="btn s" data-a="'+action+'">إعادة المحاولة</button></div>'}
+function hqSaved(c){return c?.t?'<div class="card mu" role="status">نسخة محفوظة · '+esc(ago(new Date(c.t).toISOString()))+'</div>':''}
 function drawGenW(M,h){const cw=curWeek(),wk=ST.gwk,W=GTW[wk]||{};const we=gwEnd(wk,W.week_end);
  h+='<div class="nav"><button class="btn s" data-a="gwprev" aria-label="الأسبوع السابق">السابق ›</button><div class="mid">'+(wk==cw?"هذا الأسبوع":wk==lastWeek()?"الأسبوع الماضي":"أسبوع")+'<small>'+dl(wk)+" – "+dl(we)+'</small></div><button class="btn s" data-a="gwnext"'+(wk>=cw?" disabled":"")+' aria-label="الأسبوع التالي">‹ التالي</button></div>';
  if(ST.moBusy){M.innerHTML=h+'<div class="ctr mu">جاري التحميل...</div>';return}
- if(ST.moErr){M.innerHTML=h+'<div class="err">'+esc(ST.moErr)+'</div>';return}
+ if(ST.moErr){h+=hqRecover(ST.moErr,"genWeekRetry")+hqSaved(ST.gwSaved);if(!ST.gwSaved){M.innerHTML=h;return}}
  const T=W.rows||[];
  if(!T.length){M.innerHTML=h+'<div class="sc empty"><div class="mu">'+(W.soon?"هذه الميزة ستتوفر قريباً.":"لا يوجد تقرير أسبوعي منشور لهذا الأسبوع بعد.")+'</div></div>';return}
  M.innerHTML=h+gwTable(T,wk,we)}
@@ -1150,7 +1175,12 @@ async function loadGen(){if(GD[ST.mon]&&GT[ST.mon]!==undefined){ST.moBusy=false;
 async function probeGen(){if(nf("parent_month_general")){ST.genOk=false;return}try{await rpc("parent_month_general",{p_token:TOKEN,p_month:curMon()});ST.genOk=true}catch(e){ST.genOk=(e&&e.code=="other"&&e.status==404)?false:ST.genOk;if(e&&e.status==404)nfSet("parent_month_general")}draw()}
 function nf(f){try{return Date.now()-(+localStorage.getItem("hq_nf2:"+f)||0)<216e5}catch(e){return false}}
 function nfSet(f){try{localStorage.setItem("hq_nf2:"+f,Date.now())}catch(e){}}
-async function loadAl(){if(nf("parent_alerts")){ST.alOk=false;ST.al=ST.al||{items:[]};return}try{ST.al=await rpc("parent_alerts",{p_token:TOKEN});ST.alOk=true}catch(e){ST.alOk=(e&&e.code=="other"&&e.status==404)?false:ST.alOk;if(e&&e.status==404)nfSet("parent_alerts");ST.al=ST.al||{items:[]}}if(ST.tab=="fu")draw();else if(!ST.busy)draw()}
+let hqAlerts={token:null,busy:false,error:'',cache:null};
+async function loadAl(force=false){const token=TOKEN;if(!token)return;if(hqAlerts.token!==token){hqAlerts={token,busy:false,error:'',cache:null};ST.al=null;ST.alOk=undefined}const job=hqAlerts;if(job.busy)return;if(!force&&nf('parent_alerts')){ST.alOk=false;return}job.busy=true;job.error='';if(force)draw();const body={p_token:token},c=cget('parent_alerts',body);
+ try{const data=await rpc0('parent_alerts',body,true);if(TOKEN!==token||hqAlerts!==job)return;ST.al=data;ST.alOk=true;job.cache=null}
+ catch(e){if(TOKEN!==token||hqAlerts!==job)return;if(e?.code==='other'&&e.status===404){ST.alOk=false;nfSet('parent_alerts')}else{ST.alOk=true;job.error=fail(e);job.cache=c;ST.al=c?.v||ST.al}}
+ finally{job.busy=false;if(TOKEN===token&&hqAlerts===job&&(ST.tab==='fu'||!ST.busy))draw()}}
+
 function monNav(){const cm=curMon();return'<div class="nav"><button class="btn s" data-a="mprev" aria-label="الشهر السابق">السابق ›</button><div class="mid">'+mName(ST.mon)+(ST.mon==cm?'<small>الشهر الحالي</small>':"")+'</div><button class="btn s" data-a="mnext"'+(ST.mon>=cm?" disabled":"")+' aria-label="الشهر التالي">‹ التالي</button></div>'}
 function st4(a){return'<div class="st4">'+a.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("")+'</div>'}
 function planBlock(S,lab){if(!(S.g>0))return"";const p=Math.min(100,S.pct||0);return'<div class="plan"><b>الخطة: '+nm(S.g)+' صفحة</b> · <b>المنجز: '+nm(S.a)+'</b>'+(S.pct>100?"":' ('+nm(S.pct)+'٪)')+'<div class="bar"><i class="'+(p<100?"lo":"hi")+'" style="width:'+p+'%"></i></div>'+(S.pct>100?ovB(ovS(S.g,S.a,1)):"")+'</div>'}
@@ -1165,19 +1195,27 @@ function moHtml(){const kid=ST.kids.find(k=>k.student_id==ST.sid)||{};let h="";
  if(!S.jzApprox)h+='<div style="margin-top:6px">🎓 الأجزاء المكتملة: <b>'+nm(S.juz.length)+'</b>'+(S.juz.length?" <span class='mu'>("+S.juz.map(j=>"جزء "+nm(j)).join("، ")+")</span>":"")+'</div>';
  h+='<div class="flex2"><button class="btn s" data-a="mimg"'+(ST.dlb?" disabled":"")+'>🖼️ تنزيل صورة</button><button class="btn s" data-a="mpdf"'+(ST.dlb?" disabled":"")+'>📄 تنزيل PDF</button></div></div>';
  return h}
-async function genFetch(){const mm=ST.mon;GT[mm]=await rpc("parent_month_table",{p_token:TOKEN,p_month:mm}).catch(()=>({empty:true}));GD[mm]=await rpc("parent_month_general",{p_token:TOKEN,p_month:mm})}
-async function loadBoth(){const k=ST.sid+":"+ST.mon,mm=ST.mon,needG=ST.genOk===true&&!(GD[mm]&&GT[mm]!==undefined);if(MD[k]&&!needG){ST.moBusy=false;return draw()}
- ST.moBusy=true;ST.moErr="";draw();
- try{await Promise.all([MD[k]?0:getMonth(ST.sid,mm),needG?genFetch().catch(()=>{GT[mm]=GT[mm]||{empty:true};GD[mm]={empty:true}}):0])}catch(e){ST.moErr=fail(e)}
- ST.moBusy=false;draw()}
+let genMonthSeq=0;
+async function loadBoth(force=false){const token=TOKEN,sid=ST.sid,mm=ST.mon,k=sid+":"+mm,seq=++genMonthSeq,group=ST.genOk===true,cur=()=>token===TOKEN&&sid===ST.sid&&mm===ST.mon&&seq===genMonthSeq&&ST.gtab==='mo';
+ const ops=[['parent_monthly',{p_token:token,p_student_id:sid,p_month:mm},MD,k]];
+ if(group)ops.push(['parent_month_table',{p_token:token,p_month:mm},GT,mm],['parent_month_general',{p_token:token,p_month:mm},GD,mm]);
+ ST.moSaved=null;ST.moErr='';ST.moBusy=true;draw();const saved=[];
+ const result=await Promise.all(ops.map(async([fn,body,store,key])=>{
+  if(!force&&navigator.onLine!==false&&store[key]&&fn==='parent_monthly'&&!ST.moNeedsRefresh)return {store,key,value:store[key]};
+  const c=cget(fn,body);try{return {store,key,value:await rpc0(fn,body,true)}}catch(e){
+   if(e?.code==='other'&&e.status===404){if(fn==='parent_monthly'){try{return {store,key,value:await monthFromWeeks(mm,sid)}}catch(e2){e=e2}}else return {store,key,value:{empty:true}}}
+   if(c?.v)saved.push(c);return {store,key,value:c?.v,error:e};
+  }}));
+ if(!cur())return;let err=null;for(const x of result){if(x.value) x.store[x.key]=x.value;else delete x.store[x.key];if(x.error&&!err)err=x.error}
+ ST.moSaved=saved.sort((a,b)=>a.t-b.t)[0]||null;ST.moNeedsRefresh=!!err;ST.moErr=err?fail(err):'';ST.moBusy=false;draw();}
 function drawQa(){const M=$("#main");ST.qOpen=true;M.innerHTML='<div class="qah">📖 آية اليوم وأذكار</div><div class="qc qbig open" id="qc" style="background:'+QBG[Q_KEY()%QBG.length]+'"><div class="qb" id="qbd">'+qBody()+'</div></div>'}
 function drawGen(){const M=$("#main");let h='<div class="chips" role="tablist" style="margin:2px 0 8px">'+(ST.genOk===true?[["wk","أسبوعي"],["mo","شهري"]]:[["mo","شهري"]]).map(t=>'<button class="chip'+(ST.gtab==t[0]?" on":"")+'" role="tab" aria-selected="'+(ST.gtab==t[0])+'" data-a="gt" data-t="'+t[0]+'">'+t[1]+'</button>').join("")+'</div>';
  if(ST.gtab=="wk"&&ST.genOk===true){drawGenW(M,h);return}
  h+=monNav();
  if(ST.moBusy){M.innerHTML=h+'<div class="ctr mu">جاري التحميل...</div>';return}
- if(ST.moErr){M.innerHTML=h+'<div class="err">'+esc(ST.moErr)+'</div>';return}
- h+=moHtml();if(ST.genOk!==true){M.innerHTML=h;return}
- const G=GD[ST.mon],TB=(GT[ST.mon]&&GT[ST.mon].rows)||[];if(TB.length){h+=grTable(TB,ST.mon)}if(!TB.length&&(!G||!G.ok||G.empty)){M.innerHTML=h+'<div class="sc empty"><div class="mu">لا يوجد تقرير عام لهذا الشهر بعد.</div></div>';return}if(!G||!G.ok||G.empty){M.innerHTML=h;return}
+ if(ST.moErr)h+=hqRecover(ST.moErr,"genMonthRetry")+hqSaved(ST.moSaved);
+ if(MD[ST.sid+":"+ST.mon])h+=moHtml();if(ST.genOk!==true){M.innerHTML=h;return}
+ const G=GD[ST.mon],TB=(GT[ST.mon]&&GT[ST.mon].rows)||[];if(TB.length){h+=grTable(TB,ST.mon)}if(ST.moErr&&!TB.length&&(!G||!G.ok||G.empty)){M.innerHTML=h;return}if(!TB.length&&(!G||!G.ok||G.empty)){M.innerHTML=h+'<div class="sc empty"><div class="mu">لا يوجد تقرير عام لهذا الشهر بعد.</div></div>';return}if(!G||!G.ok||G.empty){M.innerHTML=h;return}
  h+='<div class="sc"><div class="nm">تقرير الحلقة · '+mName(ST.mon)+'</div><div class="mu">'+esc(G.halaqa_name||"")+'</div>'+
   st4([[nm(Math.round(G.total_pages||0)),"📖 صفحات الحلقة"],[G.avg_attendance==null?"—":nm(Math.round(G.avg_attendance))+"٪","✅ متوسط الحضور"],[G.juz_completed==null?"—":nm(G.juz_completed),"🎓 أجزاء مكتملة"],[nm(G.students||0),"👥 الطلاب"]])+'</div>';
  const hf=(G.honor&&G.honor.hifz)||[],cm=(G.honor&&G.honor.commit)||[],col=["var(--m1)","var(--m2)","var(--m3)","var(--line)","var(--line)"];
@@ -1187,30 +1225,45 @@ function drawGen(){const M=$("#main");let h='<div class="chips" role="tablist" s
  if(G.level=="full"&&(G.table||[]).length)h+='<div class="sec">📋 جدول الطلاب (الأسماء الأولى)</div><div class="dl">'+G.table.map(r=>'<div class="hb" style="padding:10px 12px"><b style="flex:1">'+esc(r.n)+'</b><small class="mu">'+esc(pgf(Math.round(r.pages||0)))+' · '+(r.att==null?"—":nm(Math.round(r.att))+"٪ حضور")+'</small></div>').join("")+'</div>';
  h+='<div class="rule">هذا التقرير عام لجميع أولياء الأمور ويعرض الإيجابيات فقط: لا غياب ولا ترتيب لبقية الطلاب ولا ملاحظات.</div>';
  M.innerHTML=h}
+const HFM=new Map();let hfmToken=null;
+function hfmState(){if(hfmToken!==TOKEN){hfmToken=TOKEN;HFM.clear()}const k=ST.sid+':'+curMon();if(!HFM.has(k))HFM.set(k,{phase:'idle',value:null,cache:null});return HFM.get(k)}
+async function hfmLoad(force=false){const f=hfmState(),token=TOKEN,sid=ST.sid,month=curMon(),body={p_token:token,p_student_id:sid,p_month:month};
+ if(f.phase==='loading'||(!force&&f.phase!=='idle'))return;const c=cget('parent_monthly',body);f.phase='loading';if(force)drawFu();
+ try{try{f.value=await rpc0('parent_monthly',body,true)}catch(e){if(e?.code==='other'&&e.status===404)f.value=await monthFromWeeks(month,sid);else throw e}f.phase='ready';f.cache=null}
+ catch(e){f.value=c?.v||f.value;f.cache=c||f.cache;f.phase='error';f.error=fail(e)}
+ if(TOKEN===token&&ST.sid===sid&&ST.tab==='fu'&&ST.view!=='notes')drawFu();}
 function drawFu(){const M=$("#main"),kid=ST.kids.find(k=>k.student_id==ST.sid)||{};
  // Background refresh must not replace a focused composer and close the keyboard.
  const focused=document.activeElement;
  if(focused?.id==='chd'&&M.contains(focused)&&!CHP.blocked&&drawFu.token===TOKEN&&drawFu.sid===ST.sid)return;
  drawFu.token=TOKEN;drawFu.sid=ST.sid;
  let h='<button type="button" class="hq-chat-link" data-a="chatJump" aria-controls="chp">✉️ محادثة المحفّظ <span class="hq-arrow" aria-hidden="true">‹</span></button>';
- const cm=curMon(),D=MD[ST.sid+":"+cm];
- if(!D&&!ST.fuBusy&&!ST.fuTried){ST.fuTried=1;ST.fuBusy=true;getMonth(ST.sid,cm).catch(()=>{}).then(()=>{ST.fuBusy=false;ST.fuTried=0;if(ST.tab=="fu")draw()})}
+ const cm=curMon(),fm=hfmState();if(fm.phase==='idle')void hfmLoad();const D=fm.value;
  h+='<div class="sc"><div class="nm">'+esc(kid.first_name||"")+'</div><div class="mu">مستوى الطالب · '+mName(cm)+'</div>';
- if(ST.fuBusy||!D)h+='<div class="mu" style="margin-top:8px">'+(ST.fuBusy?"جاري التحميل...":"لا توجد بيانات كافية لهذا الشهر بعد.")+'</div>';
- else if(!moStats(D).has)h+='<div class="mu" style="margin-top:8px">لا توجد تقارير منشورة لهذا الشهر بعد.</div>';
- else{const S=moStats(D),L=levels(S);
+ if(fm.phase==='error')h+=hqRecover(fm.error,'followRetry')+hqSaved(fm.cache);
+ if(!D&&fm.phase==='loading')h+='<div class="mu" role="status">جارٍ تحميل مستوى الطالب…</div>';
+ else if(D&&!moStats(D).has)h+='<div class="mu" style="margin-top:8px">لا توجد تقارير منشورة لهذا الشهر بعد.</div>';
+ else if(D){const S=moStats(D),L=levels(S);
   const row=(ic,t,v,why)=>'<div class="itm"><span class="ii">'+ic+'</span><div class="ib"><b>'+t+'</b><small>'+why+'</small></div><span class="tag'+(v[1]?" "+v[1]:"")+'">'+v[0]+'</span></div>';
   h+=row("📖","الحفظ",L.mem,S.pct==null?"لا توجد خطة محددة لهذا الشهر":(S.pct>100?esc(ovS(S.g,S.a,1)):(S.pct>=100?"حقق خطة الشهر وزاد (":"أنجز "+nm(S.pct)+"٪ من خطة الشهر (")+nm(S.a)+" من "+esc(pgf(S.g))+")"))+
    (D.show_review===true?row("🔁","المراجعة",L.rev,S.rp>0?"راجع "+esc(pgf(S.rp))+" مقابل حفظ "+esc(pgf(S.hp)):"لم تُسجَّل مراجعة هذا الشهر"):"")+
    row("📅","الانتظام",L.reg,S.att==null?"لا توجد أيام مسجلة":"حضر "+nm(S.pr)+" يوم ("+nm(S.att)+"٪ من أيام التسميع)")}
  h+='</div>';const AL=ST.alOk!==false;if(AL)h+='<div class="sec">💬 رسائل المعلم لك</div>';
  const it=((ST.al&&ST.al.items)||[]).filter(x=>x.student_id==ST.sid);
- if(AL){if(!it.length)h+='<div class="sc mu" style="text-align:center">لا توجد رسائل متابعة. ما شاء الله.</div>';
+ if(AL){if(hqAlerts.error)h+=hqRecover(hqAlerts.error,'alertsRetry')+hqSaved(hqAlerts.cache);
+ if(!it.length&&!hqAlerts.error)h+=hqAlerts.busy||!ST.al?'<div class="sc mu" role="status">جارٍ تحميل رسائل المعلم…</div>':'<div class="sc mu" style="text-align:center">لا توجد رسائل متابعة.</div>';
  else it.forEach(x=>{h+='<div class="sc"><div class="nm">🔔 '+esc(x.first_name||kid.first_name||"")+'</div><div class="mu">'+esc(ago(x.sent_at))+'</div><div class="note">'+esc(x.text)+'</div></div>'})}
  h+=chatH();h+=postsH();M.innerHTML=h;chInit()}
 
 /* ===== CHAT with the teacher (parent side, preview, 2026-11-30). Uses ONLY the new parent_chat_* functions. ===== */
-const CHP={items:[],loaded:false,busy:false,draft:"",sending:false,blocked:false,teacher:"",err:"",timer:0,n:0};
+const CHP={items:[],loaded:false,busy:false,blocked:false,teacher:"",err:"",timer:0,n:0};
+const HCD={token:null,key:null,drafts:new Map(),ready:null};
+function hcdState(){const token=TOKEN;if(HCD.token===token)return HCD;HCD.token=token;HCD.key=null;HCD.drafts=new Map();
+ HCD.ready=hqLocalKey('hq_chat_draft:',token).then(k=>{if(!k||HCD.token!==token)return;HCD.key=k;try{const saved=JSON.parse(sessionStorage.getItem(k)||'[]');if(Array.isArray(saved))for(const row of saved.slice(-20)){if(Array.isArray(row)&&typeof row[0]==='string'&&typeof row[1]==='string'&&!HCD.drafts.has(row[0]))HCD.drafts.set(row[0],row[1].slice(0,2000))}}catch(_){}const e=$('#chd');if(e&&e.dataset.sid===String(ST.sid)&&!e.value&&document.activeElement!==e)e.value=hcdGet(ST.sid);}).catch(()=>{});return HCD;}
+function hcdGet(sid){return hcdState().drafts.get(String(sid))||''}
+function hcdSet(sid,value){const st=hcdState(),id=String(sid);if(!sid)return;st.drafts.set(id,value.slice(0,2000));
+ const save=()=>{if(st.token===TOKEN&&st.key)try{sessionStorage.setItem(st.key,JSON.stringify([...st.drafts].filter(x=>x[1]).slice(-20)))}catch(_){}};if(st.key)save();else st.ready?.then(save);}
+
 function chWhen(s){const x=new Date(s),t=new Date(),hm=String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0");return x.toDateString()==t.toDateString()?hm:x.getDate()+"/"+(x.getMonth()+1)+" "+hm}
 /* Announcement views and optional thumbs-up. Existing messages and cards remain in their original locations. */
 const AE={meta:new Map(),sig:"",metaAt:0,known:new Set(),shown:new Map(),pending:new Set(),busy:new Set(),inflight:false, retryAt:0, failures:0, metaRun:0};
@@ -1321,25 +1374,23 @@ window.addEventListener('offline',()=>{if(cpReset())chPaint(false)});
 window.addEventListener('pagehide',cpReset);
 
 function chMsgsH(){if(!CHP.loaded)return'<div class="mu" style="text-align:center">'+(CHP.err?esc(CHP.err):"جاري التحميل...")+'</div>';
- if(!CHP.items.length)return'<div class="mu" style="text-align:center">لا توجد رسائل بعد. اكتب رسالتك للمعلم.</div>';
+ if(!CHP.items.length)return'<div class="mu" style="text-align:center">لا توجد رسائل في السجل بعد.</div>';
  return CHP.items.map(m=>'<div class="chb '+(m.from=="parent"?"me":"th")+'"'+(m.id&&!m.pending?' data-mid="'+esc(m.id)+'"':"")+aeTarget(AE.meta.get(String(m.id)))+'>'+(cpCard(m)||esc(m.body).replace(/\n/g,"<br>"))+'<small>'+(m.failed?'⚠️ تعذّر الإرسال':(m.pending?(navigator.onLine===false?'🕓 بالانتظار · بانتظار الإنترنت':'🕓 بالانتظار · جاري الإرسال…'):chWhen(m.created_at)))+'</small>'+(m.failed?'<button type="button" class="lnk" data-a="chRetry" data-cid="'+esc(m.cid||"")+'">إعادة المحاولة</button>':"")+(m.from=="parent"&&!m.pending&&!m.failed?chSeen(m):"")+((m.pending||m.failed)?"":chRxBar(m))+aeMarkup(AE.meta.get(String(m.id)),true)+'</div>').join("")}
-function chatH(){return'<h2 class="sec" id="hq-chat-heading" tabindex="-1">✉️ محادثة مع محفظ الحلقة</h2><div class="sc" id="chp"><div class="chm" id="chm">'+chMsgsH()+'</div>'+
- (CHP.blocked?'<div class="mu" style="text-align:center;margin-top:8px">أوقف المعلم المحادثة مؤقتاً.</div>':'<textarea class="cm" id="chd" maxlength="2000" placeholder="اكتب رسالتك للمعلم..." rows="2" aria-label="رسالة للمعلم">'+esc(CHP.draft)+'</textarea><button class="btn" data-a="chSend" id="chs"'+(CHP.sending?" disabled":"")+' style="width:100%;margin-top:8px">إرسال</button>')+'</div>'}
+function chatH(){const self=ST.kids.find(k=>String(k.student_id)===String(ST.sid)),name=self?.first_name||'الطالب المختار';return '<h2 class="sec" id="hq-chat-heading" tabindex="-1">✉️ محادثة مع محفظ الحلقة</h2><div class="sc" id="chp"><div class="chm" id="chm">'+chMsgsH()+'</div><div id="hq-chat-outbox">'+cqMarkup()+'</div>'+
+ (CHP.blocked?'<div class="mu" style="text-align:center;margin-top:8px">أوقف المعلم المحادثة مؤقتاً.</div>':'<label class="hq-chat-scope" for="chd">بخصوص: <b>'+esc(name)+'</b></label><textarea class="cm" id="chd" data-sid="'+esc(ST.sid||'')+'" maxlength="2000" placeholder="اكتب رسالتك للمعلم..." rows="2" aria-describedby="hq-draft-help">'+esc(hcdGet(ST.sid))+'</textarea><div class="mu" id="hq-draft-help">مسوّدة منفصلة لكل طالب في علامة التبويب هذه.</div><button class="btn" data-a="chSend" id="chs" style="width:100%;margin-top:8px">إرسال</button>')+'</div>'}
 function chPaint(stick){const e=document.getElementById("chm");if(!e)return;const near=e.scrollHeight-e.scrollTop-e.clientHeight<60;e.innerHTML=chMsgsH();if(stick||near)e.scrollTop=e.scrollHeight}
-async function chLoad(quiet){if(CHP.busy||!TOKEN)return;CHP.busy=true;try{const j=await rpc0("parent_chat_list",{p_token:TOKEN,p_after:null,p_limit:60});CHP.err="";CHP.teacher=j.teacher||"";CHP.peer=j.peer_read_at||null;const wb=CHP.blocked;CHP.blocked=!!j.blocked;if(wb!==CHP.blocked&&ST.tab=="fu"&&CHP.loaded){draw();return}const pend=CHP.items.filter(x=>x.pending);CHP.items=(j.items||[]).concat(pend.filter(x=>!(j.items||[]).some(y=>y.body==x.body&&y.from=="parent"&&Math.abs(new Date(y.created_at)-x.t)<120000)));const items=CHP.items;void cpLoad(items).then(changed=>{if(changed&&CHP.items===items)chPaint(false)});void aeLoadChat(items).then(changed=>{if(changed&&CHP.items===items&&ST.tab==="fu"&&ST.view!=="notes")chPaint(false)});const first=!CHP.loaded;CHP.loaded=true;chPaint(first);
-  if(j.unread>0&&document.visibilityState!="hidden"){rpc0("parent_chat_mark_read",{p_token:TOKEN}).catch(()=>{})}}
- catch(e){if(!CHP.loaded){CHP.err=fail(e);chPaint()}}CHP.busy=false}
-function chInit(){clearInterval(CHP.timer);const t=document.getElementById("chd");if(t){t.oninput=()=>{CHP.draft=t.value}}
+async function chLoad(quiet){const token=TOKEN;if(CHP.busy||!token)return;CHP.busy=true;
+ try{const j=await rpc0('parent_chat_list',{p_token:token,p_after:null,p_limit:60});if(token!==TOKEN)return;CHP.err='';CHP.teacher=j.teacher||'';CHP.peer=j.peer_read_at||null;const old=CHP.blocked;CHP.blocked=!!j.blocked;const wasLoaded=CHP.loaded;CHP.items=j.items||[];CHP.loaded=true;
+  if(old!==CHP.blocked&&ST.tab==='fu'&&wasLoaded)draw();else chPaint(!quiet||!wasLoaded);
+  if(CPD.map.size&&CHP.blocked&&cpReset())chPaint(false);void cpLoad(CHP.items).then(changed=>{if(changed&&TOKEN===token)chPaint(false)});
+  const items=CHP.items;void aeLoadChat(items).then(changed=>{if(changed&&TOKEN===token&&CHP.items===items&&ST.tab==='fu'&&ST.view!=='notes')chPaint(false)});
+  if(j.unread>0&&document.visibilityState!=='hidden'&&document.getElementById('chm'))rpc0('parent_chat_mark_read',{p_token:token}).catch(()=>{});
+ }catch(e){if(TOKEN===token&&!CHP.loaded){CHP.err=fail(e);chPaint(false)}}finally{CHP.busy=false;}
+}
+function chInit(){clearInterval(CHP.timer);const t=document.getElementById("chd");if(t){t.oninput=()=>{if(t.dataset.sid===String(ST.sid))hcdSet(t.dataset.sid,t.value)}}
  const e=document.getElementById("chm");if(e&&CHP.loaded)e.scrollTop=e.scrollHeight;chLoad();postsLoad();
  CHP.timer=setInterval(()=>{if(ST.tab!="fu"||ST.view!="rep"||!document.getElementById("chm")||document.visibilityState=="hidden"){clearInterval(CHP.timer);return}chLoad(true)},10000)}
-async function chSend(){const t=document.getElementById("chd"),b=(t?t.value:CHP.draft).trim();if(!b||CHP.sending)return;CHP.sending=true;const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
- CHP.items.push({from:"parent",body:b,pending:true,t:Date.now(),created_at:new Date().toISOString()});CHP.draft="";if(t)t.value="";const s=document.getElementById("chs");if(s)s.disabled=true;chPaint(true);
- try{await rpc0("parent_chat_send",{p_token:TOKEN,p_body:b,p_student_id:ST.sid||null,p_client_id:cid});CHP.sending=false;CHP.items=CHP.items.filter(x=>!x.pending);await chLoad(true)}
- catch(e){CHP.sending=false;CHP.items=CHP.items.filter(x=>!x.pending);CHP.draft=b;if(t)t.value=b;chPaint();toast(e&&e.code=="net"?"تعذّر الإرسال: لا يوجد اتصال":"تعذّر إرسال الرسالة، حاول مرة أخرى")}
- const s2=document.getElementById("chs");if(s2)s2.disabled=false}
-document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a=chSend]");if(b){ev.preventDefault();chSend()}});
-document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-a=chRetry]");if(!b)return;const cid=b.dataset.cid;cqSet(cqGet().map(x=>x.cid===cid?Object.assign({},x,{failed:false}):x));CHP.items=CHP.items.map(x=>x.cid===cid?Object.assign({},x,{failed:false,pending:true}):x);chPaint(true);cqFlush()});
-
+document.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-a="chSend"]');if(b){ev.preventDefault();chSend()}});
 /* ===== تلاوة (parent, test 2026-12-08): per-student private thread with the teacher: text, voice, teacher rating cards. Uses ONLY parent_tilawa_* functions. No caching of audio. ===== */
 const TL={items:[],sid:null,loaded:false,err:"",draft:"",rec:null,blob:null,url:"",dur:0,t0:0,tick:0,sending:false,au:{},play:null,aud:null,sum:null,timer:0,sig:""};
 function TLU(){return TL.sum?TL.sum.reduce((a,x)=>a+(+x.unread||0),0):0}
@@ -1466,9 +1517,10 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
  else if(a=="mimg")moDownload("img");else if(a=="mpdf")moDownload("pdf");else if(a=="grxl")grXl();else if(a=="grpdf")grPdf();else if(a=="grimg")grImg();else if(a=="gt"){ST.gtab=b.dataset.t;ST.moErr="";if(ST.gtab=="wk"){ST.gwk=ST.gwk||curWeek();loadGenW()}else loadBoth()}else if(a=="gwprev"){ST.gwk=shift(ST.gwk,-7);ST.moErr="";loadGenW()}else if(a=="gwnext"){if(ST.gwk<curWeek()){ST.gwk=shift(ST.gwk,7);ST.moErr="";loadGenW()}}else if(a=="gwxl")gwXl();else if(a=="gwpdf")gwPdf();else if(a=="gwimg")gwImg()},true);
 document.addEventListener("click",async ev=>{
  const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
- if(a=="bell"){ST.view="notes";ST.unseen=0;draw();window.scrollTo(0,0)}
+ if(a=="bell"){ST.view="notes";draw();if(!HN.loaded||HN.phase!=='ready'||Date.now()-HN.at>=60000)loadNotes();window.scrollTo(0,0)}
+ else if(a=="notesRetry"){loadNotes()}
  else if(a=="back"){ST.view="rep";draw()}
- else if(a=="note"){const sid=b.dataset.sid,w=b.dataset.w,kd=b.dataset.k;if(sid&&ST.kids.some(k=>k.student_id==sid))ST.sid=sid;ST.view="rep";
+ else if(a=="note"){if(b.dataset.noteId)hnOpened(b.dataset.noteId);const sid=b.dataset.sid,w=b.dataset.w,kd=b.dataset.k;if(sid&&ST.kids.some(k=>k.student_id==sid))ST.sid=sid;ST.view="rep";
   if(kd=="monthly_report"&&w){ST.tab="gen";ST.gtab="mo";ST.mon=String(w).slice(0,7);ST.moErr="";loadBoth()}
   else if(kd=="week_table"){ST.tab="gen";ST.gtab="wk";ST.gwk=w?String(w).slice(0,10):curWeek();ST.mon=ST.mon||curMon();ST.moErr="";loadGenW()}
   else if(kd=="chat"){ST.tab="fu";ST.mon=ST.mon||curMon();if(!ST.al)loadAl();draw();setTimeout(()=>{const c=document.getElementById("chp");c&&c.scrollIntoView({block:"center"})},400)}
@@ -1476,6 +1528,10 @@ document.addEventListener("click",async ev=>{
   else if(kd=="follow_alert"){ST.tab="fu";ST.mon=ST.mon||curMon();if(!ST.al)loadAl();draw()}
   else{ST.tab="wk";if(w)ST.week=w;load()}
   window.scrollTo(0,0)}
+ else if(a=="genWeekRetry"){loadGenW(true)}
+ else if(a=="genMonthRetry"){loadBoth(true)}
+ else if(a=="followRetry"){hfmLoad(true)}
+ else if(a=="alertsRetry"){loadAl(true)}
  else if(a=="enable"){enablePush()}
  else if(a=="pdis"){try{localStorage.setItem("hq_pd","1")}catch(e){}draw()}
  else if(a=="qtg"){ST.qOpen=!ST.qOpen;const c=document.getElementById("qc");if(c){if(ST.qOpen){qFill();requestAnimationFrame(()=>c.classList.add("open"))}else c.classList.remove("open")}}
@@ -1596,19 +1652,33 @@ tlPlay=async function(id){if(TL.play==id&&TL.aud){TL.aud.pause();return}
 const _postsLoad=postsLoad;
 postsLoad=async function(){if(!PST.loaded&&!PST.items.length){const c=await IDB.get("pst:"+th());if(c&&c.items&&!PST.items.length){PST.items=c.items;PST.sig=c.items.map(x=>x.id).join();PST.loaded=true;if(ST.tab=="fu"&&ST.view!="notes"&&document.getElementById("chm"))pstPaint()}}
  const was=PST.sig;await _postsLoad();if(PST.loaded&&PST.items.length&&PST.sig!==was||(PST.loaded&&!(await IDB.get("pst:"+th()))))IDB.set("pst:"+th(),{t:Date.now(),items:PST.items})};
-/* chat: queue text offline, send when online */
-function cqK(){return"hq_cq:"+th()}
-function cqGet(){try{return JSON.parse(localStorage.getItem(cqK())||"[]")}catch(e){return[]}}
-function cqSet(a){try{if(a.length)localStorage.setItem(cqK(),JSON.stringify(a));else localStorage.removeItem(cqK())}catch(e){}}
-chSend=async function(){const t=document.getElementById("chd"),b=(t?t.value:CHP.draft).trim();if(!b)return;const cid="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
- const q=cqGet();q.push({b,cid,sid:ST.sid||null,t:Date.now()});cqSet(q);CHP.items.push({from:"parent",body:b,pending:true,t:Date.now(),created_at:new Date().toISOString(),cid});CHP.draft="";if(t)t.value="";chPaint(true);cqFlush()};
-let CQB=false;
-async function cqFlush(){if(CQB||!TOKEN||navigator.onLine===false)return;CQB=true;let sent=0;
- try{for(const it of cqGet()){if(it.failed)continue;try{await rpc0("parent_chat_send",{p_token:TOKEN,p_body:it.b,p_student_id:it.sid,p_client_id:it.cid});sent++;cqSet(cqGet().filter(x=>x.cid!==it.cid));CHP.items=CHP.items.filter(x=>!(x.pending&&x.cid===it.cid))}catch(e){if(e&&e.code=="net")break;if(e&&["bad_token","revoked","expired"].includes(e.code))break;cqSet(cqGet().map(x=>x.cid===it.cid?Object.assign({},x,{failed:true}):x));CHP.items=CHP.items.map(x=>(x.pending&&x.cid===it.cid)?Object.assign({},x,{failed:true}):x)}}}
- finally{CQB=false}
- if(ST.tab=="fu"){if(sent)chLoad(true).then(()=>chPaint(true));else chPaint(true)}}
-const _chInit=chInit;
-chInit=function(){const q=cqGet();q.forEach(x=>{if(!CHP.items.some(y=>y.cid===x.cid))CHP.items.push({from:"parent",body:x.b,pending:true,failed:!!x.failed,t:x.t,created_at:new Date(x.t).toISOString(),cid:x.cid})});_chInit();cqFlush()};
+/* Chat outbox: it remains visible even while the history is loading or unavailable. */
+function cqK(){return 'hq_cq:'+th()}
+function cqRead(key=cqK()){try{const q=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(q)?q.filter(x=>x&&typeof x.b==='string'&&typeof x.cid==='string').slice(0,80):[]}catch(_){return []}}
+function cqWrite(q,key=cqK()){try{if(q.length)localStorage.setItem(key,JSON.stringify(q));else localStorage.removeItem(key);return true}catch(_){return false}}
+let CQB=null;
+function cqMarkup(){const q=cqRead();if(!q.length)return '';return '<section class="hq-chat-queue" aria-label="الرسائل في الانتظار"><b>الرسائل في الانتظار</b>'+q.map(x=>{const busy=CQB?.cid===x.cid,failed=x.failed===true,retry=x.attempted&&!failed;
+ const n=ST.kids.find(k=>String(k.student_id)===String(x.sid));const state=busy?'جارٍ الإرسال…':failed?'تعذّر الإرسال':retry?'بانتظار تأكيد الإرسال':'بانتظار الإرسال';
+ return '<div class="hq-chat-queued"><div><b>'+esc(state)+'</b>'+(n?' · '+esc(n.first_name||''):'')+'</div><p>'+esc(x.b)+'</p>'+(failed?'<button class="btn s" data-hq-queue="retry" data-cid="'+esc(x.cid)+'">إعادة المحاولة</button>':'')+(!busy&&!x.attempted?'<button class="btn s" data-hq-queue="cancel" data-cid="'+esc(x.cid)+'">إلغاء الإرسال</button>':'')+'</div>'}).join('')+'</section>'}
+function cqPaint(){const e=$('#hq-chat-outbox');if(e)e.innerHTML=cqMarkup()}
+function chSend(){const t=$('#chd'),sid=ST.sid,token=TOKEN;if(!t||!token||!sid||t.dataset.sid!==String(sid)||CHP.blocked||!ST.kids.some(k=>String(k.student_id)===String(sid)))return;
+ const b=t.value.trim();if(!b)return;const q=cqRead();if(q.length>=80){toast('قائمة الانتظار ممتلئة. اتصل بالإنترنت قبل إضافة رسالة جديدة.');return}
+ const cid='c'+(crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2));
+ if(!cqWrite([...q,{b,cid,sid,t:Date.now()}])){toast('تعذّر حفظ الرسالة. بقي النص في المسوّدة.');return}
+ hcdSet(sid,'');t.value='';cqPaint();void cqFlush();}
+async function cqFlush(){const token=TOKEN,key=cqK();if(CQB||!token||navigator.onLine===false||CHP.blocked||!cqRead(key).some(x=>!x.failed))return;const op={token,cid:null};CQB=op;let sent=false;
+ try{for(const entry of cqRead(key)){if(TOKEN!==token||navigator.onLine===false||CHP.blocked)break;
+  const q=cqRead(key),it=q.find(x=>x.cid===entry.cid);if(!it||it.failed)continue;
+  if(!cqWrite(q.map(x=>x.cid===it.cid?{...x,attempted:true}:x),key))break;op.cid=it.cid;cqPaint();
+  try{await rpc0('parent_chat_send',{p_token:token,p_body:it.b,p_student_id:it.sid,p_client_id:it.cid});sent=true;cqWrite(cqRead(key).filter(x=>x.cid!==it.cid),key)}
+  catch(e){if(e?.code==='net'||['bad_token','revoked','expired'].includes(e?.code))break;cqWrite(cqRead(key).map(x=>x.cid===it.cid?{...x,failed:true}:x),key)}
+  finally{op.cid=null;if(TOKEN===token)cqPaint();}
+ }}finally{if(CQB===op)CQB=null}
+ if(TOKEN===token){cqPaint();if(sent&&ST.tab==='fu')await chLoad(false)}}
+document.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-hq-queue]');if(!b)return;const q=cqRead(),it=q.find(x=>x.cid===b.dataset.cid);if(!it||CQB?.cid===it.cid)return;
+ if(b.dataset.hqQueue==='cancel'&&!it.attempted){if(cqWrite(q.filter(x=>x.cid!==it.cid)))cqPaint()}
+ else if(b.dataset.hqQueue==='retry'&&it.failed){if(cqWrite(q.map(x=>x.cid===it.cid?{...x,failed:false}:x))){cqPaint();void cqFlush()}}});
+const _chInit=chInit;chInit=function(){_chInit();void cqFlush()};
 addEventListener("online",()=>{tlFlush();cqFlush();if(ST.tab=="tl")tlPaint()});addEventListener("offline",()=>{if(ST.tab=="tl")tlPaint()});
 setInterval(()=>{tlFlush();cqFlush()},15000);
 
