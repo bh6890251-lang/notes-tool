@@ -392,7 +392,7 @@ const DAY=["الأحد","الاثنين","الثلاثاء","الأربعاء","
 const DAYS=["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
 let TOKEN=(()=>{const q=/(?:^\?|&)k=([^&]+)/.exec(location.search);if(q){try{history.replaceState(null,"",location.pathname+"#k="+encodeURIComponent(decodeURIComponent(q[1]).trim()))}catch(e){}}
  const m=/(?:^#|&)k=([^&]+)/.exec(location.hash);let t=m?decodeURIComponent(m[1]).trim():"";if(!t){try{t=localStorage.getItem("hq_tok")||""}catch(e){}}return t})();
-let ST={parent:"",kids:[],sid:null,week:null,reps:[],busy:false,err:"",view:"rep",notes:[],newIds:{},unseen:0,honor:null,weeks:[],push:"",canInstall:false,open:{}};
+let ST={parent:"",kids:[],sid:null,week:null,reps:[],busy:false,err:"",view:"rep",notes:[],newIds:{},unseen:0,honor:null,weekReady:null,weekError:null,weeks:[],push:"",canInstall:false,open:{}};
 function pd(s){const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)}
 function fd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dl(s){const d=pd(s);return nm(d.getDate())+" "+MON[d.getMonth()]}
@@ -576,23 +576,26 @@ function codeScreen(msg){
  setTimeout(()=>{try{inp.focus()}catch(e){}},50)}
 function navTo(kd,ws,sid){try{if(!ST.kids.length)return;let w=ws||"";if(kd=="daily_report"&&w)w=fd(satOf(pd(w)));if(kd=="monthly_report"&&w)w=String(w).slice(0,7)+"-01";const b=document.createElement("button");b.dataset.a="note";b.dataset.k=kd||"";b.dataset.w=w;if(sid)b.dataset.sid=sid;document.body.appendChild(b);b.click();b.remove()}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data;if(d&&d.t=="nav")navTo(d.kind,d.ws,d.sid)});
+let parentInitSerial=0;
 async function init(){
- const brandToken=TOKEN;
+ const brandToken=TOKEN,initId=++parentInitSerial,valid=()=>TOKEN===brandToken&&initId===parentInitSerial;
  if(!TOKEN||TOKEN.length<16){if(!CSHOW)codeScreen("");return}
  try{const o=localStorage.getItem("hq_tok");if(o&&o!==TOKEN)cpurge()}catch(e){}
- try{const c1=cget("parent_login",{}),c2=c1&&cget("parent_weekly",{p_week_start:curWeek()});if(c1&&c1.v&&(c1.v.children||[]).length&&c2){ST.parent=c1.v.parent;ST.kids=c1.v.children;ST.sid=ST.kids[0].student_id;ST.week=curWeek();ST.reps=c2.v.reports||[];ST.err="";ST.busy=false;hnSet();showApp();draw()}}catch(e){}
+ try{const c1=!ST.kids.length&&cget("parent_login",{}),w=curWeek(),c2=c1&&cget("parent_weekly",{p_week_start:w});
+  if(c1&&c1.v&&(c1.v.children||[]).length&&c2?.v){ST.parent=c1.v.parent;ST.kids=c1.v.children;ST.sid=ST.kids[0].student_id;ST.week=w;weekShow(weekContext(),weekReports(c2.v,w),cget("parent_honor",{p_week_start:w})?.v?.honor||null);ST.err="";ST.busy=false;hnSet();showApp();draw()}
+ }catch(e){}
  try{rpc("parent_weekly",{p_token:TOKEN,p_week_start:curWeek()}).catch(()=>{});rpc("parent_weeks",{p_token:TOKEN}).catch(()=>{});
-  const j=await rpc("parent_login",{p_token:TOKEN});
+  const j=await rpc("parent_login",{p_token:brandToken});if(!valid())return;
   try{localStorage.setItem("hq_tok",TOKEN)}catch(e){}
   ST.parent=j.parent;ST.kids=j.children||[];
   hnSet();showApp();
   swReg();
   if(!ST.kids.length){$("#main").innerHTML='<div class="card">لا يوجد أبناء مرتبطون بهذا الرابط بعد. تواصل مع معلم الحلقة.</div>';return}
-  ST.sid=ST.kids[0].student_id;ST.week=curWeek();hcParentBrandAuth(brandToken);loadWeeks();
+  if(!ST.kids.some(k=>k.student_id==ST.sid))ST.sid=ST.kids[0].student_id;ST.week=ST.week||curWeek();hcParentBrandAuth(brandToken);loadWeeks();
   try{const q=/[?&]n=([^&#]+)/.exec(location.search);if(q){const p=decodeURIComponent(q[1]).split("|");history.replaceState(null,"",location.pathname+location.hash);setTimeout(()=>navTo(p[0],p[1],p[2]),300)}}catch(e){}
   setTimeout(()=>{obFlush();loadAl();probeGen();loadNotes();pushSync().then(()=>{if(ST.view=="rep")draw()})},1500);
-  await load();setTimeout(warm,2500)}
- catch(e){showErr(fail(e),e.code=="net"||e.code=="other"?init:null);if(["bad_token","revoked","expired"].includes(e.code))codeScreen(fail(e))}}
+  await load();if(valid())setTimeout(warm,2500)}
+ catch(e){if(!valid())return;showErr(fail(e),e.code=="net"||e.code=="other"?init:null);if(["bad_token","revoked","expired"].includes(e.code))codeScreen(fail(e))}}
 /* warm cache: after a normal online open, quietly save the recent weeks, months and alerts so the tabs also open offline */
 async function warm(){
  if(navigator.onLine===false||!TOKEN||!ST.kids.length)return;
@@ -604,22 +607,37 @@ async function warm(){
  J.push(()=>rpc0("parent_chat_list",{p_token:TOKEN,p_after:null,p_limit:60}));
  if(!nf("parent_alerts"))J.push(()=>rpc("parent_alerts",{p_token:TOKEN}));
  for(const j of J){if(navigator.onLine===false)break;try{await j()}catch(e){if(e&&e.code=="net")break}await new Promise(r=>setTimeout(r,250))}}
-async function loadWeeks(){try{const j=await rpc("parent_weeks",{p_token:TOKEN});ST.weeks=(j.weeks||[]).map(String);if(ST.kids.length)draw()}catch(e){}}
+async function loadWeeks(){const token=TOKEN;try{const j=await rpc("parent_weeks",{p_token:token});if(token!==TOKEN)return;ST.weeks=(j.weeks||[]).map(String);if(ST.kids.length)draw()}catch(e){}}
 function wlist(){const s={};(ST.weeks||[]).forEach(w=>s[w]=1);s[curWeek()]=1;s[ST.week]=1;return Object.keys(s).sort()}
 function prevW(){const l=wlist().filter(w=>w<ST.week);return l.length?l[l.length-1]:null}
 function nextW(){const l=wlist().filter(w=>w>ST.week);return l.length?l[0]:null}
+// A displayed weekly snapshot and its requests are bound to the same parent, child and selected week.
+let weekLoadSerial=0;
+function weekContext(){return {token:TOKEN,sid:ST.sid,week:ST.week}}
+function weekCurrent(c){return !!c&&c.token===TOKEN&&c.sid===ST.sid&&c.week===ST.week}
+function weekReports(j,w){return (Array.isArray(j?.reports)?j.reports:[]).filter(r=>r&&(!r.week_start||String(r.week_start).slice(0,10)===w))}
+function weekShow(c,reps,honor){ST.reps=reps;ST.honor=honor;ST.weekReady=c;autoOpen()}
 async function load(){
- ST.busy=true;draw();
- try{const j=await rpc("parent_weekly",{p_token:TOKEN,p_week_start:ST.week});
-  ST.reps=(j.reports||[]);ST.err="";
-  const r=ST.reps.find(x=>x.student_id==ST.sid);
-  ST.honor=null;
-  await Promise.all([r?loadMine():0,rpc("parent_honor",{p_token:TOKEN,p_week_start:ST.week}).then(h=>{ST.honor=h.honor||null}).catch(()=>{})]);
-  try{rpc("parent_next_plan",{p_token:TOKEN}).then(x=>{NXP=(x&&x.rows)||[];draw()}).catch(()=>{})}catch(e){}
- ST.busy=false;autoOpen();
-  if(r)rpc("parent_record_view",{p_token:TOKEN,p_student_id:ST.sid,p_week_start:ST.week}).catch(()=>{})}
- catch(e){ST.busy=false;ST.reps=[];ST.err=fail(e)}
- draw()}
+ const c=weekContext(),seq=++weekLoadSerial,current=()=>weekCurrent(c)&&seq===weekLoadSerial;
+ if(!c.week||!c.sid)return;
+ const body={p_token:c.token,p_week_start:c.week};
+ ST.busy=true;ST.err="";ST.weekError=null;
+ if(!weekCurrent(ST.weekReady)){
+  ST.reps=[];ST.honor=null;ST.weekReady=null;ST.open={};
+  const cache=cget("parent_weekly",body);
+  if(cache?.v)weekShow(c,weekReports(cache.v,c.week),cget("parent_honor",body)?.v?.honor||null);
+ }
+ draw();
+ try{
+  const honor=Promise.resolve(rpc("parent_honor",body)).catch(()=>null);
+  const j=await rpc("parent_weekly",body);if(!current())return;
+  const reps=weekReports(j,c.week),r=reps.find(x=>x.student_id==c.sid);
+  const [h]=await Promise.all([honor,r?loadMine(c,current):null]);if(!current())return;
+  weekShow(c,reps,h?.honor||null);ST.busy=false;draw();
+  if(r)rpc("parent_record_view",{...body,p_student_id:c.sid}).catch(()=>{});
+  rpc("parent_next_plan",{p_token:c.token}).then(x=>{if(current()){NXP=x?.rows||[];draw()}}).catch(()=>{});
+ }catch(e){if(!current())return;ST.busy=false;ST.reps=[];ST.honor=null;ST.weekReady=null;ST.open={};ST.err=fail(e);ST.weekError=c;draw()}
+}
 /* own reactions and comments come from the server (parent_mine), cached in memory */
 let MINE={};
 /* ---------- offline outbox: reactions/comments saved on the phone, sent when online ---------- */
@@ -636,9 +654,12 @@ async function obFlush(){if(OBBUSY||navigator.onLine===false||!TOKEN)return;OBBU
   obSet(obGet().filter(x=>x.id!==it.id))}}
  finally{OBBUSY=false}
  if(sent){toast("وصلت "+nm(sent)+" رسالة محفوظة للمعلم");if(ST.kids.length)loadMine().then(draw)}}
-function mk(){return ST.sid+":"+ST.week}
+function mk(c=weekContext()){return JSON.stringify([c.token,c.sid,c.week])}
 function mineList(){return MINE[mk()]||[]}
-async function loadMine(){const k=mk();try{const j=await rpc("parent_mine",{p_token:TOKEN,p_student_id:ST.sid,p_week_start:ST.week});MINE[k]=(j.items||[]).concat(obGet().filter(x=>x.sid==ST.sid&&x.week==ST.week).map(x=>({kind:x.kind,day_date:x.day,comment:x.comment||null,pending:1})))}catch(e){MINE[k]=MINE[k]||[]}}
+function mineItems(j,c){return (j?.items||[]).concat(obGet().filter(x=>x.sid==c.sid&&x.week==c.week).map(x=>({kind:x.kind,day_date:x.day,comment:x.comment||null,pending:1})))}
+async function loadMine(c=weekContext(),current=()=>weekCurrent(c)){
+ try{const j=await rpc("parent_mine",{p_token:c.token,p_student_id:c.sid,p_week_start:c.week});if(current())MINE[mk(c)]=mineItems(j,c)}catch(e){}
+}
 function dk(day){return day||null}
 function hasHeart(day){return mineList().some(x=>x.kind=="mashallah"&&(x.day_date||null)==dk(day))}
 function myComments(day){return mineList().filter(x=>x.kind=="comment"&&(x.day_date||null)==dk(day))}
@@ -706,8 +727,9 @@ function draw(){
  const kid=ST.kids.find(k=>k.student_id==ST.sid)||{};
  const we=shift(ST.week,5),pw=prevW(),nw=nextW();
  h+='<div class="nav"><button class="btn s" data-a="prev"'+(pw?"":" disabled")+' aria-label="الأسبوع السابق">السابق ›</button><div class="mid">'+(ST.week==curWeek()?"هذا الأسبوع":ST.week==lastWeek()?"الأسبوع الماضي":"أسبوع")+'<small>'+dl(ST.week)+" – "+dl(we)+'</small></div><button class="btn s" data-a="next"'+(nw?"":" disabled")+' aria-label="الأسبوع التالي">‹ التالي</button></div>';
- if(ST.busy){M.innerHTML=h+QC+'<div class="ctr mu" id="ldm">جاري التحميل...</div>';clearTimeout(draw.lt);draw.lt=setTimeout(()=>{const e=document.getElementById("ldm");if(e&&ST.busy)e.textContent="الاتصال بالإنترنت بطيء حالياً، انتظر قليلاً أو تأكد من الشبكة. لن يضيع شيء."},8000);return}
- if(ST.err){M.innerHTML=h+'<div class="err">'+esc(ST.err)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>'+QC;return}
+ clearTimeout(draw.lt);
+ if(ST.err&&weekCurrent(ST.weekError)){M.innerHTML=h+'<div class="err">'+esc(ST.err)+'</div><div class="ctr"><button class="btn" data-a="retry">إعادة المحاولة</button></div>'+QC;return}
+ if(!weekCurrent(ST.weekReady)){const c=weekContext();M.innerHTML=h+QC+'<div class="ctr mu" id="ldm" role="status" aria-live="polite">جاري تحميل بيانات هذا الأسبوع...</div>';draw.lt=setTimeout(()=>{const e=document.getElementById("ldm");if(e&&weekCurrent(c)&&!weekCurrent(ST.weekReady))e.textContent="الاتصال بطيء. بيانات هذا الأسبوع لم تصل بعد."},8000);return}
  const r=(ST.reps||[]).find(x=>x.student_id==ST.sid);
  if(!r){M.innerHTML=h+'<div class="sc empty"><div class="nm">'+esc(kid.first_name||"")+'</div><div class="mu">لا يوجد تقرير منشور لهذا الأسبوع بعد.'+(pw?' يمكنك الرجوع لأسبوع سابق بزر «السابق».':"")+'</div></div>'+QC+top3Card();return}
  h+='<div class="sc"><div class="nm">'+esc(r.first_name)+'</div><div class="mu">'+esc([r.center_name,r.halaqa_name].filter(Boolean).join(" · "))+'</div>';
@@ -1186,7 +1208,7 @@ async function moDownload(kind){const D=MD[ST.sid+":"+ST.mon],kid=ST.kids.find(k
   toast("جاري التنزيل...")}catch(e){toast("تعذّر إنشاء الملف")}
  ST.dlb=false;draw()}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
- if(a=="tab"){ST.tab=b.dataset.t;if(ST.tab=="wk"){draw();load()}else{ST.mon=ST.mon||curMon();ST.moErr="";if(ST.tab=="gen"){ST.gtab=ST.genOk===true?"wk":"mo";if(ST.gtab=="wk"){ST.gwk=ST.gwk||curWeek();loadGenW()}else loadBoth()}else if(ST.tab=="qa"||ST.tab=="tl")draw();else{if(!ST.al)loadAl();draw()}}window.scrollTo(0,0)}
+ if(a=="tab"){ST.tab=b.dataset.t;if(ST.tab=="wk"){load()}else{ST.mon=ST.mon||curMon();ST.moErr="";if(ST.tab=="gen"){ST.gtab=ST.genOk===true?"wk":"mo";if(ST.gtab=="wk"){ST.gwk=ST.gwk||curWeek();loadGenW()}else loadBoth()}else if(ST.tab=="qa"||ST.tab=="tl")draw();else{if(!ST.al)loadAl();draw()}}window.scrollTo(0,0)}
  else if(a=="mprev"){ST.mon=mShift(ST.mon,-1);loadBoth()}
  else if(a=="mnext"){if(ST.mon<curMon()){ST.mon=mShift(ST.mon,1);loadBoth()}}
  else if(a=="mimg")moDownload("img");else if(a=="mpdf")moDownload("pdf");else if(a=="grxl")grXl();else if(a=="grpdf")grPdf();else if(a=="grimg")grImg();else if(a=="gt"){ST.gtab=b.dataset.t;ST.moErr="";if(ST.gtab=="wk"){ST.gwk=ST.gwk||curWeek();loadGenW()}else loadBoth()}else if(a=="gwprev"){ST.gwk=shift(ST.gwk,-7);ST.moErr="";loadGenW()}else if(a=="gwnext"){if(ST.gwk<curWeek()){ST.gwk=shift(ST.gwk,7);ST.moErr="";loadGenW()}}else if(a=="gwxl")gwXl();else if(a=="gwpdf")gwPdf();else if(a=="gwimg")gwImg()},true);
@@ -1210,7 +1232,7 @@ document.addEventListener("click",async ev=>{
  else if(a=="adc"){const i=+b.dataset.i,a2=HM_A[i];ST.cnt=ST.cnt||{};let c=ST.cnt[i]||0;if(c<a2[1]){c++;ST.cnt[i]=c;b.textContent=c>=a2[1]?"تم ✓":"اضغط للعدّ · "+c+" / "+a2[1];if(c>=a2[1])b.className="dn"}}
  else if(a=="ibx"){try{localStorage.setItem("hq_ib",String(Date.now()))}catch(x){}const e=document.getElementById("apb");if(e)e.classList.add("hid")}
  else if(a=="install"){if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;ST.canInstall=false;draw()}}
- else if(a=="kid"){ST.sid=b.dataset.id;draw();load();if(ST.tab=="gen"&&ST.gtab=="mo")loadBoth();window.scrollTo(0,0)}
+ else if(a=="kid"){ST.sid=b.dataset.id;load();if(ST.tab=="gen"&&ST.gtab=="mo")loadBoth();window.scrollTo(0,0)}
  else if(a=="prev"){const w=prevW();if(w){ST.week=w;load()}}
  else if(a=="next"){const w=nextW();if(w){ST.week=w;load()}}
  else if(a=="retry"){load()}
