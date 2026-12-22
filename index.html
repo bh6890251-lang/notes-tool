@@ -1039,7 +1039,7 @@ html #main>.chips .chip[data-tab="students"][data-v="data"]{white-space:normal;l
 </style>
 <style id="today-workflow-style">
 /* Today only: attendance, documented recitation and the seven-day picker. */
-#main .today-week{--week-min:min(308px,calc(100vw - 10px));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;inline-size:max(100%,var(--week-min));margin-inline-start:min(0px,calc((100% - var(--week-min))/2));margin-block:10px 2px}
+#main .today-week{--week-min:min(308px,calc(100vw - 10px));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;inline-size:max(100%,var(--week-min));margin-inline-start:min(0px,calc((100% - var(--week-min))/2));margin-block:10px 2px}
 #main .today-week button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:52px;padding:3px 0;gap:1px;border:1px solid var(--bd);border-radius:10px;color:var(--tx);background:var(--cd);font:inherit;line-height:1.18;cursor:pointer}
 #main .today-week button small{font-size:11px;white-space:nowrap;color:inherit;font-weight:600}
 #main .today-week button b{font-size:15px;font-variant-numeric:tabular-nums}
@@ -1601,7 +1601,7 @@ function todayCounts(L,k=S.dt){let present=0,documented=0;const pending=[];
 }
 function todayRecordedCount(L,k=S.dt){return offd(k)?0:L.reduce((n,student)=>n+Number(!!rec(k,student.id)),0);}
 function todayWeek(L,tk){const a=kf(wkStartOf(dOf(S.dt))),short=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
- return '<div class="today-week" role="group" aria-label="أيام الأسبوع">'+Array.from({length:7},(_,i)=>{
+ return '<div class="today-week" role="group" aria-label="أيام الأسبوع">'+Array.from({length:6},(_,i)=>{
   const k=addDays(a,i),d=dOf(k),selected=k===S.dt,n=todayCounts(L,k).present,level=n?Math.ceil(3*n/L.length):0;
   return '<button type="button" data-a="dgo" data-k="'+k+'" aria-label="'+esc(dlab(k))+'" aria-pressed="'+selected+'"'+(k===tk?' aria-current="date"':'')+'><small>'+short[d.getDay()]+'</small><b>'+d.getDate()+'</b><span class="today-week-dots" aria-hidden="true">'+[1,2,3].map(i=>'<i'+(i<=level?' class="f"':'')+'></i>').join('')+'</span></button>';
  }).join('')+'</div>';
