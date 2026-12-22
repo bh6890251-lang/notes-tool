@@ -1038,20 +1038,20 @@ html:root body #app #main .card.hero.today-head.today-compact>.dayopt.tcompact-o
 #main .today-compact .tcompact-options summary svg{inline-size:15px;block-size:15px;color:var(--g);flex:none}
 #main .today-compact .tcompact-options[open] summary svg{transform:rotate(180deg)}
 /* Compact student cards, only in Today; retain swipe, editor and record actions. */
-html:root body #app #main .card.sc.today-student[data-state]{--tc-bg:var(--cd);background:var(--tc-bg);border:1px solid var(--bd);border-radius:10px;box-shadow:none;margin:0 0 4px;padding:0;min-width:0}
+html:root body #app #main .card.sc.today-student[data-state]{--tc-bg:var(--cd);background:var(--tc-bg);border:1px solid var(--bd);border-radius:14px;box-shadow:none;margin:0 0 6px;padding:0;min-width:0}
 html:root body #app #main .card.sc.today-student:last-child{margin-block-end:0}
-html:root body #app #main .today-student .swr{border-radius:9px;background:var(--tc-bg)}
-html:root body #app #main .today-student .today-student-toggle{display:grid;grid-template-columns:24px minmax(0,1fr) auto 18px;align-items:center;gap:6px;min-height:36px!important;padding:3px 8px;margin:0;background:var(--tc-bg);color:var(--tx);font:inherit;line-height:1.15}
+html:root body #app #main .today-student .swr{border-radius:13px;background:var(--tc-bg)}
+html:root body #app #main .today-student .today-student-toggle{display:grid;grid-template-columns:32px minmax(0,1fr) auto 20px;align-items:center;gap:8px;min-height:50px!important;padding:5px 9px;margin:0;background:var(--tc-bg);color:var(--tx);font:inherit;line-height:1.15}
 #main .today-student .today-student-toggle::before{content:none}
-#main .today-student .today-student-toggle:focus-visible{outline:2px solid var(--g);outline-offset:-3px;border-radius:8px}
-#main .today-student .today-student-name{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:14px;font-weight:750;white-space:nowrap}
-#main .today-student .today-student-name bdi{flex:none;color:var(--mu);font-size:11.5px;font-weight:600}
+#main .today-student .today-student-toggle:focus-visible{outline:2px solid var(--g);outline-offset:-3px;border-radius:12px}
+#main .today-student .today-student-name{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:16px;font-weight:750;white-space:nowrap}
+#main .today-student .today-student-name bdi{flex:none;color:var(--mu);font-size:12px;font-weight:600}
 #main .today-student .today-student-name b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:inherit}
 #main .today-student .today-student-avatar,#main .today-student .today-student-chip{background:var(--tc-fill);color:var(--tc-ink);font-weight:750;white-space:nowrap}
-#main .today-student .today-student-avatar{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:750 13px/1 Arial,sans-serif}
-#main .today-student .today-student-chip{padding:3px 6px;border-radius:5px;font-size:11px;line-height:1.12}
+#main .today-student .today-student-avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font:750 16px/1 Arial,sans-serif}
+#main .today-student .today-student-chip{padding:5px 8px;border-radius:7px;font-size:12px;line-height:1.12}
 #main .today-student .cv{display:grid;place-items:center;color:var(--mu)}
-#main .today-student .cv svg{inline-size:12px;block-size:12px}
+#main .today-student .cv svg{inline-size:15px;block-size:15px}
 html:root body #app #main .card.sc.today-student[data-state=unlogged]{--tc-fill:#edf2f0;--tc-ink:#435952}
 html:root body #app #main .card.sc.today-student[data-state=heard]{--tc-fill:#e4f0e7;--tc-ink:#195a3e}
 html:root body #app #main .card.sc.today-student[data-state=nohear]{--tc-fill:#faf0d8;--tc-ink:#73501d}
@@ -1059,9 +1059,9 @@ html:root body #app #main .card.sc.today-student[data-state=repeat]{--tc-fill:#e
 html:root body #app #main .card.sc.today-student[data-state=absent]{--tc-fill:#f7e6e4;--tc-ink:#8a3b38}
 html:root body #app #main .card.sc.today-student[data-state=excused]{--tc-fill:#e8eef4;--tc-ink:#355976}
 html:root body #app #main .card.sc.today-student[data-state=present]{--tc-fill:#e4f0e7;--tc-ink:#195a3e}
-#main .today-student .today-student-plan{display:flex;align-items:center;gap:4px;width:fit-content;max-width:calc(100% - 43px);margin:0 36px 4px 6px;padding:2px 6px;min-height:24px;border-radius:5px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);cursor:pointer;font:inherit;font-size:10px;font-weight:730;line-height:1.15;text-align:start}
+#main .today-student .today-student-plan{display:flex;align-items:center;gap:6px;width:fit-content;max-width:calc(100% - 20px);margin:0 14px 6px 6px;padding:4px 8px;min-height:44px;border-radius:8px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);cursor:pointer;font:inherit;font-size:12px;font-weight:730;line-height:1.15;text-align:start}
 #main .today-student .today-student-plan span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#main .today-student .today-student-plan svg{width:11px;height:11px;flex:none;color:var(--g)}
+#main .today-student .today-student-plan svg{width:13px;height:13px;flex:none;color:var(--g)}
 #main .today-student .today-student-plan:focus-visible{outline:2px solid var(--g);outline-offset:1px}
 html:root.dk body #app #main .card.sc.today-student[data-state=heard]{--tc-fill:#234536;--tc-ink:#b5e3c8}
 html:root.dk body #app #main .card.sc.today-student[data-state=present]{--tc-fill:#233f35;--tc-ink:#b5dcc8}
