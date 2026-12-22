@@ -1047,6 +1047,8 @@ html:root body #app #main .today-student .today-student-toggle{display:grid;grid
 #main .today-student .today-student-toggle:focus-visible{outline:2px solid var(--g);outline-offset:-3px;border-radius:12px}
 #main .today-student .today-plan-range{display:inline-flex;white-space:nowrap;vertical-align:baseline}
 #main .today-student .today-student-name{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:16px;font-weight:800;white-space:normal}
+#main .today-student .today-student-name:has(>.today-student-summary){display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:2px}
+#main .today-student .today-student-summary{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-size:10.5px;font-weight:550;line-height:1.28;text-align:start}
 #main .today-student .today-student-name bdi{flex:none;color:var(--mu);font-size:12px;font-weight:600}
 #main .today-student .today-student-name b{min-width:0;overflow-wrap:anywhere;white-space:normal;font-size:inherit;font-weight:800}
 #main .today-student .today-student-avatar,#main .today-student .today-student-chip{background:var(--tc-fill);color:var(--tc-ink);font-weight:750;white-space:nowrap}
@@ -1640,21 +1642,37 @@ function todayPlanChip(s,d){
  const text='سمّع حسب الخطة: '+planTxt(p),range=p.whole?'':' <bdi dir="rtl" class="today-plan-range"><span>'+p.fa+'</span><span>←</span><span>'+p.ta+'</span></bdi>';
  return '<button type="button" class="today-student-plan" data-a="qplan" data-id="'+esc(s.id)+'" aria-label="'+esc(text+'، '+s.name)+'" title="'+esc(text)+'">'+todayPlanIcon+'<span>سمّع حسب الخطة: '+esc(SUR[p.sur])+range+' · '+esc(pgf(p.pg))+'</span></button>';
 }
+function todayStudentSummary(id,status){
+ const d=rd(S.dt,id);if(!rec(S.dt,id))return '';
+ if(status.kind==='excused')return 'اليوم غائب بعذر';
+ if(status.kind==='absent')return 'اليوم غائب';
+ if(+d.att===1)return d.rp?'اليوم إعادة':'اليوم لم يسمّع';
+ const entries=ents(d).filter(todayEntryDocumented);
+ if(entries.length){const e=entries[0],f=Math.max(1,+e.fa||0),t=+e.ta;
+  const range=t>=f&&t<=AYC[e.sur]?(t===f?' آية '+t:' '+f+' إلى '+t):+e.pg>0?' · '+pgf(e.pg):'';
+  return (e.jz?'مراجعة: '+jzName(e.jz):(e.hf==2?'مراجعة: ':'سمّع: ')+SUR[e.sur]+range)+(entries.length>1?' +'+(entries.length-1):'');}
+ if(d.t?.length)return d.t.length===1?'اختبار مسجّل':'اختبارات مسجّلة: '+d.t.length;
+ if(status.kind==='present')return 'اليوم حاضر';
+ if(d.sc!=null&&d.sc!=='')return 'التقييم: '+d.sc+' من 10';
+ if(d.nt)return 'ملاحظة مسجّلة';
+ return 'لم تُسجّل تفاصيل التسميع';
+}
 function stCard(s,i){
  if(ui.open[s.id]||ui.bulk?.on)return todayStudentOriginalCard(s,i);
  const d=dget(s.id),status=todayCardStatus(d),ok=status.kind==='present';
- const [tone,icon]=todayStudentAppearance(d,status),name=esc(s.name),id=esc(s.id),statusText=status.badge||"غير مسجّل";
- return'<div class="card sc today-student'+(d.att==3?" ab":(window.UIV2&&d.att==2)?" wr":"")+(ok?" done":"")+'" data-state="'+tone+'" data-sid="'+id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf today-student-toggle" data-a="tgc" data-id="'+id+'" aria-expanded="false"><span class="today-student-avatar" aria-hidden="true">'+icon+'</span><span class="today-student-name"><bdi dir="rtl">'+(i+1)+'.</bdi><b>'+name+'</b></span><span class="today-student-chip">'+esc(statusText)+'</span><span class="cv" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4 6 7.5 9.5 4"/></svg></span></button></div>'+todayPlanChip(s,d)+"</div>"}
+ const [tone,icon]=todayStudentAppearance(d,status),name=esc(s.name),id=esc(s.id),statusText=status.badge||"غير مسجّل",summary=todayStudentSummary(s.id,status);
+ return'<div class="card sc today-student'+(d.att==3?" ab":(window.UIV2&&d.att==2)?" wr":"")+(ok?" done":"")+'" data-state="'+tone+'" data-sid="'+id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf today-student-toggle" data-a="tgc" data-id="'+id+'" aria-expanded="false"><span class="today-student-avatar" aria-hidden="true">'+icon+'</span><span class="today-student-name"><bdi dir="rtl">'+(i+1)+'.</bdi><b>'+name+'</b>'+(summary?'<small class="today-student-summary" title="'+esc(summary)+'">'+esc(summary)+'</small>':'')+'</span><span class="today-student-chip">'+esc(statusText)+'</span><span class="cv" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4 6 7.5 9.5 4"/></svg></span></button></div>'+todayPlanChip(s,d)+"</div>"}
 function todayStudentOriginalCard(s,i){const m=dmk(),d=dget(s.id),bk=!!(ui.bulk&&ui.bulk.on),bs=bk&&ui.bulk.sel[s.id],open=!bk&&!!ui.open[s.id],status=todayCardStatus(d),ok=status.kind==="present";
  const rk=bk?'<span class="rk bk'+(bs?" ok":"")+'">'+(bs?"✓":"")+"</span>":status.badge?'<span class="rk '+status.tone+'">'+status.badge+'</span>':'<span class="rk" aria-hidden="true"></span>';
  return'<div class="card sc'+(d.att==3?" ab":(window.UIV2&&d.att==2)?" wr":"")+(ok?" done":"")+(open?" open":"")+(bs?" bsel":"")+'" data-sid="'+s.id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf" data-a="tgc" data-id="'+s.id+'"'+(window.UIV2?' data-l="'+esc(Array.from(String(s.name).trim())[0]||"؟")+'"':"")+' aria-expanded="'+open+'">'+rk+'<span class="nmx"><b>'+(i+1)+". "+esc(s.name)+"</b><small>"+esc(status.detail||sumText(s.id))+'</small></span><span class="cv" aria-hidden="true">▾</span></button></div>'+(open?quickStrip(s.id,d,true)+'<div class="bd">'+cardBody(s,m)+"</div>":"")+"</div>"}
 // Today counts attendance separately from an actual recitation entry.
-function todayDocumented(d){return !!d&&+d.att===0&&ents(d).some(e=>{
+function todayEntryDocumented(e){
  if(!e)return false;
  if(Number.isInteger(+e.jz)&&+e.jz>=1&&+e.jz<=30)return true;
  const s=+e.sur;
  return e.sur!=null&&e.sur!==''&&Number.isInteger(s)&&s>=0&&s<AYC.length&&!e.na&&(+e.pg>0||(+e.ta>0&&+e.ta>=Math.max(1,+e.fa||0)&&+e.ta<=AYC[s]));
-})}
+}
+function todayDocumented(d){return !!d&&+d.att===0&&ents(d).some(todayEntryDocumented)}
 function todayCardStatus(d){
  const kind=weeklyAttState(d);
  if(kind==='excused')return{kind,tone:'wr',badge:'غائب بعذر',detail:'غياب بعذر'};
