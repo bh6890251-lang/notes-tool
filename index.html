@@ -1039,11 +1039,6 @@ html #main>.chips .chip[data-tab="students"][data-v="data"]{white-space:normal;l
 </style>
 <style id="today-workflow-style">
 /* Today only: attendance, documented recitation and the seven-day picker. */
-#main .today-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-block:10px 2px}
-#main .today-stat{min-width:0;border:1px solid var(--bd);border-radius:12px;background:var(--cd);color:var(--tx);display:grid;gap:1px;padding:6px 8px;text-align:center;line-height:1.4}
-#main .today-stat span{font-size:13px;color:var(--mu);font-weight:600}
-#main .today-stat b{font-size:18px;font-variant-numeric:tabular-nums}
-#main .today-stat small{font-size:13px;font-weight:600}
 #main .today-week{--week-min:min(308px,calc(100vw - 10px));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;inline-size:max(100%,var(--week-min));margin-inline-start:min(0px,calc((100% - var(--week-min))/2));margin-block:10px 2px}
 #main .today-week button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:52px;padding:3px 0;gap:1px;border:1px solid var(--bd);border-radius:10px;color:var(--tx);background:var(--cd);font:inherit;line-height:1.18;cursor:pointer}
 #main .today-week button small{font-size:11px;white-space:nowrap;color:inherit;font-weight:600}
@@ -1054,8 +1049,7 @@ html #main>.chips .chip[data-tab="students"][data-v="data"]{white-space:normal;l
 #main .today-week-dots{display:flex;gap:2px;margin-top:3px}
 #main .today-week-dots i{display:block;width:3px;height:3px;border-radius:50%;background:var(--bd)}
 #main .today-week-dots i.f{background:var(--g)}
-#main .today-head .today-pending{display:block;width:100%;margin-top:7px}
-#main .today-head :is(.hrow2 .btn,.dayhead .btn,.dayopt>summary,.today-pending,.dayopt input,.dayopt select,.dayopt button),#main:has(> .today-head) :is(.tbar button,.fab,.sc .sum,.sc .bd button,.sc .qs button,.sc .bd input:not([type=checkbox]):not([type=radio]),.sc .bd select,.sc .bd textarea,.fcard button){min-height:44px!important}
+#main .today-head :is(.hrow2 .btn,.dayhead .btn,.dayopt input,.dayopt select,.dayopt button),#main:has(> .today-head) :is(.tbar button,.fab,.sc .sum,.sc .bd button,.sc .qs button,.sc .bd input:not([type=checkbox]):not([type=radio]),.sc .bd select,.sc .bd textarea,.fcard button){min-height:44px!important}
 #main .today-head .dayhead input{min-width:0}
 #main .today-head .hrow2 .btn{min-width:0;padding-inline:5px;white-space:normal;line-height:1.25}
 #main .today-head .dayopt>summary{display:list-item;align-content:center}
@@ -1064,6 +1058,37 @@ html #main>.chips .chip[data-tab="students"][data-v="data"]{white-space:normal;l
 @media(min-width:380px){#main .today-week{gap:3px}}
 @media(max-width:360px){#main:has(> .today-head) .sc .s5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:3px;padding:3px;background:var(--cd)}#main:has(> .today-head) .sc .s5 button{border:1px solid var(--bd);border-radius:8px;padding:4px 2px;white-space:normal;font-size:13px;line-height:1.2}}
 @media (min-width:308px) and (max-width:359px){html:root body:has(#main>.today-head) nav.bot[data-hq-nav] button[data-t]{min-width:44px;margin-inline:0}}
+/* Today summary only. Theme values and daily record controls remain shared with the app. */
+html:root body #app #main>.card.hero.today-head.today-compact.today-compact{padding:9px 10px 2px;border-radius:18px;background:var(--cd);box-shadow:none}
+#main .today-compact .tcompact-label{display:block;color:var(--mu);font-size:11px;font-weight:650;line-height:1.25}
+#main .today-compact .tcompact-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#main .today-compact h1{margin:0;color:var(--tx);font-size:24px;font-weight:780;line-height:1.15;white-space:nowrap}
+#main .today-compact .tcompact-count{font-size:12px;line-height:1.15;color:var(--mu);white-space:nowrap}
+#main .today-compact .tcompact-count bdi{font-size:15px;font-weight:760;color:var(--g);font-variant-numeric:tabular-nums}
+#main .today-compact .tcompact-meta{color:var(--mu);font-size:11px;line-height:1.35;margin-top:4px}
+#main .today-compact .tcompact-meta b{color:var(--tx);font-weight:750;white-space:nowrap}
+#main .today-compact .tcompact-wave{display:block;inline-size:100%;block-size:12px;margin-block:6px 0;overflow:visible}
+#main .today-compact .tcompact-wave .rule{stroke:var(--bd)}
+#main .today-compact .tcompact-wave .dot{fill:var(--au)}
+#main .today-compact .tcompact-wave .wave{stroke:var(--g)}
+#main .today-compact .today-week{--week-min:0px;inline-size:auto;margin:0 -3px;padding:4px 0 5px;border-block-end:1px solid var(--bd);gap:5px}
+#main .today-compact .today-week button{min-height:51px;padding:3px 0;gap:1px;border-radius:9px;line-height:1.1}
+#main .today-compact .today-week button small{font-size:clamp(9px,3vw,11px);line-height:1.12;font-weight:650}
+#main .today-compact .today-week button b{font-size:15px;line-height:1.1}
+#main .today-compact .today-week button[aria-pressed=true]{box-shadow:inset 0 0 0 .5px var(--g)}
+#main .today-compact .tcompact-actions{display:flex;justify-content:center;align-items:stretch;gap:8px;margin:5px 0 0}
+#main .today-compact .tcompact-actions button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:88px;min-height:34px;padding:3px 9px;margin:0;border-radius:7px;font:inherit;font-size:11.5px;font-weight:750;line-height:1.2;cursor:pointer}
+#main .today-compact .tcompact-actions button[data-a="allp"]{background:#176046;color:#fff;border:1px solid #176046}
+#main .today-compact .tcompact-actions button[data-a="allp"]:disabled{opacity:.55;cursor:default}
+#main .today-compact .tcompact-actions button[data-a="rpt"]{background:var(--gl);color:var(--tx);border:1px solid var(--bd)}
+#main .today-compact .tcompact-actions svg{inline-size:12px;block-size:12px;flex:none}
+html:root body #app #main .card.hero.today-head.today-compact>.dayopt.tcompact-options{margin:0;padding:0;border:none;background:none;box-shadow:none}
+html:root body #app #main .card.hero.today-head.today-compact>.dayopt.tcompact-options>summary{display:flex;align-items:center;gap:6px;min-height:29px;inline-size:fit-content;padding:0;background:none;border:0;box-shadow:none;list-style:none;cursor:pointer}
+#main .today-compact .tcompact-options>summary::marker{content:""}
+#main .today-compact .tcompact-options>summary::-webkit-details-marker{display:none}
+#main .today-compact .tcompact-options strong{padding:1px 4px;border-radius:3px;background:#f7e9b7;color:#463619;font-size:11px;line-height:1.4;font-weight:750}
+#main .today-compact .tcompact-options summary svg{inline-size:15px;block-size:15px;color:var(--g);flex:none}
+#main .today-compact .tcompact-options[open] summary svg{transform:rotate(180deg)}
 </style>
 </head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" data-hq-nav aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
@@ -1574,40 +1599,27 @@ function todayCounts(L,k=S.dt){let present=0,documented=0;const pending=[];
  }
  return{present,documented,pending};
 }
-function todayMetrics(L){const q=todayCounts(L);
- const metric=(key,label,n,total)=>'<div class="today-stat" data-metric="'+key+'"><span>'+label+'</span><b>'+n+' <small>من</small> '+total+'</b></div>';
- return '<div class="today-metrics" aria-label="ملخص التسجيل">'+metric('attendance','الحضور المثبت',q.present,L.length)+metric('recitation','تم توثيق التسميع',q.documented,q.present)+'</div>';
-}
+function todayRecordedCount(L,k=S.dt){return offd(k)?0:L.reduce((n,student)=>n+Number(!!rec(k,student.id)),0);}
 function todayWeek(L,tk){const a=kf(wkStartOf(dOf(S.dt))),short=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
  return '<div class="today-week" role="group" aria-label="أيام الأسبوع">'+Array.from({length:7},(_,i)=>{
   const k=addDays(a,i),d=dOf(k),selected=k===S.dt,n=todayCounts(L,k).present,level=n?Math.ceil(3*n/L.length):0;
   return '<button type="button" data-a="dgo" data-k="'+k+'" aria-label="'+esc(dlab(k))+'" aria-pressed="'+selected+'"'+(k===tk?' aria-current="date"':'')+'><small>'+short[d.getDay()]+'</small><b>'+d.getDate()+'</b><span class="today-week-dots" aria-hidden="true">'+[1,2,3].map(i=>'<i'+(i<=level?' class="f"':'')+'></i>').join('')+'</span></button>';
  }).join('')+'</div>';
 }
-function todayPendingButton(L){const q=todayCounts(L);return q.pending.length&&!ui.bulk?.on?'<button type="button" class="btn s today-pending" data-a="todayPending">أكمل تفاصيل '+q.pending.length+' من الطلاب</button>':'';}
-function vToday(){const m=dmk(),L=act(),tk=todayK();
- let h;
- if(window.UIV2){
- const d0=dOf(S.dt),n0=L.length;
- h='<div class="card hero today-head"><div class="hrow1"><div class="hdt"><small>'+(S.dt===tk?'اليوم':'التاريخ المفتوح')+'</small><h1>'+WDN[d0.getDay()]+'</h1><div class="hsub"><b>'+d0.getDate()+' '+MN[d0.getMonth()]+' '+d0.getFullYear()+'</b> · '+esc(DT[m.t||0])+'</div></div>'+
- '</div>'+(!ui.flt&&n0&&m.t!=1?todayMetrics(L):'')+todayWeek(L,tk)+
- (!ui.flt&&n0&&m.t!=1?'<div class="hrow2"><button type="button" class="btn" data-a="allp"'+bulkPresentAttrs(L)+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> '+bulkPresentLabel()+'</button><button type="button" class="btn s" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>':'')+
- (!ui.flt&&n0&&m.t!=1?todayPendingButton(L):'')+
- '<details class="dayopt"><summary>خيارات اليوم والتاريخ</summary><div class="dayhead" style="margin-top:8px"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" lang="ar-u-nu-latn" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
+function vToday(){const m=dmk(),L=act(),tk=todayK(),d0=dOf(S.dt),n0=L.length;
+ const showActions=!ui.flt&&n0&&m.t!=1;
+ let h='<div class="card hero today-head today-compact"><small class="tcompact-label">'+(S.dt===tk?'اليوم':'التاريخ المفتوح')+'</small><div class="tcompact-heading"><h1>'+WDN[d0.getDay()]+'</h1>'+
+ (showActions?'<span class="tcompact-count">سجّلت <bdi>'+todayRecordedCount(L)+'</bdi> من <bdi>'+n0+'</bdi></span>':'')+
+ '</div><div class="tcompact-meta"><b><bdi>'+d0.getDate()+'</bdi> '+MN[d0.getMonth()]+' <bdi>'+d0.getFullYear()+'</bdi></b> · '+esc(DT[m.t||0])+'</div>'+
+ '<svg class="tcompact-wave" viewBox="0 0 300 15" aria-hidden="true"><path class="rule" d="M2 8 H184" stroke-width="2.6" stroke-linecap="round"/><circle class="dot" cx="2.2" cy="8" r="1.65"/><path class="wave" d="M190 9.4 C196 12 201 11.4 208 7.5 S219 3 225 6.3 S237 12.7 245 7.6 S257 3.4 264 7.2 S275 12.4 283 7.6 S294 4 298 7" fill="none" stroke-width="2.8" stroke-linecap="round"/></svg>'+todayWeek(L,tk)+
+ (showActions?'<div class="tcompact-actions"><button type="button" data-a="allp"'+bulkPresentAttrs(L)+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> '+bulkPresentLabel()+'</button><button type="button" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>':'')+
+ '<details class="dayopt tcompact-options"><summary><strong>خيارات اليوم والتاريخ</strong><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 6 7.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="dayhead" style="margin-top:8px"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" lang="ar-u-nu-latn" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
  (S.dt!==tk?'<button type="button" class="btn s" data-a="dtoday" style="margin-top:8px">فتح اليوم</button>':'')+
  '<div class="dtrow"><label for="dtp">نوع اليوم</label><select id="dtp" data-c="dtype">'+optL(DT,m.t||0)+'</select></div>'+(m.t===4?parentTitleInput(m):'')+(m.t?'<label>الموضوع / الملاحظة</label><input data-c="dtn" data-on="input" value="'+esc(m.n||"")+'" aria-label="الموضوع">':"")+'</details></div>';
- }else{
- h='<div class="card today-head"><div class="dayhead"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" lang="ar-u-nu-latn" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
- '<div class="flex" style="justify-content:space-between;margin-top:6px"><b>'+WDN[dOf(S.dt).getDay()]+" "+dOf(S.dt).getDate()+" "+MN[dOf(S.dt).getMonth()]+"</b>"+(S.dt!==tk?'<button type="button" class="btn s" data-a="dtoday">اليوم</button>':'<span class="badge">اليوم</span>')+"</div>"+
- (!ui.flt&&L.length&&m.t!=1?todayMetrics(L):'')+todayWeek(L,tk)+(!ui.flt&&L.length&&m.t!=1?todayPendingButton(L):'')+
- '<div class="dtrow"><label for="dtp">نوع اليوم</label><select id="dtp" data-c="dtype">'+optL(DT,m.t||0)+"</select></div>"+(m.t===4?parentTitleInput(m):"")+(m.t?'<label>الموضوع / الملاحظة</label><input data-c="dtn" data-on="input" value="'+esc(m.n||"")+'" aria-label="الموضوع">':"")+"</div>";
- }
-  /* ayah-adhkar card removed per user request (2026-12-06); restore from backup to revert */
  if(ui.flt){h+='<div class="bar"><span class="sp">يعرض طالباً واحداً: <b>'+esc(sname(ui.flt))+'</b></span><button type="button" class="btn s" data-a="unflt">كل الطلاب</button></div>'}
  if(!L.length){return h+'<div class="card empty est"><b>ابدأ هنا</b><div class="estp"><div><i>1</i>أضف طلاب الحلقة من الزر أدناه.</div><div><i>2</i>سجّل الحالة بالسحب على صف الطالب، أو اضغط اسمه للتفاصيل.</div><div><i>3</i>شارك الملخص من زر «تقرير اليوم».</div></div><button type="button" class="btn" style="margin-top:10px" data-a="addStu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة طالب</button></div>'}
  if(m.t==1)return h+'<div class="card">🚫 لا دوام في هذا اليوم'+(m.n?" — "+esc(m.n):"")+". لن يُحسب غياباً على أحد.</div>";
  const list=ui.flt?L.filter(s=>s.id===ui.flt):L;
- if(!ui.flt&&!window.UIV2)h+='<div class="bgrid" style="margin:10px 0"><button type="button" class="btn" data-a="allp"'+bulkPresentAttrs(L)+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> '+bulkPresentLabel()+'</button><button type="button" class="btn s" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>';
  if(window.UIV2&&!ui.flt&&m.t!=1)h+='<div class="sech"><h2>طلاب الحلقة</h2><small>'+L.length+' طالباً</small><span class="ln"></span></div>';if(window.UIV2)h+='<div class="stulist">';list.forEach(s=>{h+=stCard(s,L.indexOf(s))});if(window.UIV2)h+='</div>';
  if(!ui.flt)h+='<div class="mu">اضغط «الكل حاضر» لتسجيل الحضور، واضغط الزر ثانية لإلغاء الحضور الجماعي فقط. اضغط اسم الطالب لتسجيل السورة والصفحات.<br>↔ اسحب صف الطالب: <b>يميناً = لم يسمّع</b> · <b>يساراً = غائب</b> (مع «تراجع»).</div>';
  return h}
@@ -1636,11 +1648,6 @@ function todayNextButton(id){return todayNextId(id)?'<button type="button" class
 function todayOpenCard(id){ui.open={[id]:true};todayTrackCard(id);render(false);const b=[...document.querySelectorAll('#main .sc [data-a="tgc"]')].find(x=>x.dataset.id===id);
  if(b){const top=b.closest('.sc').getBoundingClientRect().top;window.scrollBy(0,top-studentCardFloor()-12);b.focus({preventScroll:true});}}
 A.todayNext=el=>{const id=el.dataset.id,next=todayNextId(id);if(!next||!saveStudentCardInput())return;todayOpenCard(next);};
-A.todayPending=()=>{const next=todayCounts(act()).pending[0];if(!next||!saveStudentCardInput())return;
- if(ui.bulk?.on)return;
- if(typeof fltList==='function'){if(S.fm){delete S.fm;sv();}ui.qf='all';}
- ui.det=ui.det||{};ui.det[next]=true;todayOpenCard(next);
-};
 const inStudentCard=el=>el?.closest?.("#main .sc.open .bd");
 for(const type of ["input","change"])document.addEventListener(type,e=>{if(inStudentCard(e.target)){studentCardDirty=true;const b=inStudentCard(e.target).querySelector('.today-next');if(b)b.textContent=todayNextLabel(b.dataset.id);}},true);
 document.addEventListener("compositionstart",e=>{if(inStudentCard(e.target))studentCardComposing=true;},true);
