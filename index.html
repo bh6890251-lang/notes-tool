@@ -781,10 +781,6 @@ html.v2 .sc .sum[data-l] .rk:not(.bk){position:static;inset-inline-start:auto;to
  .btn,.seg button,.wkd button,.chip,.ordbtn{transition:none}
 }
 </style>
-<style id="tt-separate-assessment">
-.ttr{margin-block:8px}.ttrg{display:grid;gap:8px;margin-bottom:8px}.ttrc{margin:0;padding:10px;min-width:0}.ttrc h3{font-size:1rem;margin:0 0 5px}.ttrs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-block:5px}.ttrs .btn{min-width:0;min-height:44px;padding-inline:0;font-size:20px}.ttrc .chd{margin-block:4px 7px}.ttrc>.btn{min-height:42px}
-@media(min-width:670px){.ttrg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
 <style id="teacher-reel-design">
 @font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/plex-arabic-400.woff2') format('woff2')}
 @font-face{font-family:'IBM Plex Sans Arabic';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/plex-arabic-600.woff2') format('woff2')}
@@ -4092,11 +4088,10 @@ async function tRpc(fn,args,ms){const c=pubCfg();if(!pubReady(c))throw new Error
  const h={"Content-Type":"application/json",apikey:c.key};if(c.key.split(".").length==3)h.Authorization="Bearer "+c.key;
  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||25000);let r,j;
  try{r=await fetch(pubUrl(c.url)+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(Object.assign({p_secret:c.pw},args||{})),signal:ctl.signal})}catch(e){clearTimeout(tm);throw new Error("net")}
- clearTimeout(tm);const audioRead=fn==="teacher_tilawa_audio";let readError;
- try{j=await r.json()}catch(e){readError=e;j=null}
+ clearTimeout(tm);
+ try{j=await r.json()}catch(e){j=null}
  if(!r.ok||!j||j.ok===false){const m=((j&&j.message)||"")+"";
   const c=/forbidden/.test(m)?"pw":/Could not find the function|schema cache/i.test(m)?"nofn":"other";
-  if(audioRead&&c==="other")throw new Error(!r.ok?"tt_http_"+Math.floor(r.status/100):readError?(readError.name==="SyntaxError"?"tt_response_format":"tt_response_read"):!j?"tt_response_format":"tt_response_refused");
   throw new Error(c)}
  return j}
 function tErr(e){const m=e&&e.message;return m=="cfg"?"أكمل إعدادات النشر أولاً (أسفل هذه الصفحة)":m=="pw"?"كلمة سر النشر غير صحيحة":m=="net"?"تعذّر الاتصال بالإنترنت":m=="nofn"?"دالة ناقصة في قاعدة البيانات. نفّذ ملف SQL المحدّث":"تعذّر تنفيذ الطلب"}
@@ -4198,11 +4193,11 @@ function chMsgsH(){const M=CH().msgs;if(!M.length)return'<div class="mu" style="
  return M.map(m=>'<div class="chb '+(m.from=="teacher"?"me":"th")+'"'+(m.id?' data-mid="'+esc(m.id)+'"':"")+'><div style="white-space:pre-wrap">'+esc(m.body)+'</div><div class="chtm">'+(m.failed?'⚠️ تعذّر الإرسال':(m.pending?(navigator.onLine===false?'🕓 بالانتظار · بانتظار الإنترنت':'🕓 بالانتظار · جاري الإرسال…'):chWhen(m.created_at)))+"</div>"+(m.failed?'<button type="button" class="lnk" data-a="chRetry" data-cid="'+esc(m.cid||"")+'">إعادة المحاولة</button>':"")+(m.from=="teacher"&&!m.pending&&!m.failed?seenH(m,M):"")+(m.id?chRxBar(m):"")+"</div>").join("")}
 /* seen indicator: thread-level peer_read_at from the server; time shown on the latest seen message only */
 function seenH(m,M){const pr=CH().peer;if(!pr||new Date(m.created_at)>new Date(pr))return'<div class="chsn">✓ أُرسلت</div>';let last=null;M.forEach(x=>{if(x.from=="teacher"&&new Date(x.created_at)<=new Date(pr))last=x});return'<div class="chsn on">✓✓ شوهدت'+(last&&last.id===m.id?" "+chWhen(pr):"")+"</div>"}
-function chCard(){const C=CH();if(TT.open)return ttOpenH();
+function chCard(){const C=CH();
  if(!window.__chT)window.__chT=setInterval(chTick,10000);
  if(C.list===null&&!C.busy&&!C.err)setTimeout(()=>chLoadList(),0);
  if(C.open){return'<div class="card chcard"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><button type="button" class="btn s" data-a="chBack">‹ رجوع</button><b style="flex:1;text-align:center">'+esc(C.name)+'</b><button type="button" class="btn s" data-a="chBlk" data-id="'+esc(C.open)+'" aria-label="حظر أو إلغاء حظر">🚫</button></div>'+(C.err?'<div class="bar err">'+esc(C.err)+"</div>":"")+'<div id="chmsgs" class="chmsgs">'+chMsgsH()+'</div><textarea id="chd" class="chd" rows="2" maxlength="2000" placeholder="اكتب رسالتك..." data-c="chd" data-on="input" aria-label="رسالة">'+esc(C.draft)+'</textarea><button type="button" class="btn w" data-a="chSend"'+(C.sending?" disabled":"")+">"+(C.sending?"جاري الإرسال...":"إرسال")+"</button></div>"}
- return anCard()+ttCard()+'<div class="card chcard"><div class="flex" style="justify-content:space-between"><b>✉️ محادثات أولياء الأمور</b><button type="button" class="btn s" data-a="chRef"'+(C.busy?" disabled":"")+">"+(C.busy?"جاري التحميل...":"🔄 تحديث")+"</button></div>"+(C.err?'<div class="bar err">'+esc(C.err)+"</div>":"")+'<div id="chlist" class="chlist">'+(C.list===null&&!C.err?'<div class="mu">جاري التحميل...</div>':chListH())+"</div></div>"}
+ return anCard()+'<div class="card chcard"><div class="flex" style="justify-content:space-between"><b>✉️ محادثات أولياء الأمور</b><button type="button" class="btn s" data-a="chRef"'+(C.busy?" disabled":"")+">"+(C.busy?"جاري التحميل...":"🔄 تحديث")+"</button></div>"+(C.err?'<div class="bar err">'+esc(C.err)+"</div>":"")+'<div id="chlist" class="chlist">'+(C.list===null&&!C.err?'<div class="mu">جاري التحميل...</div>':chListH())+"</div></div>"}
 async function chLoadList(quiet){const C=CH();if(C.busy&&!quiet)return;if(!quiet){C.busy=true;C.err="";render(true)}
  try{const j=await tRpc("teacher_chat_threads");C.list=j.items||[];if(quiet)C.err=""}catch(e){C.err=tErr(e);if(C.list===null)C.list=[]}
  C.busy=false;if(quiet){const el=$("#chlist");if(el)el.innerHTML=chListH()}else render(true)}
@@ -4213,61 +4208,8 @@ async function chPull(quiet){const C=CH();if(!C.open)return;const pid=C.open;
   if(sg(it)!==sg(C.msgs)||(j.peer_read_at||null)!==(C.peer||null)){C.peer=j.peer_read_at||null;const el=$("#chmsgs");const near=!el||el.scrollHeight-el.scrollTop-el.clientHeight<80;C.msgs=it.concat(tqPend(it));if(el){el.innerHTML=chMsgsH();if(near)chScroll()}}
   if(nw.some(m=>m.from=="parent"))tRpc("teacher_chat_mark_read",{p_parent_id:pid}).catch(()=>{});
   C.err=""}catch(e){if(!quiet){C.err=tErr(e);render(true)}}}
-function chTick(){if(document.hidden||ui.tab!=="portal"||ptCur()!=="chat")return;const C=CH();if(TT.open){ttPull(true);return}if(C.open)chPull(true);else{C.n++;if(C.n%3==0)chLoadList(true)}}
+function chTick(){if(document.hidden||ui.tab!=="portal"||ptCur()!=="chat")return;const C=CH();if(C.open)chPull(true);else{C.n++;if(C.n%3==0)chLoadList(true)}}
 
-/* ===== تلاوة الطلاب (teacher, test 2026-12-08): per-student private thread with the parent. Uses ONLY teacher_tilawa_* functions. ===== */
-const TT={show:false,list:null,busy:false,err:"",open:null,pid:null,sid:null,name:"",msgs:[],draft:"",note:"",rate:false,h:0,t:0,sending:false,au:{},play:null,aud:null,sig:""};
-function ttStars(n){return"★".repeat(n)+"☆".repeat(5-n)}
-function ttDur(s){s=Math.round(s||0);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
-function ttUnread(){return(TT.list||[]).reduce((a,x)=>a+(+x.unread||0),0)}
-function ttCard(){
- if(!TT.show)return'<div class="card chcard"><button type="button" class="btn" data-a="ttShow" style="width:100%;min-height:48px">🎙 تلاوة الطلاب'+(ttUnread()>0?' <span class="chdot">'+ttUnread()+'</span>':"")+'</button></div>';
- if(TT.list===null&&!TT.busy&&!TT.err)setTimeout(ttLoadList,0);
- const L=TT.list||[];
- return'<div class="card chcard"><div class="flex" style="justify-content:space-between"><b>🎙 تلاوة الطلاب</b><span><button type="button" class="btn s" data-a="ttShow" data-x="1">إغلاق</button> <button type="button" class="btn s" data-a="ttRef"'+(TT.busy?" disabled":"")+'>🔄</button></span></div><div class="mu">محادثة خاصة لكل طالب مع ولي أمره: تلاوة صوتية ورسائل وتقييمك.</div><button type="button" class="btn s w" data-a="ttPurge" style="margin-top:6px">🧹 حذف التسجيلات الأقدم من 60 يوماً</button>'+(TT.err?'<div class="bar err">'+esc(TT.err)+"</div>":"")+(TT.list===null&&!TT.err?'<div class="mu">جاري التحميل...</div>':L.length?L.map(x=>'<button type="button" class="chrow" data-a="ttOpen" data-p="'+esc(x.parent_id)+'" data-s="'+esc(x.student_id)+'" data-n="'+esc(x.student)+'"><span class="chmain"><b>'+esc(x.student)+'</b><span class="mu chkid">ولي الأمر: '+esc(x.parent||"")+'</span></span><span class="chmeta">'+(x.last_at?'<span class="mu">'+chWhen(x.last_at)+"</span>":"")+(x.unread>0?'<span class="chdot">'+x.unread+"</span>":"")+"</span></button>").join(""):'<div class="mu">لا يوجد طلاب مرتبطون بأولياء أمور بعد.</div>')+"</div>"}
-function ttMsgH(m){const me=m.from=="teacher";let b;
- if(m.kind=="rating"){const rr=[];if(m.r_hifz!=null)rr.push('<div>الحفظ: <span class="tls">'+ttStars(m.r_hifz)+'</span></div>');if(m.r_tajweed!=null)rr.push('<div>التجويد: <span class="tls">'+ttStars(m.r_tajweed)+'</span></div>');b='<div class="tlr"><b>⭐ تقييمك</b>'+rr.join('')+(m.body?'<div style="margin-top:4px;white-space:pre-wrap">'+esc(m.body)+"</div>":'')+'</div>';}
- else if(m.kind=="audio")b=wvH(m.id,m.dur_s,"ttPlay");
- else b='<div style="white-space:pre-wrap">'+esc(m.body)+"</div>";
- return'<div class="chb '+(me?"me":"th")+'">'+b+'<div class="chtm">'+chWhen(m.created_at)+(me?' <button type="button" class="btn s" data-a="ttDel" data-id="'+esc(m.id)+'" aria-label="حذف الرسالة" style="min-height:28px;padding:0 8px">🗑</button>':"")+"</div></div>"}
-function ttMsgsH(){if(!TT.msgs.length)return'<div class="mu" style="text-align:center;margin:20px 0">لا توجد رسائل بعد.</div>';return TT.msgs.map(ttMsgH).join("")}
-const TT_RATE_LABEL={t:"التجويد",h:"الحفظ"};
-const ttNewRatings=()=>({t:{score:0,note:"",id:""},h:{score:0,note:"",id:""}});
-const ttRatingKey=k=>k==="t"||k==="h";
-function ttRateH(){return '<div class="ttr"><div class="ttrg">'+["t","h"].map(k=>{const d=TT.ratings[k],l=TT_RATE_LABEL[k];return '<section class="tlr ttrc" aria-labelledby="ttr-'+k+'"><h3 id="ttr-'+k+'">تقييم '+l+'</h3><div class="ttrs" role="group" aria-label="نجوم '+l+'">'+[1,2,3,4,5].map(n=>'<button type="button" class="btn s'+(d.score>=n?' tlon':'')+'" data-a="ttSt" data-k="'+k+'" data-v="'+n+'" aria-label="'+l+' '+n+' من 5" aria-pressed="'+(d.score===n)+'"'+(TT.sending?' disabled':'')+'>'+(d.score>=n?'★':'☆')+'</button>').join('')+'</div><textarea class="chd" rows="2" maxlength="960" placeholder="ملاحظة '+l+' (اختياري)" data-c="ttn" data-k="'+k+'" data-on="input" aria-label="ملاحظة '+l+'"'+(TT.sending?' disabled':'')+'>'+esc(d.note)+'</textarea><button type="button" class="btn w" data-a="ttSendR" data-k="'+k+'"'+(!d.score||TT.sending?' disabled':'')+'>إرسال تقييم '+l+'</button></section>'}).join('')+'</div><div class="flex" style="justify-content:space-between;align-items:center"><button type="button" class="btn s" data-a="ttRateX"'+(TT.sending?' disabled':'')+'>رجوع للمحادثة</button>'+(TT.ratingSent?'<small role="status" class="mu">'+esc(TT.ratingSent)+'</small>':'')+'</div></div>'}
-function ttOpenH(){return'<div class="card chcard"><div class="flex" style="justify-content:space-between;flex-wrap:nowrap;gap:8px"><button type="button" class="btn s" data-a="ttBack">‹ رجوع</button><b style="flex:1;text-align:center">🎙 '+esc(TT.name)+"</b></div>"+(TT.err?'<div class="bar err">'+esc(TT.err)+"</div>":"")+'<div id="ttmsgs" class="chmsgs">'+ttMsgsH()+"</div>"+(TT.rate?ttRateH():'<textarea id="ttd" class="chd" rows="2" maxlength="1000" placeholder="اكتب رسالة..." data-c="ttd" data-on="input" aria-label="رسالة">'+esc(TT.draft)+'</textarea><div class="flex" style="margin-top:6px"><button type="button" class="btn w" data-a="ttSendT"'+(TT.sending?" disabled":"")+'>إرسال</button><button type="button" class="btn w" data-a="ttRate">⭐ تقييم التلاوة</button></div>')+"</div>"}
-C.ttd=el=>{TT.draft=el.value};C.ttn=el=>{const k=el.dataset.k;if(TT.ratings&&ttRatingKey(k)){const d=TT.ratings[k];d.note=el.value;d.id=""}};
-async function ttLoadList(){if(TT.busy)return;TT.busy=true;TT.err="";try{const j=await tRpc("teacher_tilawa_threads");TT.list=j.items||[]}catch(e){TT.err=e&&e.message=="nofn"?"ميزة التلاوة غير مفعّلة على الخادم بعد":tErr(e);if(TT.list===null)TT.list=[]}TT.busy=false;render(true)}
-async function ttPull(quiet){if(!TT.open)return;const p=TT.pid,s=TT.sid;try{const j=await tRpc("teacher_tilawa_list",{p_parent_id:p,p_student_id:s,p_limit:60});if(TT.sid!==s)return;const it=j.items||[],sg=it.map(x=>x.id+(x.reacts||[]).map(r=>r.who+r.e).join("")).join();if(sg!==TT.sig){const was=TT.msgs.length;TT.sig=sg;TT.msgs=it;const el=$("#ttmsgs");if(el){const near=el.scrollHeight-el.scrollTop-el.clientHeight<80;el.innerHTML=ttMsgsH();if(near||!was)el.scrollTop=el.scrollHeight}if(it.some(x=>x.from=="parent"))tRpc("teacher_tilawa_mark_read",{p_parent_id:p,p_student_id:s}).catch(()=>{})}TT.err=""}catch(e){if(!quiet){TT.err=tErr(e);render(true)}}}
-A.ttShow=el=>{TT.show=!(el&&el.dataset&&el.dataset.x);if(TT.show)TT.list=null;render(true)};
-A.ttPurge=async()=>{if(!confirm("حذف كل التسجيلات الصوتية الأقدم من 60 يوماً؟ تبقى الرسائل النصية والتقييمات. لا يمكن التراجع."))return;try{const j=await tRpc("teacher_tilawa_purge_audio",{p_days:60});toast("تم حذف "+(j.removed||0)+" تسجيل",null,4000)}catch(e){toast(tErr(e),null,4000)}};
-A.ttRef=()=>{TT.list=null;ttLoadList()};
-A.ttOpen=async el=>{TT.open=el.dataset.s;TT.pid=el.dataset.p;TT.sid=el.dataset.s;TT.name=el.dataset.n||"";TT.msgs=[];TT.sig="";TT.draft="";TT.note="";TT.rate=false;TT.h=0;TT.t=0;TT.err="";render(true);await ttPull(false);const el2=$("#ttmsgs");if(el2)el2.scrollTop=el2.scrollHeight;const r=(TT.list||[]).find(x=>x.student_id==TT.sid&&x.parent_id==TT.pid);if(r)r.unread=0};
-TT.ratings=ttNewRatings();TT.ratingSent="";
-A.ttBack=()=>{TT.open=null;TT.msgs=[];render(true);ttLoadList()};
-A.ttRate=()=>{if(!TT.ratings)TT.ratings=ttNewRatings();TT.rate=true;TT.ratingSent="";render(true)};
-A.ttRateX=()=>{TT.rate=false;render(true)};
-A.ttSt=el=>{const k=el.dataset.k,n=Number(el.dataset.v);if(TT.sending||!TT.ratings||!ttRatingKey(k)||!Number.isInteger(n)||n<1||n>5)return;const d=TT.ratings[k];if(d.score!==n)d.id="";d.score=n;render(true);const btn=document.querySelector('[data-a="ttSt"][data-k="'+k+'"][data-v="'+n+'"]');if(btn)btn.focus({preventScroll:true})};
-async function ttSend(body,done){if(TT.sending)return;TT.sending=true;TT.err="";render(true);try{await tRpc("teacher_tilawa_send",Object.assign({p_parent_id:TT.pid,p_student_id:TT.sid,p_client_id:"t"+Date.now()+Math.random().toString(36).slice(2,8)},body));TT.sending=false;done();render(true);TT.sig="";await ttPull(false);const el=$("#ttmsgs");if(el)el.scrollTop=el.scrollHeight}catch(e){TT.sending=false;toast(tErr(e),null,5000);render(true)}}
-A.ttSendT=()=>{const t=(TT.draft||"").trim();if(!t)return;ttSend({p_kind:"text",p_body:t},()=>{TT.draft=""})};
-A.ttSendR=async el=>{
- const k=el.dataset.k;if(!TT.open||TT.sending||!TT.ratings||!ttRatingKey(k))return;
- const drafts=TT.ratings,d=drafts[k];if(!Number.isInteger(d.score)||d.score<1||d.score>5)return;
- const pid=TT.pid,sid=TT.sid,l=TT_RATE_LABEL[k];
- const id=d.id||(d.id="t"+Date.now()+Math.random().toString(36).slice(2,10));
- const args={p_parent_id:pid,p_student_id:sid,p_client_id:id,p_kind:"rating",p_body:d.note.trim()};
- if(k==="h")args.p_hifz=d.score;else args.p_tajweed=d.score;
- const audio=[...TT.msgs].reverse().find(x=>x.kind==="audio");if(audio)args.p_reply_to=audio.id;
- const same=()=>TT.open&&TT.pid===pid&&TT.sid===sid&&TT.ratings===drafts;
- TT.sending=true;TT.ratingSent="";TT.err="";render(true);
- try{await tRpc("teacher_tilawa_send",args);if(!same())return;
-  drafts[k]={score:0,note:"",id:""};TT.ratingSent="تم إرسال تقييم "+l;TT.sig="";
-  await ttPull(true);
- }catch(e){if(same())toast(tErr(e),null,5000)}
- finally{TT.sending=false;if(same())render(true)}
-};
-A.ttDel=async el=>{if(!confirm("حذف هذه الرسالة؟"))return;try{await tRpc("teacher_tilawa_delete",{p_id:el.dataset.id});TT.sig="";await ttPull(false)}catch(e){toast(tErr(e),null,4000)}};
-A.ttPlay=async el=>{const id=el.dataset.id;if(TT.play==id&&TT.aud){TT.aud.pause();return}try{let u=TT.au[id];if(!u){const j=await tRpc("teacher_tilawa_audio",{p_id:id});if(!j.audio)throw 0;u=TT.au[id]=j.audio}if(TT.aud)TT.aud.pause();const a=new Audio(u);TT.aud=a;TT.play=id;const done=()=>{if(TT.play==id){TT.play=null;TT.aud=null;const e=$("#ttmsgs");if(e)e.innerHTML=ttMsgsH()}};a.onended=done;a.onpause=done;await a.play();const e=$("#ttmsgs");if(e)e.innerHTML=ttMsgsH()}catch(e){TT.play=null;toast("تعذّر تشغيل التسجيل",null,3000)}};
 /* ===== chat long-press menu: reactions + delete own message (2026-12-01). Needs internet; uses only teacher_chat_react / teacher_chat_delete. ===== */
 const CMX_E=["\u2764\uFE0F","\uD83D\uDC4D","\u2705"];let CMX_T=0,CMX_P=null;
 function cmxClose(){const e=document.getElementById("cmx");if(e)e.remove()}
@@ -4946,90 +4888,7 @@ async function corruptFlow(){let L=[];try{L=await snapList()}catch(e){}
 })();
 
 
-/* ===== wave player (v3): emerald/gold waveform for playback; unlock audio inside the tap; blob URL (no huge data URL); native-controls fallback ===== */
-const WV={a:null,id:null,pk:{},bl:{},fb:{},busy:{},dur:{}};
-const WVG="#1F6B4F",WVF="rgba(31,107,79,.26)",WVY="#C9A227";
-const WVSIL="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-function wvFmt(s){s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
-function wvB64Blob(d){const i=d.indexOf(","),mime=(d.slice(5,i).split(";")[0])||"audio/webm",bin=atob(d.slice(i+1)),n=bin.length,u=new Uint8Array(n);for(let k=0;k<n;k++)u[k]=bin.charCodeAt(k);return new Blob([u],{type:mime})}
-async function wvPeaksOf(blob){try{const ab=await blob.arrayBuffer(),C=window.AudioContext||window.webkitAudioContext;if(!C)return null;const cx=new C({sampleRate:8000});const buf=await cx.decodeAudioData(ab);const d=buf.getChannelData(0),N=150,step=Math.max(1,Math.floor(d.length/N)),p=[];let mx=0;for(let i=0;i<N;i++){let m=0;for(let j=i*step,e=Math.min(d.length,j+step);j<e;j+=3){const v=Math.abs(d[j]);if(v>m)m=v}p.push(m);if(m>mx)mx=m}try{cx.close()}catch(e){}return p.map(v=>mx?Math.pow(v/mx,.6):0)}catch(e){return null}}
-function wvH(id,dur,act){id=String(id);if(WV.fb[id])return'<audio controls preload="none" src="'+WV.fb[id]+'" style="width:100%"></audio>';WV.dur[id]=dur;const pl=WV.id==id&&WV.a&&!WV.a.paused;
- return'<div class="wvp"><button type="button" class="btn s wvb" data-a="'+act+'" data-id="'+esc(id)+'" data-wvb="'+esc(id)+'" aria-label="تشغيل">'+(pl?"⏸":"▶")+'</button><div class="wvm"><canvas class="wvc" data-wv="'+esc(id)+'" width="360" height="56"></canvas><span class="wvt" data-wvt="'+esc(id)+'">'+wvFmt(WV.id==id&&WV.a?WV.a.currentTime:0)+" / "+wvFmt(dur)+'</span><span class="wvk"><button type="button" class="wvs" data-wvsk="-10">−10ث</button><button type="button" class="wvs" data-wvsk="10">+10ث</button></span></div></div>'}
-function wvDrawOne(cv){const id=cv.dataset.wv,c=cv.getContext("2d"),W=cv.width,H=cv.height,pk=WV.pk[id],cur=WV.id==id&&WV.a,dur=WV.dur[id]||(cur&&isFinite(WV.a.duration)?WV.a.duration:0),pr=WV.dg&&WV.dg.id==id?WV.dg.f:(cur&&dur?Math.min(1,WV.a.currentTime/dur):0);c.clearRect(0,0,W,H);const me=!!(cv.closest&&cv.closest(".chb.me")),cA=me?"#E6C36A":WVG,cB=me?"rgba(255,248,225,.38)":WVF,cH=me?"#FFF8E1":WVY;const N=pk?pk.length:75,bw=W/N;for(let i=0;i<N;i++){const v=pk?pk[i]:.12+.1*((i*7)%5)/5,h=Math.max(4,v*H*.9),x=i*bw+bw*.2;c.fillStyle=(i+.5)/N<=pr?cA:cB;c.fillRect(x,(H-h)/2,Math.max(2,bw*.6),h)}
- const px=pr*W;c.fillStyle=cH;c.fillRect(Math.min(W-2,Math.max(0,px-1)),2,2,H-4);c.beginPath();c.arc(Math.min(W-2,Math.max(1,px)),3,3,0,7);c.arc(Math.min(W-2,Math.max(1,px)),H-3,3,0,7);c.fill()}
-function wvTick(){if(document.visibilityState=="hidden")return;document.querySelectorAll("canvas.wvc").forEach(cv=>{const id=cv.dataset.wv;if(!WV.pk[id]&&WV.bl[id]&&!WV.busy[id]){WV.busy[id]=1;wvPeaksOf(WV.bl[id]).then(p=>{if(p)WV.pk[id]=p;WV.busy[id]=0})}wvDrawOne(cv)});
- document.querySelectorAll("[data-wvb]").forEach(b=>{const id=b.dataset.wvb,pl=WV.id==id&&WV.a&&!WV.a.paused,t=pl?"⏸":"▶";if(b.textContent!=t)b.textContent=t});
- document.querySelectorAll("[data-wvt]").forEach(s=>{const id=s.dataset.wvt,cur=WV.id==id&&WV.a,t=wvFmt(cur?WV.a.currentTime:0)+" / "+wvFmt(WV.dur[id]||0);if(s.textContent!=t)s.textContent=t})}
-setInterval(wvTick,150);
-async function wvPlay(id,getBlob,explain){id=String(id);
- if(WV.id==id&&WV.a){if(WV.a.paused)WV.a.play().catch(()=>{});else WV.a.pause();return}
- if(WV.a){try{WV.a.pause()}catch(e){}}
- const a=new Audio();a.preload="auto";a.src=WVSIL;a.play().catch(()=>{});WV.a=a;WV.id=id;
- try{let bl=WV.bl[id];if(!bl){bl=await getBlob(id);if(!bl)throw{name:"nodata"};WV.bl[id]=bl}
-  if(WV.a!==a)return;const u=URL.createObjectURL(bl);a.onloadedmetadata=()=>{if(!isFinite(a.duration)){const h=()=>{a.removeEventListener('timeupdate',h);try{a.currentTime=0}catch(e){}};a.addEventListener('timeupdate',h);try{a.currentTime=1e101}catch(e){}}};a.src=u;a.onended=()=>{if(WV.a===a){a.currentTime=0}};await a.play()}
- catch(e){if(WV.a===a){WV.a=null;WV.id=null}const nm=e&&e.name?e.name:"err";
-  if(WV.bl[id]&&nm=="NotAllowedError"){WV.fb[id]=URL.createObjectURL(WV.bl[id])}
-  toast((explain&&nm!=="NotAllowedError")?explain(e):"تعذّر تشغيل التسجيل ("+nm+")"+(navigator.onLine===false&&nm=="nodata"?": افتحه مرة وأنت متصل":""),null,4000)}}
-function wvSeekF(id,f){const a=WV.a;if(!a||WV.id!=id)return;const d=(isFinite(a.duration)&&a.duration>0?a.duration:WV.dur[id])||0;if(d)try{a.currentTime=Math.min(Math.max(0,f),1)*d}catch(e){}}
-function wvF(cv,ev){const r=cv.getBoundingClientRect();return Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width))}
-document.addEventListener("pointerdown",ev=>{const cv=ev.target.closest&&ev.target.closest("canvas.wvc");if(!cv)return;const id=cv.dataset.wv;if(WV.id!=id||!WV.a)return;WV.dg={id,f:wvF(cv,ev),cv};try{cv.setPointerCapture(ev.pointerId)}catch(e){}ev.preventDefault()});
-document.addEventListener("pointermove",ev=>{if(WV.dg){WV.dg.f=wvF(WV.dg.cv,ev)}});
-document.addEventListener("pointerup",()=>{if(WV.dg){const g=WV.dg;WV.dg=null;wvSeekF(g.id,g.f)}});document.addEventListener("pointercancel",()=>{WV.dg=null});
-document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-wvsk]");if(!b||!WV.a)return;const a=WV.a,d=(isFinite(a.duration)&&a.duration>0?a.duration:(WV.dur[WV.id]||0))||1e9;try{a.currentTime=Math.min(d,Math.max(0,a.currentTime+(+b.dataset.wvsk)))}catch(e){}});
-/* live recording waveform: scrolling bars, centred gold playhead, second labels */
-const RW={hist:[],an:null,cx:null,buf:null,t:0,id:""};
-function rwStart(stream,canvasId){rwStop();RW.hist=[];RW.id=canvasId;try{const C=window.AudioContext||window.webkitAudioContext;RW.cx=new C();const src=RW.cx.createMediaStreamSource(stream);RW.an=RW.cx.createAnalyser();RW.an.fftSize=1024;src.connect(RW.an);RW.buf=new Uint8Array(RW.an.fftSize)}catch(e){RW.an=null}
- RW.t=setInterval(()=>{if(RW.an){RW.an.getByteTimeDomainData(RW.buf);let s=0;for(let i=0;i<RW.buf.length;i++){const v=(RW.buf[i]-128)/128;s+=v*v}RW.hist.push(Math.min(1,Math.sqrt(s/RW.buf.length)*3.2))}else RW.hist.push(0);rwDraw()},80)}
-function rwStop(){clearInterval(RW.t);RW.t=0;try{if(RW.cx)RW.cx.close()}catch(e){}RW.cx=null;RW.an=null}
-function rwDraw(){const cv=document.getElementById(RW.id);if(!cv)return;const c=cv.getContext("2d"),W=cv.width,H=cv.height,cy=(H-14)/2,n=RW.hist.length,mid=W/2,gap=6;c.clearRect(0,0,W,H);c.font="11px sans-serif";c.textAlign="center";
- for(let i=0;i<n;i++){const x=mid-(n-1-i)*gap;if(x<-4)continue;const h=Math.max(3,RW.hist[i]*(H-18));c.fillStyle=WVG;c.fillRect(x-1.5,cy-h/2,3,h);if(i%25==0){c.fillStyle="rgba(31,107,79,.7)";c.fillText(wvFmt(i*.08),x,H-2)}}
- for(let k=1;k<=Math.floor(mid/gap);k++){const x=mid+k*gap;c.fillStyle=WVF;c.fillRect(x-1.5,cy-2,3,4)}
- c.fillStyle=WVY;c.fillRect(mid-1,2,2,H-18);c.beginPath();c.arc(mid,3,3,0,7);c.arc(mid,H-16,3,0,7);c.fill()}
-
-async function ttGetBlob(id){const j=await tRpc("teacher_tilawa_audio",{p_id:id},120000);if(!j.audio&&j.audio_path)throw new Error("tt_path_only");if(!j.audio)return null;return wvB64Blob(j.audio)}
-function ttPlaybackMessage(e){
- const n=e&&e.name,m=e&&e.message;
- if(m==="net")return "لم يكتمل تحميل التسجيل. تأكّد من الإنترنت ثم اضغط تشغيل مرة أخرى.";
- if(m==="cfg"||m==="pw"||m==="t2auth")return "لم يتم التحقق من صلاحية تشغيل التسجيل. تحقّق من الحساب داخل التطبيق.";
- if(m==="tt_response_read")return "لم يكتمل وصول ردّ خدمة الصوت. جرّب مرة أخرى وأنت متصل. (ص1)";
- if(m==="tt_response_format")return "خدمة الصوت أرسلت ردًّا لم يتعرّف عليه التطبيق. (ص2)";
- if(m==="tt_response_refused")return "خدمة الصوت لم ترسل التسجيل المطلوب. (ص3)";
- if(/^tt_http_[1-5]$/.test(m||""))return "خدمة الصوت تعذّر عليها إكمال الطلب. (ص4)";
- if(m==="nofn")return "خدمة تحميل التلاوات غير متاحة في هذه النسخة من التطبيق.";
- if(m==="tt_storage")return "تعذّر تحميل ملف التسجيل. جرّب تشغيله مرة أخرى وأنت متصل.";
- if(m==="tt_path_only")return "هذه النسخة لا تدعم تشغيل هذا التسجيل. افتح النسخة المحدّثة من نفس التطبيق.";
- if(n==="nodata")return "لم يصل ملف الصوت مع الرسالة. ظهور المدة لا يعني أن الملف جاهز.";
- if(n==="NotSupportedError"||n==="InvalidCharacterError")return "وصل ملف الصوت لكن تعذّر تشغيل صيغته على هذا الجهاز.";
- return "تعذّر تشغيل التسجيل. جرّب تسجيلاً آخر لتعرف إن كانت المشكلة في هذا التسجيل فقط.";
-}
-A.ttPlay=el=>wvPlay(el.dataset.id,ttGetBlob,ttPlaybackMessage);
-
-/* ===== v5 teacher: day separators, reactions, attach audio file ===== */
-function ttDayL(s){const x=new Date(s),t=new Date(),y=new Date(t.getTime()-864e5);if(x.toDateString()==t.toDateString())return"اليوم";if(x.toDateString()==y.toDateString())return"أمس";try{return x.toLocaleDateString("ar-u-nu-latn",{weekday:"long",day:"numeric",month:"long"})}catch(e){return x.getDate()+"/"+(x.getMonth()+1)}}
-const _ttMsgsH5=ttMsgsH;
-ttMsgsH=function(){TT._ld=null;return _ttMsgsH5()};
-const _ttMsgH5=ttMsgH;
-ttMsgH=function(m){let h=_ttMsgH5(m);const d=new Date(m.created_at||Date.now()).toDateString();let sep="";if(TT._ld!==d){TT._ld=d;sep='<div class="dsep"><span>'+esc(ttDayL(m.created_at||Date.now()))+'</span></div>'}
- const rx=m.reacts||[];const chip=(e,ic)=>{const l=rx.filter(r=>r.e==e);const mine=l.some(r=>r.who=="teacher");return'<button type="button" class="rxc'+(mine?" on":"")+'" data-a="ttRx" data-id="'+esc(m.id)+'" data-e="'+e+'" aria-label="تفاعل">'+ic+(l.length?" "+l.length:"")+"</button>"};
- return sep+h.replace(/<\/div>$/,'<div class="rxb">'+chip("up","👍")+chip("heart","❤️")+"</div></div>")};
-A.ttRx=async el=>{const id=el.dataset.id,e=el.dataset.e;const m=TT.msgs.find(x=>x.id==id);if(!m)return;m.reacts=m.reacts||[];const i=m.reacts.findIndex(r=>r.who=="teacher"&&r.e==e);if(i>=0)m.reacts.splice(i,1);else m.reacts.push({who:"teacher",e});const box=$("#ttmsgs");if(box)box.innerHTML=ttMsgsH();
- try{await tRpc("teacher_tilawa_react",{p_id:id,p_emoji:e})}catch(x){toast(tErr(x),null,3000);TT.sig="";ttPull(false)}};
-const _ttOpenH5=ttOpenH;
-ttOpenH=function(){const h=_ttOpenH5();return h.replace("⭐ تقييم التلاوة</button>",'⭐ تقييم التلاوة</button><button type="button" class="btn" data-a="ttAtt" aria-label="إرفاق ملف صوتي" style="min-width:48px">📎</button>')};
-function wvFileType(f){const n=(f.name||"").toLowerCase(),e=n.slice(n.lastIndexOf(".")+1);return{mp3:"audio/mpeg",m4a:"audio/x-m4a",mp4:"audio/mp4",aac:"audio/aac",ogg:"audio/ogg",oga:"audio/ogg",opus:"audio/ogg",wav:"audio/wav",webm:"audio/webm",flac:"audio/flac"}[e]||(/^audio\/(webm|mp4|ogg|mpeg|mp3|x-m4a|m4a|aac|wav|x-wav|wave|opus|flac)/.test(f.type||"")?f.type.split(";")[0]:"")}
-function wvFileDur(bl){return new Promise(res=>{const a=new Audio(),u=URL.createObjectURL(bl);let d=0;const fin=v=>{if(d)return;d=1;try{URL.revokeObjectURL(u)}catch(e){}res(v)};a.preload="metadata";a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0)fin(a.duration);else{a.currentTime=1e7;a.ontimeupdate=()=>fin(isFinite(a.duration)?a.duration:0)}};a.onerror=()=>fin(0);setTimeout(()=>fin(0),8000);a.src=u})}
-function ttB64(bl){return new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=rej;f.readAsDataURL(bl)})}
-A.ttAtt=()=>{if(TT.sending)return;const i=document.getElementById("ttfi");if(i)i.click()};
-(function(){const i=document.createElement("input");i.type="file";i.id="ttfi";i.accept="audio/*,.m4a,.mp3,.ogg,.opus,.aac,.wav";i.style.display="none";document.body.appendChild(i);
- i.onchange=async()=>{const f=i.files&&i.files[0];i.value="";if(!f)return;const ty=wvFileType(f);if(!ty){toast("نوع الملف غير مدعوم. اختر ملفاً صوتياً (mp3, m4a, ogg, wav, aac)",null,4000);return}
-  if(f.size*4/3+60>8990000){toast("الملف كبير: الحد الأقصى نحو 6.7 ميغابايت",null,4000);return}
-  const bl=new Blob([f],{type:ty});const d=Math.round(await wvFileDur(bl));if(!d){toast("تعذّر قراءة الملف الصوتي",null,3000);return}if(d>1300){toast("الملف أطول من 21 دقيقة",null,3000);return}
-  if(!confirm("إرسال هذا الملف الصوتي ("+ttDur(d)+") إلى ولي الأمر؟"))return;
-  if(TT.sending)return;TT.sending=true;toast("جاري رفع الملف...",null,60000);
-  try{const a=await ttB64(bl);await tRpc("teacher_tilawa_send_audio",{p_parent_id:TT.pid,p_student_id:TT.sid,p_audio:a,p_dur:Math.max(1,d),p_client_id:"t"+Date.now()+Math.random().toString(36).slice(2,8)},180000);TT.sending=false;toast("تم الإرسال",null,2500);TT.sig="";await ttPull(false);const el=$("#ttmsgs");if(el)el.scrollTop=el.scrollHeight}
-  catch(e){TT.sending=false;toast("تعذّر رفع الملف، حاول مرة أخرى",null,4000)}}})();
-
-/* ===== v6 teacher: follow-up board (تنتظر ردك، تلاوات الأسبوع، نشاط الأولياء بألوان) ===== */
+/* ===== v6 teacher: follow-up board (تنتظر ردك، نشاط الأولياء بألوان) ===== */
 function fuLoad(){const F=ui.fu=ui.fu||{d:null,busy:false,err:"",at:0};if(F.busy)return;F.busy=true;tRpc("teacher_followup").then(j=>{F.d=j;F.err="";F.at=Date.now()}).catch(e=>{F.err=e&&e.message=="nofn"?"ميزة المتابعة غير مفعّلة على الخادم بعد":"تعذّر تحميل المتابعة"}).then(()=>{F.busy=false;render(true)})}
 function fuAge(s){const n=dashDays(s);return n==null?"":n==0?"اليوم":n==1?"منذ يوم":n==2?"منذ يومين":n<=10?"منذ "+n+" أيام":"منذ "+n+" يوماً"}
 function fuDot(c){return'<span style="width:12px;height:12px;border-radius:50%;display:inline-block;flex:none;background:'+({g:"#2E9E6B",y:"#E6B422",r:"#D0453B"})[c]+'"></span>'}
@@ -5043,29 +4902,25 @@ function fuCard(){const c=pubCfg();if(!pubReady(c))return"";const F=ui.fu=ui.fu|
  if(!F.d)return top+(F.err?'<div class="bar err">'+esc(F.err)+"</div>":'<div class="card mu">جاري التحميل...</div>')+more;
  const d=F.d;let h=top+(F.err?'<div class="bar err">'+esc(F.err)+"</div>":"");
  const W=[];(d.chat||[]).forEach(x=>W.push({t:"c",since:x.since,pid:x.parent_id,name:x.parent,sub:"رسالة "+fuAge(x.since)+(x.preview?': "'+esc(x.preview)+'"':"")}));
- (d.tilawa||[]).forEach(x=>W.push({t:"t",since:x.since,pid:x.parent_id,sid:x.student_id,name:x.student,sub:"تلاوة بلا تقييم "+fuAge(x.since)+(x.n>1?" ("+x.n+")":"")+(x.dur_s?" · "+ttDur(x.dur_s):"")}));
  W.sort((a,b)=>new Date(a.since)-new Date(b.since));
  let wb=W.length?"":'<div class="mu">لا شيء ينتظر ردك الآن</div>';
- W.slice(0,6).forEach(w=>{const n=dashDays(w.since)||0;wb+=fuRow(n>=3?"r":n>=1?"y":"g",esc(w.name),w.sub,'<button type="button" class="btn" data-a="fuOpen" data-t="'+w.t+'" data-p="'+esc(w.pid)+'" data-s="'+esc(w.sid||"")+'" data-n="'+esc(w.name)+'" style="min-height:44px;min-width:72px">'+(w.t=="t"?"قيّم":"افتح")+"</button>")});
+ W.slice(0,6).forEach(w=>{const n=dashDays(w.since)||0;wb+=fuRow(n>=3?"r":n>=1?"y":"g",esc(w.name),w.sub,'<button type="button" class="btn" data-a="fuOpen" data-t="'+w.t+'" data-p="'+esc(w.pid)+'" data-s="'+esc(w.sid||"")+'" data-n="'+esc(w.name)+'" style="min-height:44px;min-width:72px">'+"افتح"+"</button>")});
  if(W.length>6)wb+='<div class="mu">و '+(W.length-6)+" أخرى في تبويب المحادثات</div>";
  h+=fuSec("wait","تنتظر ردك",W.length||"",wb,true);
  const act={};(d.activity||[]).forEach(a=>act[a.parent_id]=a);const L=((ui.par&&ui.par.list)||[]).filter(p=>!p.revoked);
- const R=L.map(p=>{const a=act[p.id]||{},n=dashDays(p.last_viewed_at),col=n!=null&&n<=7?"g":n!=null&&n<14?"y":"r";const ev=[[p.last_viewed_at,"فتح التقرير"],[a.last_chat,"رسالة"],[a.last_tilawa,"تلاوة"]].filter(x=>x[0]).sort((x,y)=>new Date(y[0])-new Date(x[0]))[0];return{p,col,n,ev,kids:(p.children||[]).map(x=>x.first_name).join("، ")}}).sort((a,b)=>({r:0,y:1,g:2})[a.col]-({r:0,y:1,g:2})[b.col]||(b.n==null?1e9:b.n)-(a.n==null?1e9:a.n));
+ const R=L.map(p=>{const a=act[p.id]||{},n=dashDays(p.last_viewed_at),col=n!=null&&n<=7?"g":n!=null&&n<14?"y":"r";const ev=[[p.last_viewed_at,"فتح التقرير"],[a.last_chat,"رسالة"]].filter(x=>x[0]).sort((x,y)=>new Date(y[0])-new Date(x[0]))[0];return{p,col,n,ev,kids:(p.children||[]).map(x=>x.first_name).join("، ")}}).sort((a,b)=>({r:0,y:1,g:2})[a.col]-({r:0,y:1,g:2})[b.col]||(b.n==null?1e9:b.n)-(a.n==null?1e9:a.n));
  const cnt=k=>R.filter(r=>r.col==k).length;
  let pb='<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:4px"><span>'+fuDot("r")+" "+cnt("r")+' يحتاج متابعة</span><span>'+fuDot("y")+" "+cnt("y")+' تنبيه</span><span>'+fuDot("g")+" "+cnt("g")+" نشط</span></div>";
  const need=R.filter(r=>r.col!="g");if(!need.length)pb+='<div class="mu">الجميع نشط</div>';
  need.slice(0,6).forEach(r=>{pb+=fuRow(r.col,esc(r.kids||r.p.display_name),r.n==null?"لم يفتح التقرير أبداً":"لم يفتح "+fuAge(r.p.last_viewed_at))});
  h+=fuSec("prio","أولوية الطلاب",need.length||"",pb,true);
- const wk=d.week||{},tot=wk.total||0,rec=wk.recited||0,pc=tot?Math.round(rec*100/tot):0;
- let tb='<div class="mu">'+rec+" من "+tot+" سمّعوا"+(wk.unrated?" · "+wk.unrated+" بانتظار تقييمك":"")+'</div><div style="height:10px;border-radius:5px;background:#e8e4d3;overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:'+pc+'%;background:#1F6B4F"></i></div>'+((wk.missing||[]).length?'<div class="mu" style="font-size:13px">لم يسمّعوا: '+wk.missing.slice(0,8).map(esc).join("، ")+(wk.missing.length>8?" وغيرهم":"")+"</div>":"");
- h+=fuSec("til","تلاوات هذا الأسبوع",rec+"/"+tot,tb,true);
  let ab="";R.forEach(r=>{ab+=fuRow(r.col,esc(r.p.display_name)+(r.kids?' <span class="mu">· '+esc(r.kids)+"</span>":""),r.ev?"آخر نشاط: "+fuAge(r.ev[0]).replace("منذ ","قبل ")+" · "+r.ev[1]:"لا نشاط بعد")});
  h+=fuSec("act","آخر نشاط الأولياء",R.length||"",ab||'<div class="mu">لا أولياء</div>',false);
  return h+more}
-A.fuTog=el=>{const o=(ui.fo=ui.fo||{}),k=el.dataset.k,def={wait:1,prio:1,til:1,act:0,more:0,dates:0}[k];o[k]=!(o[k]===undefined?!!def:o[k]);render(true)};
+A.fuTog=el=>{const o=(ui.fo=ui.fo||{}),k=el.dataset.k,def={wait:1,prio:1,act:0,more:0,dates:0}[k];o[k]=!(o[k]===undefined?!!def:o[k]);render(true)};
 function fuWeek(){const[a,b]=wrange();const o=fuOpenS("dates",false);return'<div class="card" style="padding:6px 10px"><div class="flex" style="flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:6px"><button type="button" class="btn s ic" data-a="wnav" data-v="1" aria-label="الأسبوع التالي" style="min-width:44px;min-height:44px">›</button><button type="button" data-a="fuTog" data-k="dates" style="all:unset;flex:1;text-align:center;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px"><b>'+dlab(a)+" – "+dlab(b)+'</b><span style="color:var(--g)">'+(o?"▾":"◂")+'</span></button><button type="button" class="btn s ic" data-a="wnav" data-v="-1" aria-label="الأسبوع السابق" style="min-width:44px;min-height:44px">‹</button></div>'+(o?'<div class="row"><div><label>من</label><input type="date" lang="ar-u-nu-latn" data-c="wf" value="'+a+'"></div><div><label>إلى</label><input type="date" lang="ar-u-nu-latn" data-c="wt" value="'+b+'"></div></div>':"")+"</div>"}
 A.fuRef=()=>{const F=ui.fu;if(F){F.err=""}fuLoad()};
-A.fuOpen=el=>{const t=el.dataset.t;A.sub({dataset:{tab:"portal",v:"chat"}});if(t=="c")A.chOpen({dataset:{id:el.dataset.p,n:el.dataset.n}});else{TT.show=true;A.ttOpen({dataset:{s:el.dataset.s,p:el.dataset.p,n:el.dataset.n}})}};
+A.fuOpen=el=>{A.sub({dataset:{tab:"portal",v:"chat"}});A.chOpen({dataset:{id:el.dataset.p,n:el.dataset.n}})};
 const _dashRef6=A.dashRef;A.dashRef=async()=>{fuLoad();await _dashRef6()};
 
 /* ===== v7 teacher: offline cache for the parents section (read RPCs) + text send queue ===== */
@@ -5073,8 +4928,8 @@ const TCDB=new Promise(res=>{try{const q=indexedDB.open("halaqa_tcache",1);q.onu
 async function tcGet(k){const d=await TCDB;if(!d)return null;return new Promise(r=>{try{const q=d.transaction("k").objectStore("k").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 async function tcSet(k,v){const d=await TCDB;if(!d)return;try{d.transaction("k","readwrite").objectStore("k").put(v,k)}catch(e){}}
 const TC={off:false,flushing:false};
-const TC_READ=/^(parent_list|teacher_chat_threads|teacher_chat_messages|teacher_tilawa_threads|teacher_tilawa_list|teacher_followup|teacher_announce_list|teacher_announce_count|teacher_interactions|teacher_alert_list)$/;
-const TC_Q=/^(teacher_chat_send|teacher_tilawa_send)$/;
+const TC_READ=/^(parent_list|teacher_chat_threads|teacher_chat_messages|teacher_followup|teacher_announce_list|teacher_announce_count|teacher_interactions|teacher_alert_list)$/;
+const TC_Q=/^teacher_chat_send$/;
 function tcId(){const c=pubCfg();let h=0;const s=String(c.url||"")+"|"+String(c.pw||"");for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(h>>>0).toString(36)}
 function tcQGet(){try{return JSON.parse(localStorage.getItem("tcq_"+tcId())||"[]")||[]}catch(e){return[]}}
 function tcQSet(a){try{localStorage.setItem("tcq_"+tcId(),JSON.stringify(a))}catch(e){}}
@@ -5083,20 +4938,20 @@ const _tRpc7=tRpc;
 tRpc=async function(fn,args,ms){
  if(TC_READ.test(fn)){const k="tc:"+tcId()+":"+fn+":"+JSON.stringify(args||{});
   try{const r=await _tRpc7(fn,args,ms);TC.off=false;tcSet(k,{t:Date.now(),v:r});try{localStorage.setItem("tcok_"+tcId(),String(Date.now()))}catch(e){}tcFlush();return r}
-  catch(e){if(e&&e.message=="net"){TC.off=true;const c=await tcGet(k);if(c&&c.v){const v=JSON.parse(JSON.stringify(c.v));const q=tcQGet().filter(x=>x.fn=="teacher_chat_send"&&fn=="teacher_chat_messages"&&x.args.p_parent_id==(args||{}).p_parent_id||x.fn=="teacher_tilawa_send"&&fn=="teacher_tilawa_list"&&x.args.p_parent_id==(args||{}).p_parent_id&&x.args.p_student_id==(args||{}).p_student_id);
+  catch(e){if(e&&e.message=="net"){TC.off=true;const c=await tcGet(k);if(c&&c.v){const v=JSON.parse(JSON.stringify(c.v));const q=tcQGet().filter(x=>x.fn=="teacher_chat_send"&&fn=="teacher_chat_messages"&&x.args.p_parent_id==(args||{}).p_parent_id);
     const key="items";if(q.length&&Array.isArray(v[key]))q.forEach(x=>v[key].push({id:"q"+(x.args.p_client_id||x.t),from:"teacher",kind:"text",body:x.args.p_body,created_at:new Date(x.t).toISOString(),pending:1}));
     render&&setTimeout(()=>{},0);return v}}throw e}}
  if(TC_Q.test(fn)){try{return await _tRpc7(fn,args,ms)}catch(e){if(e&&e.message=="net"&&args&&args.p_body!=null&&(args.p_kind||"text")=="text"){const q=tcQGet();q.push({fn,args,t:Date.now()});tcQSet(q);TC.off=true;toast("لا يوجد اتصال. ستُرسل الرسالة تلقائياً عند عودة الإنترنت",null,4000);return{ok:true,queued:true}}throw e}}
  return _tRpc7(fn,args,ms)};
-async function tcFlush(){if(TC.flushing)return;const q=tcQGet();if(!q.length)return;TC.flushing=true;let sent=0,bad=0;
+async function tcFlush(){if(TC.flushing)return;const q=tcQGet().filter(x=>TC_Q.test(x.fn));if(!q.length)return;TC.flushing=true;let sent=0,bad=0;
  try{for(const x of q.slice()){try{await _tRpc7(x.fn,x.args);sent++}catch(e){if(e&&e.message=="net")break;bad++}const cur=tcQGet().filter(y=>!(y.t==x.t&&y.fn==x.fn));tcQSet(cur)}}finally{TC.flushing=false}
- if(sent){toast("أُرسلت "+sent+" رسالة كانت بانتظار الإنترنت",null,3500);if(TT.open)ttPull(false);const C=CH();if(C.open)chPull(true)}
+ if(sent){toast("أُرسلت "+sent+" رسالة كانت بانتظار الإنترنت",null,3500);const C=CH();if(C.open)chPull(true)}
  if(bad)toast("تعذّر إرسال "+bad+" رسالة",null,4000);render(true)}
-function tcNote(){const n=tcQGet().length,off=TC.off||navigator.onLine===false;if(!off&&!n)return"";const t=tcOkAt();
+function tcNote(){const n=tcQGet().filter(x=>TC_Q.test(x.fn)).length,off=TC.off||navigator.onLine===false;if(!off&&!n)return"";const t=tcOkAt();
  return'<div class="card" style="background:#FFF7DD;border-color:#E6C36A;padding:10px 12px"><b>'+(off?"أنت بدون إنترنت":"")+"</b>"+(t?'<div class="mu" style="font-size:13px">آخر تحديث: '+chWhen(new Date(t).toISOString())+"</div>":'<div class="mu" style="font-size:13px">لم تُحفظ بيانات بعد. افتح هذه الصفحة مرة وأنت متصل ليُحفظ للعرض بدون إنترنت.</div>')+(n?'<div style="font-size:13px;margin-top:2px">'+n+" رسالة بانتظار الإرسال</div>":"")+"</div>"}
 const _vPortal7=vPortal;
 vPortal=function(){let h=_vPortal7();if(TC.off||navigator.onLine===false){h=h.replace(/لا يوجد أولياء أمور مرتبطون بحسابك بعد[^<]*|لا يوجد أولياء أمور بعد\.|لا يوجد طلاب مرتبطون بأولياء أمور بعد\./g,"لم تُحمَّل البيانات بعد (بدون إنترنت).")}return tcNote()+h};
-window.addEventListener("online",()=>{TC.off=false;ui.fu=null;if(ui.par)ui.par.list=null;if(ui.ch)ui.ch.list=null;TT.list=null;tcFlush();try{tqFlush()}catch(e){}render(true)});
+window.addEventListener("online",()=>{TC.off=false;ui.fu=null;if(ui.par)ui.par.list=null;if(ui.ch)ui.ch.list=null;tcFlush();try{tqFlush()}catch(e){}render(true)});
 window.addEventListener("offline",()=>{TC.off=true;render(true)});
 setTimeout(tcFlush,3000);
 </script><script>

@@ -1,7 +1,7 @@
 /* service worker for the parent page only (scope: parent.html). Handles push notifications. */
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CN).then(c => Promise.all(SH.map(u => fetch(u, {cache: "reload"}).then(r => r && r.ok && c.put(new URL(u, self.location.href).href, r)).catch(() => 0)))).catch(() => 0)); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k === "hq-shell-v1").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-const CN="hq-shell-v2",SH=["parent.html","parent-icon2-192.png","../favicon.ico"];
+self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k === "hq-shell-v1" || k === "hq-shell-v2").map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const CN="hq-shell-v3",SH=["parent.html","parent-icon2-192.png","../favicon.ico"];
 self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   const hu = new URL(r.url).hostname; if (hu === "fonts.googleapis.com" || hu === "fonts.gstatic.com") { e.respondWith(caches.open(CN).then(c => c.match(r).then(hit => { const f = fetch(r).then(x => { if (x && (x.ok || x.type === "opaque")) c.put(r, x.clone()); return x; }).catch(() => hit || Response.error()); return hit || f; }))); return; }
@@ -16,13 +16,13 @@ self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = {}; }
   if (!d || typeof d !== "object") d = {};
+  if (d.kind === "tilawa") return;
   const summaries = new Map([
     ["daily_report", "نُشر تقرير يومي جديد. افتح التطبيق للاطّلاع عليه."],
     ["weekly_report", "نُشر تقرير أسبوعي جديد. افتح التطبيق للاطّلاع عليه."],
     ["week_table", "نُشر تقرير أسبوعي جديد. افتح التطبيق للاطّلاع عليه."],
     ["monthly_report", "نُشر تقرير شهري جديد. افتح التطبيق للاطّلاع عليه."],
     ["chat", "وصلتك رسالة جديدة من المحفّظ. افتح التطبيق لقراءتها."],
-    ["tilawa", "فيه تحديث جديد في قسم التلاوة. افتح التطبيق للتفاصيل."],
     ["follow_alert", "فيه تنبيه متابعة جديد. افتح التطبيق للتفاصيل."]
   ]);
   const icon = new URL("parent-icon2-192.png", self.location.href).href;
@@ -35,6 +35,7 @@ self.addEventListener("push", e => {
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const dt = e.notification.data || {};
+  if (dt.kind === "tilawa") return;
   const base = dt.url || self.registration.scope;
   const kind = dt.kind || "", ws = dt.ws || "", sid = dt.sid || "";
   const q = kind ? (base + (base.indexOf("?") < 0 ? "?" : "&") + "n=" + encodeURIComponent(kind + "|" + ws + "|" + sid)) : base;
