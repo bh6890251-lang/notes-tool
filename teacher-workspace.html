@@ -1037,6 +1037,48 @@ html:root body #app #main .card.hero.today-head.today-compact>.dayopt.tcompact-o
 #main .today-compact .tcompact-options strong{padding:1px 4px;border-radius:3px;background:#f7e9b7;color:#463619;font-size:11px;line-height:1.4;font-weight:750}
 #main .today-compact .tcompact-options summary svg{inline-size:15px;block-size:15px;color:var(--g);flex:none}
 #main .today-compact .tcompact-options[open] summary svg{transform:rotate(180deg)}
+/* Compact student cards, only in Today; retain swipe, editor and record actions. */
+html:root body #app #main .card.sc.today-student[data-state]{--tc-bg:var(--cd);background:var(--tc-bg);border:1px solid var(--bd);border-radius:10px;box-shadow:none;margin:0 0 4px;padding:0;min-width:0}
+html:root body #app #main .card.sc.today-student:last-child{margin-block-end:0}
+html:root body #app #main .today-student .swr{border-radius:9px;background:var(--tc-bg)}
+html:root body #app #main .today-student .today-student-toggle{display:grid;grid-template-columns:24px minmax(0,1fr) auto 18px;align-items:center;gap:6px;min-height:36px!important;padding:3px 8px;margin:0;background:var(--tc-bg);color:var(--tx);font:inherit;line-height:1.15}
+#main .today-student .today-student-toggle::before{content:none}
+#main .today-student .today-student-toggle:focus-visible{outline:2px solid var(--g);outline-offset:-3px;border-radius:8px}
+#main .today-student .today-student-name{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:14px;font-weight:750;white-space:nowrap}
+#main .today-student .today-student-name bdi{flex:none;color:var(--mu);font-size:11.5px;font-weight:600}
+#main .today-student .today-student-name b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:inherit}
+#main .today-student .today-student-avatar,#main .today-student .today-student-chip{background:var(--tc-fill);color:var(--tc-ink);font-weight:750;white-space:nowrap}
+#main .today-student .today-student-avatar{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:750 13px/1 Arial,sans-serif}
+#main .today-student .today-student-chip{padding:3px 6px;border-radius:5px;font-size:11px;line-height:1.12}
+#main .today-student .cv{display:grid;place-items:center;color:var(--mu)}
+#main .today-student .cv svg{inline-size:12px;block-size:12px}
+html:root body #app #main .card.sc.today-student[data-state=unlogged]{--tc-fill:#edf2f0;--tc-ink:#435952}
+html:root body #app #main .card.sc.today-student[data-state=heard]{--tc-fill:#e4f0e7;--tc-ink:#195a3e}
+html:root body #app #main .card.sc.today-student[data-state=nohear]{--tc-fill:#faf0d8;--tc-ink:#73501d}
+html:root body #app #main .card.sc.today-student[data-state=repeat]{--tc-fill:#eceaf6;--tc-ink:#594478}
+html:root body #app #main .card.sc.today-student[data-state=absent]{--tc-fill:#f7e6e4;--tc-ink:#8a3b38}
+html:root body #app #main .card.sc.today-student[data-state=excused]{--tc-fill:#e8eef4;--tc-ink:#355976}
+html:root body #app #main .card.sc.today-student[data-state=present]{--tc-fill:#e4f0e7;--tc-ink:#195a3e}
+#main .today-student .today-student-plan{display:flex;align-items:center;gap:4px;width:fit-content;max-width:calc(100% - 43px);margin:0 36px 4px 6px;padding:2px 6px;min-height:24px;border-radius:5px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);cursor:pointer;font:inherit;font-size:10px;font-weight:730;line-height:1.15;text-align:start}
+#main .today-student .today-student-plan span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#main .today-student .today-student-plan svg{width:11px;height:11px;flex:none;color:var(--g)}
+#main .today-student .today-student-plan:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+html:root.dk body #app #main .card.sc.today-student[data-state=heard]{--tc-fill:#234536;--tc-ink:#b5e3c8}
+html:root.dk body #app #main .card.sc.today-student[data-state=present]{--tc-fill:#233f35;--tc-ink:#b5dcc8}
+html:root.dk body #app #main .card.sc.today-student[data-state=nohear]{--tc-fill:#45391f;--tc-ink:#f2d49b}
+html:root.dk body #app #main .card.sc.today-student[data-state=repeat]{--tc-fill:#3a304d;--tc-ink:#ded0f1}
+html:root.dk body #app #main .card.sc.today-student[data-state=absent]{--tc-fill:#482b29;--tc-ink:#f4b8b3}
+html:root.dk body #app #main .card.sc.today-student[data-state=excused]{--tc-fill:#293b4b;--tc-ink:#c1daf0}
+html:root.dk body #app #main .card.sc.today-student[data-state=unlogged]{--tc-fill:#283732;--tc-ink:#c1d0c9}
+@media(prefers-color-scheme:dark){
+html:root.auto body #app #main .card.sc.today-student[data-state=heard]{--tc-fill:#234536;--tc-ink:#b5e3c8}
+html:root.auto body #app #main .card.sc.today-student[data-state=present]{--tc-fill:#233f35;--tc-ink:#b5dcc8}
+html:root.auto body #app #main .card.sc.today-student[data-state=nohear]{--tc-fill:#45391f;--tc-ink:#f2d49b}
+html:root.auto body #app #main .card.sc.today-student[data-state=repeat]{--tc-fill:#3a304d;--tc-ink:#ded0f1}
+html:root.auto body #app #main .card.sc.today-student[data-state=absent]{--tc-fill:#482b29;--tc-ink:#f4b8b3}
+html:root.auto body #app #main .card.sc.today-student[data-state=excused]{--tc-fill:#293b4b;--tc-ink:#c1daf0}
+html:root.auto body #app #main .card.sc.today-student[data-state=unlogged]{--tc-fill:#283732;--tc-ink:#c1d0c9}
+}
 </style>
 </head><body><section id="halreg-workspace-gate"><h1>فتح حلقة المحفّظ</h1><p role="status" id="halreg-gate-status">جارٍ التحقّق من الحساب…</p><button type="button" class="btn" id="halreg-gate-retry" hidden>حاول من جديد</button><button type="button" class="btn s" id="halreg-gate-logout" hidden>تسجيل الخروج من هذا الجهاز</button><p><a href="./teacher-access.html?sign-in=1">العودة إلى تسجيل الدخول</a></p></section><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script type="text/plain" data-halreg-start>
@@ -1521,9 +1563,29 @@ h+='<div class="en">'+entryHtml(id,-1,d,scSel)+"</div>";
  (d.t||[]).forEach((x,j)=>{h+='<div class="en"><div class="xt"><span>📝 اختبار</span><button type="button" class="btn s ic" data-a="dt_" '+a+' data-j="'+j+'" aria-label="حذف الاختبار"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.5A1.5 1.5 0 008.9 21h6.2a1.5 1.5 0 001.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></svg></button></div><div class="row"><div><label>الاختبار</label><input data-c="xt" data-on="input" '+a+' data-j="'+j+'" value="'+esc(x.t||"")+'" placeholder="5 أجزاء مجتمعة / سورة الزخرف" aria-label="الاختبار"></div><div><label>النسبة %</label><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-c="xp" data-on="input" '+a+' data-j="'+j+'" value="'+(x.pc==null?"":x.pc)+'" aria-label="النسبة"></div></div></div>'});
  }h+='<div class="bgrid g3 bsm"><button type="button" class="btn s" data-a="ax" '+a+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> سورة أخرى</button><button type="button" class="btn s" data-a="at" '+a+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a1.9 1.9 0 000-2.6l-1.4-1.4a1.9 1.9 0 00-2.6 0L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg> اختبار</button><button type="button" class="btn s" data-a="ajz" '+a+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 6.8 4.5 4 4.5v14c2.8 0 6 .5 8 2 2-1.5 5.2-2 8-2v-14c-2.8 0-6 .5-8 2z"/><path d="M12 6.5v14"/></svg> مراجعة جزء</button></div>'+'<textarea class="ntx" rows="1" data-c="nt" data-on="input" '+a+' placeholder="ملاحظة (مثال: يجهز لاختبار / لضيق الوقت)" aria-label="ملاحظة">'+esc(d.nt||"")+'</textarea>';
 return h}
-function stCard(s,i){const m=dmk(),d=dget(s.id),bk=!!(ui.bulk&&ui.bulk.on),bs=bk&&ui.bulk.sel[s.id],open=!bk&&!!ui.open[s.id],status=todayCardStatus(d),ok=status.kind==="present";
+function todayStudentAppearance(d,status){
+ if(status.kind==='excused')return ['excused','○'];
+ if(status.kind==='absent')return ['absent','×'];
+ if(+d.att===1)return d.rp?['repeat','↻']:['nohear','−'];
+ if(status.documented)return ['heard','✓'];
+ if(status.kind==='present')return ['present','✓'];
+ return ['unlogged','·'];
+}
+const todayPlanIcon='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 3.5 8.8h4l-1 5.7 6-7.5H8.8z"/></svg>';
+function todayPlanChip(s,d){
+ if(dmk().t||d.att==3)return '';
+ const p=planFor(s.id);if(!p)return '';
+ const text='سمّع حسب الخطة: '+planTxt(p),range=p.whole?'':' <bdi dir="ltr">'+p.fa+'→'+p.ta+'</bdi>';
+ return '<button type="button" class="today-student-plan" data-a="qplan" data-id="'+esc(s.id)+'" aria-label="'+esc(text+'، '+s.name)+'" title="'+esc(text)+'">'+todayPlanIcon+'<span>سمّع حسب الخطة: '+esc(SUR[p.sur])+range+' · '+esc(pgf(p.pg))+'</span></button>';
+}
+function stCard(s,i){
+ if(ui.open[s.id]||ui.bulk?.on)return todayStudentOriginalCard(s,i);
+ const d=dget(s.id),status=todayCardStatus(d),ok=status.kind==='present';
+ const [tone,icon]=todayStudentAppearance(d,status),name=esc(s.name),id=esc(s.id),statusText=status.badge||"غير مسجّل";
+ return'<div class="card sc today-student'+(d.att==3?" ab":(window.UIV2&&d.att==2)?" wr":"")+(ok?" done":"")+'" data-state="'+tone+'" data-sid="'+id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf today-student-toggle" data-a="tgc" data-id="'+id+'" aria-expanded="false"><span class="today-student-avatar" aria-hidden="true">'+icon+'</span><span class="today-student-name"><bdi>'+(i+1)+'.</bdi><b>'+name+'</b></span><span class="today-student-chip">'+esc(statusText)+'</span><span class="cv" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4 6 7.5 9.5 4"/></svg></span></button></div>'+todayPlanChip(s,d)+"</div>"}
+function todayStudentOriginalCard(s,i){const m=dmk(),d=dget(s.id),bk=!!(ui.bulk&&ui.bulk.on),bs=bk&&ui.bulk.sel[s.id],open=!bk&&!!ui.open[s.id],status=todayCardStatus(d),ok=status.kind==="present";
  const rk=bk?'<span class="rk bk'+(bs?" ok":"")+'">'+(bs?"✓":"")+"</span>":status.badge?'<span class="rk '+status.tone+'">'+status.badge+'</span>':'<span class="rk" aria-hidden="true"></span>';
- return'<div class="card sc'+(d.att==3?" ab":(window.UIV2&&d.att==2)?" wr":"")+(ok?" done":"")+(open?" open":"")+(bs?" bsel":"")+'" data-sid="'+s.id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf" data-a="tgc" data-id="'+s.id+'"'+(window.UIV2?' data-l="'+esc(Array.from(String(s.name).trim())[0]||"؟")+'"':"")+' aria-expanded="'+open+'">'+rk+'<span class="nmx"><b>'+(i+1)+". "+esc(s.name)+"</b><small>"+esc(status.detail||sumText(s.id))+'</small></span><span class="cv" aria-hidden="true">▾</span></button></div>'+(!bk&&!open?quickStrip(s.id,d):"")+(open?'<div class="bd">'+cardBody(s,m)+todayNextButton(s.id)+"</div>":"")+"</div>"}
+ return'<div class="card sc'+(d.att==3?" ab":(window.UIV2&&d.att==2)?" wr":"")+(ok?" done":"")+(open?" open":"")+(bs?" bsel":"")+'" data-sid="'+s.id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf" data-a="tgc" data-id="'+s.id+'"'+(window.UIV2?' data-l="'+esc(Array.from(String(s.name).trim())[0]||"؟")+'"':"")+' aria-expanded="'+open+'">'+rk+'<span class="nmx"><b>'+(i+1)+". "+esc(s.name)+"</b><small>"+esc(status.detail||sumText(s.id))+'</small></span><span class="cv" aria-hidden="true">▾</span></button></div>'+(open?quickStrip(s.id,d,true)+'<div class="bd">'+cardBody(s,m)+todayNextButton(s.id)+"</div>":"")+"</div>"}
 // Today counts attendance separately from an actual recitation entry.
 function todayDocumented(d){return !!d&&+d.att===0&&ents(d).some(e=>{
  if(!e)return false;
@@ -4829,7 +4891,7 @@ const revTxt=l=>l.map(e=>e.jz?"جزء "+e.jz:SUR[e.sur]+ayTxt(e)).join(" + ");
 function addRev(id,list){const d=ED(id);d.att=0;d.ok=1;let n=0;list.forEach(e=>{const dup=ents(d).some(x=>x&&x.hf==2&&(e.jz?x.jz==e.jz:(!x.jz&&x.sur===e.sur&&x.sur>=0)));if(dup)return;const ne=clone(e);delete ne.na;ne.hf=2;
   if(!ne.jz&&d.sur<0&&!d.hf&&!d.jz){Object.assign(d,{sur:ne.sur,hf:2,pg:ne.pg||0});if(ne.fa)d.fa=ne.fa;else delete d.fa;if(ne.ta)d.ta=ne.ta;else delete d.ta;d.na=0}else(d.x=d.x||[]).push(ne);n++});return n}
 A.qrev=el=>{const id=el.dataset.id,r=lastRev(id);if(!r)return;const k=S.dt,sn=snapRec(id,k),n=addRev(id,r.l);sv();render();toast(n?"تمت مراجعة "+revTxt(r.l)+" لـ "+sname(id):"هذه المراجعة مسجّلة مسبقاً",n?()=>restoreRec(id,k,sn):null,7000)};
-function quickStrip(id,d){if(dmk().t||d.att==3)return"";let h="";const p=planFor(id);if(p)h+='<button type="button" class="chip q" data-a="qplan" data-id="'+id+'"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5L5 13.5h5.5L10.5 21.5 19 10.5h-5.5L13 2.5z"/></svg> سمّع حسب الخطة</b><small>'+esc(planTxt(p))+"</small></button>";
+function quickStrip(id,d,onlyReview=false){if(dmk().t||d.att==3)return"";let h="";const p=onlyReview?null:planFor(id);if(p)h+='<button type="button" class="chip q" data-a="qplan" data-id="'+id+'"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5L5 13.5h5.5L10.5 21.5 19 10.5h-5.5L13 2.5z"/></svg> سمّع حسب الخطة</b><small>'+esc(planTxt(p))+"</small></button>";
  const r=!todayHas(id,2)&&lastRev(id);if(r)h+='<button type="button" class="chip q" data-a="qrev" data-id="'+id+'"><b>🔁 نفس مراجعة '+esc(relD(r.k))+"</b><small>"+esc(revTxt(r.l))+"</small></button>";return h?'<div class="qs">'+h+"</div>":""}
 /* ayah end quick buttons */
 function qaHtml(a,e){const Tt=AYC[e.sur];return'<div class="qa"><span class="ql">إلى آية:</span><input class="qn" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="'+Tt+'" data-c="tan" '+a+' value="'+(+e.ta>0?e.ta:"")+'" placeholder="رقم الآية" aria-label="رقم آية النهاية (1 إلى '+Tt+')"></div>'}

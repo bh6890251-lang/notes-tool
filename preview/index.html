@@ -1266,6 +1266,48 @@ html:root body #app #main .card.hero.today-head.today-compact>.dayopt.tcompact-o
 #main .today-compact .tcompact-options strong{padding:1px 4px;border-radius:3px;background:#f7e9b7;color:#463619;font-size:11px;line-height:1.4;font-weight:750}
 #main .today-compact .tcompact-options summary svg{inline-size:15px;block-size:15px;color:var(--g);flex:none}
 #main .today-compact .tcompact-options[open] summary svg{transform:rotate(180deg)}
+/* Compact student cards, only in Today; retain swipe, editor and record actions. */
+html:root body #app #main .card.sc.today-student[data-state]{--tc-bg:var(--cd);background:var(--tc-bg);border:1px solid var(--bd);border-radius:10px;box-shadow:none;margin:0 0 4px;padding:0;min-width:0}
+html:root body #app #main .card.sc.today-student:last-child{margin-block-end:0}
+html:root body #app #main .today-student .swr{border-radius:9px;background:var(--tc-bg)}
+html:root body #app #main .today-student .today-student-toggle{display:grid;grid-template-columns:24px minmax(0,1fr) auto 18px;align-items:center;gap:6px;min-height:36px!important;padding:3px 8px;margin:0;background:var(--tc-bg);color:var(--tx);font:inherit;line-height:1.15}
+#main .today-student .today-student-toggle::before{content:none}
+#main .today-student .today-student-toggle:focus-visible{outline:2px solid var(--g);outline-offset:-3px;border-radius:8px}
+#main .today-student .today-student-name{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:14px;font-weight:750;white-space:nowrap}
+#main .today-student .today-student-name bdi{flex:none;color:var(--mu);font-size:11.5px;font-weight:600}
+#main .today-student .today-student-name b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:inherit}
+#main .today-student .today-student-avatar,#main .today-student .today-student-chip{background:var(--tc-fill);color:var(--tc-ink);font-weight:750;white-space:nowrap}
+#main .today-student .today-student-avatar{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font:750 13px/1 Arial,sans-serif}
+#main .today-student .today-student-chip{padding:3px 6px;border-radius:5px;font-size:11px;line-height:1.12}
+#main .today-student .cv{display:grid;place-items:center;color:var(--mu)}
+#main .today-student .cv svg{inline-size:12px;block-size:12px}
+html:root body #app #main .card.sc.today-student[data-state=unlogged]{--tc-fill:#edf2f0;--tc-ink:#435952}
+html:root body #app #main .card.sc.today-student[data-state=heard]{--tc-fill:#e4f0e7;--tc-ink:#195a3e}
+html:root body #app #main .card.sc.today-student[data-state=nohear]{--tc-fill:#faf0d8;--tc-ink:#73501d}
+html:root body #app #main .card.sc.today-student[data-state=repeat]{--tc-fill:#eceaf6;--tc-ink:#594478}
+html:root body #app #main .card.sc.today-student[data-state=absent]{--tc-fill:#f7e6e4;--tc-ink:#8a3b38}
+html:root body #app #main .card.sc.today-student[data-state=excused]{--tc-fill:#e8eef4;--tc-ink:#355976}
+html:root body #app #main .card.sc.today-student[data-state=present]{--tc-fill:#e4f0e7;--tc-ink:#195a3e}
+#main .today-student .today-student-plan{display:flex;align-items:center;gap:4px;width:fit-content;max-width:calc(100% - 43px);margin:0 36px 4px 6px;padding:2px 6px;min-height:24px;border-radius:5px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);cursor:pointer;font:inherit;font-size:10px;font-weight:730;line-height:1.15;text-align:start}
+#main .today-student .today-student-plan span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#main .today-student .today-student-plan svg{width:11px;height:11px;flex:none;color:var(--g)}
+#main .today-student .today-student-plan:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+html:root.dk body #app #main .card.sc.today-student[data-state=heard]{--tc-fill:#234536;--tc-ink:#b5e3c8}
+html:root.dk body #app #main .card.sc.today-student[data-state=present]{--tc-fill:#233f35;--tc-ink:#b5dcc8}
+html:root.dk body #app #main .card.sc.today-student[data-state=nohear]{--tc-fill:#45391f;--tc-ink:#f2d49b}
+html:root.dk body #app #main .card.sc.today-student[data-state=repeat]{--tc-fill:#3a304d;--tc-ink:#ded0f1}
+html:root.dk body #app #main .card.sc.today-student[data-state=absent]{--tc-fill:#482b29;--tc-ink:#f4b8b3}
+html:root.dk body #app #main .card.sc.today-student[data-state=excused]{--tc-fill:#293b4b;--tc-ink:#c1daf0}
+html:root.dk body #app #main .card.sc.today-student[data-state=unlogged]{--tc-fill:#283732;--tc-ink:#c1d0c9}
+@media(prefers-color-scheme:dark){
+html:root.auto body #app #main .card.sc.today-student[data-state=heard]{--tc-fill:#234536;--tc-ink:#b5e3c8}
+html:root.auto body #app #main .card.sc.today-student[data-state=present]{--tc-fill:#233f35;--tc-ink:#b5dcc8}
+html:root.auto body #app #main .card.sc.today-student[data-state=nohear]{--tc-fill:#45391f;--tc-ink:#f2d49b}
+html:root.auto body #app #main .card.sc.today-student[data-state=repeat]{--tc-fill:#3a304d;--tc-ink:#ded0f1}
+html:root.auto body #app #main .card.sc.today-student[data-state=absent]{--tc-fill:#482b29;--tc-ink:#f4b8b3}
+html:root.auto body #app #main .card.sc.today-student[data-state=excused]{--tc-fill:#293b4b;--tc-ink:#c1daf0}
+html:root.auto body #app #main .card.sc.today-student[data-state=unlogged]{--tc-fill:#283732;--tc-ink:#c1d0c9}
+}
 </style>
 </head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" data-hq-nav aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
@@ -1780,7 +1822,27 @@ function fmCard(list){if(!list.length)return'<div class="card empty">لا يوج
  h+='<div class="facts"><button type="button" class="btn" data-a="fatt" data-v="0" data-id="'+s.id+'"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> سمّع</button><button type="button" class="btn s" data-a="fatt" data-v="1" data-id="'+s.id+'">لم يسمّع</button><button type="button" class="btn s" data-a="fatt" data-v="5" data-id="'+s.id+'">إعادة</button><button type="button" class="btn s" data-a="fatt" data-v="3" data-id="'+s.id+'">غائب</button></div>';
  h+='<div class="fnav"><button type="button" class="btn s" data-a="fmp"'+(i==0?" disabled":"")+'>‹ السابق</button><button type="button" class="btn s" data-a="fopen" data-id="'+s.id+'">فتح التفاصيل</button><button type="button" class="btn s" data-a="fmn"'+(i>=list.length-1?" disabled":"")+'>الطالب التالي ›</button></div>';
  return h+"</div>"}
-function stCard(s,i){const m=dmk(),d=dget(s.id),bk=!!(ui.bulk&&ui.bulk.on),bs=bk&&ui.bulk.sel[s.id],open=!bk&&!!ui.open[s.id],status=todayCardStatus(d),ok=status.kind==="present";
+function todayStudentAppearance(d,status){
+ if(status.kind==='excused')return ['excused','○'];
+ if(status.kind==='absent')return ['absent','×'];
+ if(+d.att===1)return d.rp?['repeat','↻']:['nohear','−'];
+ if(status.documented)return ['heard','✓'];
+ if(status.kind==='present')return ['present','✓'];
+ return ['unlogged','·'];
+}
+const todayPlanIcon='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 1.5 3.5 8.8h4l-1 5.7 6-7.5H8.8z"/></svg>';
+function todayPlanChip(s,d){
+ if(dmk().t||d.att==3)return '';
+ const p=planFor(s.id);if(!p)return '';
+ const text='سمّع حسب الخطة: '+planTxt(p),range=p.whole?'':' <bdi dir="ltr">'+p.fa+'→'+p.ta+'</bdi>';
+ return '<button type="button" class="today-student-plan" data-a="qplan" data-id="'+esc(s.id)+'" aria-label="'+esc(text+'، '+s.name)+'" title="'+esc(text)+'">'+todayPlanIcon+'<span>سمّع حسب الخطة: '+esc(SUR[p.sur])+range+' · '+esc(pgf(p.pg))+'</span></button>';
+}
+function stCard(s,i){
+ if(ui.open[s.id]||ui.bulk?.on)return todayStudentOriginalCard(s,i);
+ const d=dget(s.id),status=todayCardStatus(d),ok=status.kind==='present';
+ const [tone,icon]=todayStudentAppearance(d,status),name=esc(s.name),id=esc(s.id),statusText=status.badge||"غير مسجّل";
+ return'<div class="card sc today-student'+(d.att==3?" ab":(d.att==1||d.att==2)?" wr":"")+(ok&&!(d.att==1||d.att==2)?" done":"")+'" data-state="'+tone+'" data-sid="'+id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf today-student-toggle" data-a="tgc" data-id="'+id+'" aria-expanded="false"><span class="today-student-avatar" aria-hidden="true">'+icon+'</span><span class="today-student-name"><bdi>'+(i+1)+'.</bdi><b>'+name+'</b></span><span class="today-student-chip">'+esc(statusText)+'</span><span class="cv" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4 6 7.5 9.5 4"/></svg></span></button></div>'+todayPlanChip(s,d)+"</div>"}
+function todayStudentOriginalCard(s,i){const m=dmk(),d=dget(s.id),bk=!!(ui.bulk&&ui.bulk.on),bs=bk&&ui.bulk.sel[s.id],open=!bk&&!!ui.open[s.id],status=todayCardStatus(d),ok=status.kind==="present";
  const rk=bk?'<span class="rk bk'+(bs?" ok":"")+'">'+(bs?"✓":"")+"</span>":status.badge?'<span class="rk '+status.tone+'">'+status.badge+'</span>':'<span class="rk" aria-hidden="true"></span>';
  return'<div class="card sc'+(d.att==3?" ab":(d.att==1||d.att==2)?" wr":"")+(ok&&!(d.att==1||d.att==2)?" done":"")+(open?" open":"")+(bs?" bsel":"")+'" data-sid="'+s.id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf" data-a="tgc" data-id="'+s.id+'" aria-expanded="'+open+'">'+rk+'<span class="nmx"><b>'+(i+1)+". "+esc(s.name)+"</b><small>"+t2Sub(s.id,status)+'</small></span><span class="cv" aria-hidden="true">▾</span></button></div>'+(open?quickStrip(s.id,d)+'<div class="bd">'+cardBody(s,m)+todayNextButton(s.id)+"</div>":"")+"</div>"}
 // Today counts attendance separately from an actual recitation entry.
