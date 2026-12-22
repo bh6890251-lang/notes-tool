@@ -985,6 +985,34 @@ body.exb-on::after{content:"";position:fixed;z-index:46;inset-inline:0;bottom:0;
 @media (min-width:860px){.std-hint{display:none}}@media print{.std-card{display:none!important}}
 html #main>.chips .chip[data-tab="students"][data-v="data"]{white-space:normal;line-height:1.15;text-overflow:clip}
 </style>
+<style id="today-workflow-style">
+/* Today only: attendance, documented recitation and the seven-day picker. */
+#main .today-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-block:10px 2px}
+#main .today-stat{min-width:0;border:1px solid var(--bd);border-radius:12px;background:var(--cd);color:var(--tx);display:grid;gap:1px;padding:6px 8px;text-align:center;line-height:1.4}
+#main .today-stat span{font-size:13px;color:var(--mu);font-weight:600}
+#main .today-stat b{font-size:18px;font-variant-numeric:tabular-nums}
+#main .today-stat small{font-size:13px;font-weight:600}
+#main .today-week{--week-min:min(308px,calc(100vw - 10px));display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;inline-size:max(100%,var(--week-min));margin-inline-start:min(0px,calc((100% - var(--week-min))/2));margin-block:10px 2px}
+#main .today-week button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:52px;padding:3px 0;gap:1px;border:1px solid var(--bd);border-radius:10px;color:var(--tx);background:var(--cd);font:inherit;line-height:1.18;cursor:pointer}
+#main .today-week button small{font-size:11px;white-space:nowrap;color:inherit;font-weight:600}
+#main .today-week button b{font-size:15px;font-variant-numeric:tabular-nums}
+#main .today-week button[aria-current=date]{box-shadow:inset 0 0 0 1.5px var(--au)}
+#main .today-week button[aria-pressed=true]{color:var(--tx);background:var(--gl);border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+#main .today-week button:focus-visible{outline:2px solid var(--g);outline-offset:-3px}
+#main .today-week-dots{display:flex;gap:2px;margin-top:3px}
+#main .today-week-dots i{display:block;width:3px;height:3px;border-radius:50%;background:var(--bd)}
+#main .today-week-dots i.f{background:var(--g)}
+#main .today-head .today-pending{display:block;width:100%;margin-top:7px}
+#main .today-head :is(.hrow2 .btn,.dayhead .btn,.dayopt>summary,.today-pending,.dayopt input,.dayopt select,.dayopt button),#main:has(> .today-head) :is(.tbar button,.fab,.sc .sum,.sc .bd button,.sc .qs button,.sc .bd input:not([type=checkbox]):not([type=radio]),.sc .bd select,.sc .bd textarea,.fcard button){min-height:44px!important}
+#main .today-head .dayhead input{min-width:0}
+#main .today-head .hrow2 .btn{min-width:0;padding-inline:5px;white-space:normal;line-height:1.25}
+#main .today-head .dayopt>summary{display:list-item;align-content:center}
+#main .today-head .dayhead .btn,#main:has(> .today-head) .sc .bd button:not(.surbtn){min-width:44px}
+#main:has(> .today-head) .sc .today-next{display:block;width:100%;margin-top:9px;font-weight:700;white-space:normal;scroll-margin-bottom:108px}
+@media(min-width:380px){#main .today-week{gap:3px}}
+@media(max-width:360px){#main:has(> .today-head) .sc .s5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;gap:3px;padding:3px;background:var(--cd)}#main:has(> .today-head) .sc .s5 button{border:1px solid var(--bd);border-radius:8px;padding:4px 2px;white-space:normal;font-size:13px;line-height:1.2}}
+@media (min-width:308px) and (max-width:359px){html:root body:has(#main>.today-head) nav.bot[data-hq-nav] button[data-t]{min-width:44px;margin-inline:0}}
+</style>
 </head><body><section id="halreg-workspace-gate"><h1>فتح حلقة المحفّظ</h1><p role="status" id="halreg-gate-status">جارٍ التحقّق من الحساب…</p><button type="button" class="btn" id="halreg-gate-retry" hidden>حاول من جديد</button><button type="button" class="btn s" id="halreg-gate-logout" hidden>تسجيل الخروج من هذا الجهاز</button><p><a href="./teacher-access.html?sign-in=1">العودة إلى تسجيل الدخول</a></p></section><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script type="text/plain" data-halreg-start>
 const HALREG=window.__HALREG_SCOPE,localStorage=HALREG.storage;
@@ -1468,27 +1496,58 @@ h+='<div class="en">'+entryHtml(id,-1,d,scSel)+"</div>";
  (d.t||[]).forEach((x,j)=>{h+='<div class="en"><div class="xt"><span>📝 اختبار</span><button type="button" class="btn s ic" data-a="dt_" '+a+' data-j="'+j+'" aria-label="حذف الاختبار"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l.9 12.5A1.5 1.5 0 008.9 21h6.2a1.5 1.5 0 001.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></svg></button></div><div class="row"><div><label>الاختبار</label><input data-c="xt" data-on="input" '+a+' data-j="'+j+'" value="'+esc(x.t||"")+'" placeholder="5 أجزاء مجتمعة / سورة الزخرف" aria-label="الاختبار"></div><div><label>النسبة %</label><input type="number" inputmode="decimal" min="0" max="100" step="0.5" data-c="xp" data-on="input" '+a+' data-j="'+j+'" value="'+(x.pc==null?"":x.pc)+'" aria-label="النسبة"></div></div></div>'});
  }h+='<div class="bgrid g3 bsm"><button type="button" class="btn s" data-a="ax" '+a+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> سورة أخرى</button><button type="button" class="btn s" data-a="at" '+a+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a1.9 1.9 0 000-2.6l-1.4-1.4a1.9 1.9 0 00-2.6 0L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg> اختبار</button><button type="button" class="btn s" data-a="ajz" '+a+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 6.8 4.5 4 4.5v14c2.8 0 6 .5 8 2 2-1.5 5.2-2 8-2v-14c-2.8 0-6 .5-8 2z"/><path d="M12 6.5v14"/></svg> مراجعة جزء</button></div>'+'<textarea class="ntx" rows="1" data-c="nt" data-on="input" '+a+' placeholder="ملاحظة (مثال: يجهز لاختبار / لضيق الوقت)" aria-label="ملاحظة">'+esc(d.nt||"")+'</textarea>';
 return h}
-function stCard(s,i){const m=dmk(),d=dget(s.id),bk=!!(ui.bulk&&ui.bulk.on),bs=bk&&ui.bulk.sel[s.id],open=!bk&&!!ui.open[s.id],ok=isRec(s.id);
- const rk=bk?'<span class="rk bk'+(bs?" ok":"")+'">'+(bs?"✓":"")+"</span>":'<span class="rk '+(d.att==3?"ab":(d.att==1||d.att==2)?"wr":ok?"ok":"")+'">'+(d.att==3?"غائب":(d.att==1&&d.rp)?"إعادة":(d.att==1||d.att==2)?"لم يسمّع":bulkPresentOnly(d)?"حاضر":ok?"سمّع":"")+"</span>";
- return'<div class="card sc'+(d.att==3?" ab":(window.UIV2&&d.att==2)?" wr":"")+(ok?" done":"")+(open?" open":"")+(bs?" bsel":"")+'" data-sid="'+s.id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf" data-a="tgc" data-id="'+s.id+'"'+(window.UIV2?' data-l="'+esc(Array.from(String(s.name).trim())[0]||"؟")+'"':"")+' aria-expanded="'+open+'">'+rk+'<span class="nmx"><b>'+(i+1)+". "+esc(s.name)+"</b><small>"+esc(sumText(s.id))+'</small></span><span class="cv" aria-hidden="true">▾</span></button></div>'+(!bk&&!open?quickStrip(s.id,d):"")+(open?'<div class="bd">'+cardBody(s,m)+"</div>":"")+"</div>"}
-function progInfo(L){const n=L.length,r=L.filter(s=>isRec(s.id)).length;return{n,r}}
-function vToday(){const m=dmk(),L=act(),pi=progInfo(L),tk=todayK();
- const wk=(()=>{const[a]=wrange();return[0,1,2,3,4,5].map(i=>addDays(a,i))})();
+function stCard(s,i){const m=dmk(),d=dget(s.id),bk=!!(ui.bulk&&ui.bulk.on),bs=bk&&ui.bulk.sel[s.id],open=!bk&&!!ui.open[s.id],status=todayCardStatus(d),ok=status.kind==="present";
+ const rk=bk?'<span class="rk bk'+(bs?" ok":"")+'">'+(bs?"✓":"")+"</span>":status.badge?'<span class="rk '+status.tone+'">'+status.badge+'</span>':'<span class="rk" aria-hidden="true"></span>';
+ return'<div class="card sc'+(d.att==3?" ab":(window.UIV2&&d.att==2)?" wr":"")+(ok?" done":"")+(open?" open":"")+(bs?" bsel":"")+'" data-sid="'+s.id+'"><div class="swr"><div class="swbg" aria-hidden="true"><span class="swl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor" stroke="none"/></svg> لم يسمّع</span><span class="swrr">غائب <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div><button type="button" class="sum swf" data-a="tgc" data-id="'+s.id+'"'+(window.UIV2?' data-l="'+esc(Array.from(String(s.name).trim())[0]||"؟")+'"':"")+' aria-expanded="'+open+'">'+rk+'<span class="nmx"><b>'+(i+1)+". "+esc(s.name)+"</b><small>"+esc(status.detail||sumText(s.id))+'</small></span><span class="cv" aria-hidden="true">▾</span></button></div>'+(!bk&&!open?quickStrip(s.id,d):"")+(open?'<div class="bd">'+cardBody(s,m)+todayNextButton(s.id)+"</div>":"")+"</div>"}
+// Today counts attendance separately from an actual recitation entry.
+function todayDocumented(d){return !!d&&+d.att===0&&ents(d).some(e=>{
+ if(!e)return false;
+ if(Number.isInteger(+e.jz)&&+e.jz>=1&&+e.jz<=30)return true;
+ const s=+e.sur;
+ return e.sur!=null&&e.sur!==''&&Number.isInteger(s)&&s>=0&&s<AYC.length&&!e.na&&(+e.pg>0||(+e.ta>0&&+e.ta>=Math.max(1,+e.fa||0)&&+e.ta<=AYC[s]));
+})}
+function todayCardStatus(d){
+ const kind=weeklyAttState(d);
+ if(kind==='excused')return{kind,tone:'wr',badge:'غائب بعذر',detail:'غياب بعذر'};
+ if(kind==='absent')return{kind,tone:'ab',badge:'غائب',detail:'غياب بلا عذر'};
+ if(+d.att===1)return{kind,tone:'wr',badge:d.rp?'إعادة':'لم يسمّع'};
+ if(todayDocumented(d))return{kind:'present',tone:'ok',badge:'سمّع',documented:true};
+ if(kind==='present')return{kind,tone:'ok',badge:'حاضر',detail:'تفاصيل التسميع غير موثّقة'};
+ return{kind:null,tone:'',badge:'',detail:'الحضور غير مسجّل'};
+}
+function todayCounts(L,k=S.dt){let present=0,documented=0;const pending=[];
+ if(!offd(k))for(const s of L){const d=rd(k,s.id),done=todayDocumented(d);
+  if(weeklyAttState(d)!=='present'&&!done)continue;
+  present++;if(done)documented++;else if(+d.att===0)pending.push(s.id);
+ }
+ return{present,documented,pending};
+}
+function todayMetrics(L){const q=todayCounts(L);
+ const metric=(key,label,n,total)=>'<div class="today-stat" data-metric="'+key+'"><span>'+label+'</span><b>'+n+' <small>من</small> '+total+'</b></div>';
+ return '<div class="today-metrics" aria-label="ملخص التسجيل">'+metric('attendance','الحضور المثبت',q.present,L.length)+metric('recitation','تم توثيق التسميع',q.documented,q.present)+'</div>';
+}
+function todayWeek(L,tk){const a=kf(wkStartOf(dOf(S.dt))),short=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+ return '<div class="today-week" role="group" aria-label="أيام الأسبوع">'+Array.from({length:7},(_,i)=>{
+  const k=addDays(a,i),d=dOf(k),selected=k===S.dt,n=todayCounts(L,k).present,level=n?Math.ceil(3*n/L.length):0;
+  return '<button type="button" data-a="dgo" data-k="'+k+'" aria-label="'+esc(dlab(k))+'" aria-pressed="'+selected+'"'+(k===tk?' aria-current="date"':'')+'><small>'+short[d.getDay()]+'</small><b>'+d.getDate()+'</b><span class="today-week-dots" aria-hidden="true">'+[1,2,3].map(i=>'<i'+(i<=level?' class="f"':'')+'></i>').join('')+'</span></button>';
+ }).join('')+'</div>';
+}
+function todayPendingButton(L){const q=todayCounts(L);return q.pending.length&&!ui.bulk?.on?'<button type="button" class="btn s today-pending" data-a="todayPending">أكمل تفاصيل '+q.pending.length+' من الطلاب</button>':'';}
+function vToday(){const m=dmk(),L=act(),tk=todayK();
  let h;
  if(window.UIV2){
- const d0=dOf(S.dt),n0=L.length,RING=2*Math.PI*30;
- const dots=(c,n)=>{const f=n?Math.round(c/n*3):0;return '<span class="dots">'+[0,1,2].map(i=>'<i class="'+(i<f?'f':'')+'"></i>').join('')+'</span>'};
- h='<div class="card hero"><div class="hrow1"><div class="hdt"><small>'+(S.dt===tk?'اليوم':'التاريخ المفتوح')+'</small><h1>'+WDN[d0.getDay()]+'</h1><div class="hsub"><b>'+d0.getDate()+' '+MN[d0.getMonth()]+' '+d0.getFullYear()+'</b> · '+esc(DT[m.t||0])+'</div></div>'+
- (n0&&m.t!=1?'<div class="hring" role="progressbar" aria-valuenow="'+pi.r+'" aria-valuemax="'+pi.n+'"><svg width="70" height="70" viewBox="0 0 70 70"><circle class="tr" cx="35" cy="35" r="30" fill="none" stroke-width="6"/><circle class="vl" cx="35" cy="35" r="30" fill="none" stroke-width="6" stroke-dasharray="'+RING.toFixed(1)+'" stroke-dashoffset="'+(RING*(1-(pi.n?pi.r/pi.n:0))).toFixed(1)+'"/></svg><div class="hrt"><div><b>'+pi.r+'/'+pi.n+'</b><span>سجّلوا</span></div></div></div>':'')+'</div>'+
- '<div class="wkd" style="grid-template-columns:repeat(6,1fr)">'+wk.map(k=>{const c=L.filter(s=>rec(k,s.id)||isRec(s.id,k)).length;return'<button type="button" data-a="dgo" data-k="'+k+'" class="'+(k==S.dt?"on ":"")+(k==tk?"td":"")+'" aria-label="'+WDN[dOf(k).getDay()]+'"><small>'+WDN[dOf(k).getDay()]+'</small><b>'+dOf(k).getDate()+'</b>'+dots(c,n0)+'</button>'}).join("")+'</div>'+
+ const d0=dOf(S.dt),n0=L.length;
+ h='<div class="card hero today-head"><div class="hrow1"><div class="hdt"><small>'+(S.dt===tk?'اليوم':'التاريخ المفتوح')+'</small><h1>'+WDN[d0.getDay()]+'</h1><div class="hsub"><b>'+d0.getDate()+' '+MN[d0.getMonth()]+' '+d0.getFullYear()+'</b> · '+esc(DT[m.t||0])+'</div></div>'+
+ '</div>'+(!ui.flt&&n0&&m.t!=1?todayMetrics(L):'')+todayWeek(L,tk)+
  (!ui.flt&&n0&&m.t!=1?'<div class="hrow2"><button type="button" class="btn" data-a="allp"'+bulkPresentAttrs(L)+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> '+bulkPresentLabel()+'</button><button type="button" class="btn s" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>':'')+
+ (!ui.flt&&n0&&m.t!=1?todayPendingButton(L):'')+
  '<details class="dayopt"><summary>خيارات اليوم والتاريخ</summary><div class="dayhead" style="margin-top:8px"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
  (S.dt!==tk?'<button type="button" class="btn s" data-a="dtoday" style="margin-top:8px">فتح اليوم</button>':'')+
  '<div class="dtrow"><label for="dtp">نوع اليوم</label><select id="dtp" data-c="dtype">'+optL(DT,m.t||0)+'</select></div>'+(m.t===4?parentTitleInput(m):'')+(m.t?'<label>الموضوع / الملاحظة</label><input data-c="dtn" data-on="input" value="'+esc(m.n||"")+'" aria-label="الموضوع">':"")+'</details></div>';
  }else{
- h='<div class="card"><div class="dayhead"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
+ h='<div class="card today-head"><div class="dayhead"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
  '<div class="flex" style="justify-content:space-between;margin-top:6px"><b>'+WDN[dOf(S.dt).getDay()]+" "+dOf(S.dt).getDate()+" "+MN[dOf(S.dt).getMonth()]+"</b>"+(S.dt!==tk?'<button type="button" class="btn s" data-a="dtoday">اليوم</button>':'<span class="badge">اليوم</span>')+"</div>"+
- '<div class="wkd" style="margin-top:8px;grid-template-columns:repeat(6,1fr)">'+wk.map(k=>{const c=act().filter(s=>rec(k,s.id)||isRec(s.id,k)).length;return'<button type="button" data-a="dgo" data-k="'+k+'" class="'+(k==S.dt?"on ":"")+(act().length&&c==act().length?"ok ":"")+(k==tk?"td":"")+'" aria-label="'+WDN[dOf(k).getDay()]+'">'+WDN[dOf(k).getDay()]+"<small>"+dOf(k).getDate()+"</small></button>"}).join("")+"</div>"+
+ (!ui.flt&&L.length&&m.t!=1?todayMetrics(L):'')+todayWeek(L,tk)+(!ui.flt&&L.length&&m.t!=1?todayPendingButton(L):'')+
  '<div class="dtrow"><label for="dtp">نوع اليوم</label><select id="dtp" data-c="dtype">'+optL(DT,m.t||0)+"</select></div>"+(m.t===4?parentTitleInput(m):"")+(m.t?'<label>الموضوع / الملاحظة</label><input data-c="dtn" data-on="input" value="'+esc(m.n||"")+'" aria-label="الموضوع">':"")+"</div>";
  }
   /* ayah-adhkar card removed per user request (2026-12-06); restore from backup to revert */
@@ -1496,8 +1555,8 @@ function vToday(){const m=dmk(),L=act(),pi=progInfo(L),tk=todayK();
  if(!L.length){return h+'<div class="card empty est"><b>ابدأ هنا</b><div class="estp"><div><i>1</i>أضف طلاب الحلقة من الزر أدناه.</div><div><i>2</i>سجّل الحالة بالسحب على صف الطالب، أو اضغط اسمه للتفاصيل.</div><div><i>3</i>شارك الملخص من زر «تقرير اليوم».</div></div><button type="button" class="btn" style="margin-top:10px" data-a="addStu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة طالب</button></div>'}
  if(m.t==1)return h+'<div class="card">🚫 لا دوام في هذا اليوم'+(m.n?" — "+esc(m.n):"")+". لن يُحسب غياباً على أحد.</div>";
  const list=ui.flt?L.filter(s=>s.id===ui.flt):L;
- if(!ui.flt&&!window.UIV2)h+='<div class="prog">سُجّل '+pi.r+" من "+pi.n+" طلاب"+(pi.n&&pi.r==pi.n?" ✅":"")+'</div><div class="pbar" role="progressbar" aria-valuenow="'+pi.r+'" aria-valuemax="'+pi.n+'"><i style="width:'+(pi.n?pi.r/pi.n*100:0)+'%"></i></div><div class="bgrid" style="margin:10px 0"><button type="button" class="btn" data-a="allp"'+bulkPresentAttrs(L)+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> '+bulkPresentLabel()+'</button><button type="button" class="btn s" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>';
- if(window.UIV2&&!ui.flt&&m.t!=1)h+='<div class="sech"><h2>طلاب الحلقة</h2><small>'+pi.n+' طالباً</small><span class="ln"></span><small>'+pi.r+' مسجّلين</small></div>';if(window.UIV2)h+='<div class="stulist">';list.forEach(s=>{h+=stCard(s,L.indexOf(s))});if(window.UIV2)h+='</div>';
+ if(!ui.flt&&!window.UIV2)h+='<div class="bgrid" style="margin:10px 0"><button type="button" class="btn" data-a="allp"'+bulkPresentAttrs(L)+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> '+bulkPresentLabel()+'</button><button type="button" class="btn s" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>';
+ if(window.UIV2&&!ui.flt&&m.t!=1)h+='<div class="sech"><h2>طلاب الحلقة</h2><small>'+L.length+' طالباً</small><span class="ln"></span></div>';if(window.UIV2)h+='<div class="stulist">';list.forEach(s=>{h+=stCard(s,L.indexOf(s))});if(window.UIV2)h+='</div>';
  if(!ui.flt)h+='<div class="mu">اضغط «الكل حاضر» لتسجيل الحضور، واضغط الزر ثانية لإلغاء الحضور الجماعي فقط. اضغط اسم الطالب لتسجيل السورة والصفحات.<br>↔ اسحب صف الطالب: <b>يميناً = لم يسمّع</b> · <b>يساراً = غائب</b> (مع «تراجع»).</div>';
  return h}
 A.qtg=()=>{ui.qOpen=!ui.qOpen;render()};
@@ -1506,7 +1565,7 @@ A.addStu=()=>{go("students","list");addStudentPrompt()};
 A.dnav=el=>{setDay(addDays(S.dt,+el.dataset.v))};
 A.dtoday=()=>setDay(todayK());
 A.dgo=el=>setDay(el.dataset.k);
-function setDay(k){S.dt=k;S.wf=S.wt=null;ui.wvb=null;sv();if((dOf(k)-dOf(todayK()))/864e5>7)toast("⚠️ التاريخ المفتوح بعيد في المستقبل ("+dlab(k)+") — تأكد أنه مقصود");render()}
+function setDay(k){if(ui.tab==="today"&&!saveStudentCardInput()){const dt=$("#dt");if(dt)dt.value=S.dt;return;}S.dt=k;if(ui.tab==="today")todayTrackCard(Object.keys(ui.open)[0]);S.wf=S.wt=null;ui.wvb=null;sv();if((dOf(k)-dOf(todayK()))/864e5>7)toast("⚠️ التاريخ المفتوح بعيد في المستقبل ("+dlab(k)+") — تأكد أنه مقصود");render()}
 C.dt=el=>{if(!el.value)return;setDay(el.value)};
 C.dtype=el=>{S.dm=S.dm||{};S.dm[S.dt]=Object.assign({t:0,n:""},S.dm[S.dt]);S.dm[S.dt].t=+el.value;if(!S.dm[S.dt].t&&!S.dm[S.dt].n)delete S.dm[S.dt];sv();render()};
 function parentTitleInput(m){return '<label>عنوان الدرس التربوي للأهالي<input data-c="parentLessonTitle" data-on="input" maxlength="160" value="'+esc(m.parentLessonTitle||'')+'" aria-label="عنوان الدرس التربوي للأهالي"></label>';}
@@ -1514,9 +1573,24 @@ C.parentLessonTitle=el=>{const m=S.dm&&S.dm[S.dt];if(!m||m.t!==4)return;const v=
 C.dtn=el=>{S.dm=S.dm||{};S.dm[S.dt]=Object.assign({t:0,n:""},S.dm[S.dt]);S.dm[S.dt].n=el.value;sv()};
 A.unflt=()=>{ui.flt=null;render()};
 // Today's editor is a one-card accordion. Keep the open card if input is invalid.
-let studentCardDirty=false,studentCardComposing=false;
+let studentCardDirty=false,studentCardComposing=false,studentCardInitial=null;
+function todayRecordStamp(id){return JSON.stringify(rd(S.dt,id)||null);}
+function todayCardChanged(id){return studentCardDirty||!!(studentCardInitial&&studentCardInitial.id===id&&studentCardInitial.date===S.dt&&studentCardInitial.record!==todayRecordStamp(id));}
+function todayTrackCard(id){studentCardInitial=id?{id,date:S.dt,record:todayRecordStamp(id)}:null;studentCardDirty=false;}
+function todayVisibleList(){const L=ui.flt?act().filter(s=>s.id===ui.flt):act();return typeof fltList==='function'?fltList(L):L;}
+function todayNextId(id){const L=todayVisibleList(),i=L.findIndex(s=>s.id===id);return i>=0?L[i+1]?.id:null;}
+function todayNextLabel(id){return todayCardChanged(id)?'حفظ والطالب التالي':'الطالب التالي';}
+function todayNextButton(id){return todayNextId(id)?'<button type="button" class="btn today-next" data-a="todayNext" data-id="'+esc(id)+'">'+todayNextLabel(id)+'</button>':'';}
+function todayOpenCard(id){ui.open={[id]:true};todayTrackCard(id);render(false);const b=[...document.querySelectorAll('#main .sc [data-a="tgc"]')].find(x=>x.dataset.id===id);
+ if(b){const top=b.closest('.sc').getBoundingClientRect().top;window.scrollBy(0,top-studentCardFloor()-12);b.focus({preventScroll:true});}}
+A.todayNext=el=>{const id=el.dataset.id,next=todayNextId(id);if(!next||!saveStudentCardInput())return;todayOpenCard(next);};
+A.todayPending=()=>{const next=todayCounts(act()).pending[0];if(!next||!saveStudentCardInput())return;
+ if(ui.bulk?.on)return;
+ if(typeof fltList==='function'){if(S.fm){delete S.fm;sv();}ui.qf='all';}
+ ui.det=ui.det||{};ui.det[next]=true;todayOpenCard(next);
+};
 const inStudentCard=el=>el?.closest?.("#main .sc.open .bd");
-for(const type of ["input","change"])document.addEventListener(type,e=>{if(inStudentCard(e.target))studentCardDirty=true;},true);
+for(const type of ["input","change"])document.addEventListener(type,e=>{if(inStudentCard(e.target)){studentCardDirty=true;const b=inStudentCard(e.target).querySelector('.today-next');if(b)b.textContent=todayNextLabel(b.dataset.id);}},true);
 document.addEventListener("compositionstart",e=>{if(inStudentCard(e.target))studentCardComposing=true;},true);
 document.addEventListener("compositionend",()=>{studentCardComposing=false;},true);
 function cardFieldWarning(field,msg){field.setAttribute("aria-invalid","true");field.dataset.cardWarning=msg;}
@@ -1524,13 +1598,13 @@ function clearCardFieldWarning(field){field.removeAttribute("aria-invalid");dele
 function saveStudentCardInput(){const current=document.querySelector("#main .sc.open .bd");if(!current)return true;
  if(studentCardComposing){toast("أكمل كتابة النص قبل تبديل البطاقة",null,4500);return false;}
  const invalid=current.querySelector('[aria-invalid="true"]');if(invalid){toast(invalid.dataset.cardWarning||"صحّح الإدخال قبل تبديل البطاقة",null,4500);invalid.focus({preventScroll:true});return false;}
- if(studentCardDirty&&!saveNow()){toast("تعذّر حفظ الإدخال. البطاقة ما زالت مفتوحة.",null,4500);return false;}
+ if(todayCardChanged(current.closest(".sc").dataset.sid)&&!saveNow()){toast("تعذّر حفظ الإدخال. البطاقة ما زالت مفتوحة.",null,4500);return false;}
  studentCardDirty=false;return true;
 }
 function studentCardFloor(){const bar=document.querySelector("#main .tbar");return bar?Math.ceil(bar.getBoundingClientRect().height+8):0;}
 A.tgc=el=>{const id=el.dataset.id;if(ui.bulk&&ui.bulk.on){bkTog(id,el);return}if(!saveStudentCardInput())return;
  const row=el.closest(".sc"),oldTop=row?.getBoundingClientRect().top??0,wasOpen=!!ui.open[id];
- ui.open=wasOpen?{}:{[id]:true};render(false);
+ ui.open=wasOpen?{}:{[id]:true};todayTrackCard(wasOpen?null:id);render(false);
  const next=[...document.querySelectorAll('#main .sc [data-a="tgc"]')].find(b=>b.dataset.id===id);if(!next)return;
  const top=next.closest(".sc").getBoundingClientRect().top;
  const vh=window.visualViewport?.height||window.innerHeight;
