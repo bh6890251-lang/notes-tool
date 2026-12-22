@@ -1097,6 +1097,7 @@ html:root body #app #main .today-student .swr{border-radius:13px;background:var(
 html:root body #app #main .today-student .today-student-toggle{display:grid;grid-template-columns:23px minmax(0,1fr) auto 20px;align-items:center;gap:8px;min-height:50px!important;padding:5px 9px;margin:0;background:var(--tc-bg);color:var(--tx);font:inherit;line-height:1.15}
 #main .today-student .today-student-toggle::before{content:none}
 #main .today-student .today-student-toggle:focus-visible{outline:2px solid var(--g);outline-offset:-3px;border-radius:12px}
+#main .today-student .today-plan-range{display:inline-flex;white-space:nowrap;vertical-align:baseline}
 #main .today-student .today-student-name{display:flex;align-items:baseline;gap:5px;min-width:0;font-size:16px;font-weight:800;white-space:normal}
 #main .today-student .today-student-name bdi{flex:none;color:var(--mu);font-size:12px;font-weight:600}
 #main .today-student .today-student-name b{min-width:0;overflow-wrap:anywhere;white-space:normal;font-size:inherit;font-weight:800}
@@ -1688,7 +1689,7 @@ const todayPlanIcon='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" 
 function todayPlanChip(s,d){
  if(dmk().t||d.att==3)return '';
  const p=planFor(s.id);if(!p)return '';
- const text='سمّع حسب الخطة: '+planTxt(p),range=p.whole?'':' <bdi dir="ltr">'+p.fa+'→'+p.ta+'</bdi>';
+ const text='سمّع حسب الخطة: '+planTxt(p),range=p.whole?'':' <bdi dir="rtl" class="today-plan-range"><span>'+p.fa+'</span><span>←</span><span>'+p.ta+'</span></bdi>';
  return '<button type="button" class="today-student-plan" data-a="qplan" data-id="'+esc(s.id)+'" aria-label="'+esc(text+'، '+s.name)+'" title="'+esc(text)+'">'+todayPlanIcon+'<span>سمّع حسب الخطة: '+esc(SUR[p.sur])+range+' · '+esc(pgf(p.pg))+'</span></button>';
 }
 function stCard(s,i){
