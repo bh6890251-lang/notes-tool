@@ -2815,8 +2815,8 @@ function excCertPaint(canvas,m,art,watermark=false){
   x.save();x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
   x.font=`450 ${34.5*u}px CertificateSignerCairo,Cairo,Tahoma,sans-serif`;
   x.fillStyle=signerInk;x.strokeStyle=signerInk;x.lineWidth=.4*u;x.lineJoin='round';
-  x.fillText(m.teacher,1491*u,signerBaseline,signerWidth);
-  x.strokeText(m.teacher,1491*u,signerBaseline,signerWidth);x.restore();
+  x.fillText(m.teacher,1501*u,signerBaseline,signerWidth);
+  x.strokeText(m.teacher,1501*u,signerBaseline,signerWidth);x.restore();
  }
  if(m.stamp){const cx=1022*k,cy=667*k,sw=116*k,sh=sw*art.seal.naturalHeight/art.seal.naturalWidth;x.beginPath();x.arc(cx,cy,52*k,0,Math.PI*2);x.fillStyle='#FEF8F2';x.fill();x.drawImage(art.seal,cx-sw/2,cy-sh/2,sw,sh)}
  if(watermark){
