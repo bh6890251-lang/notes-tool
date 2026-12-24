@@ -1468,6 +1468,7 @@ html body[data-paper-style].rd-anim #app #main :is(.card,.sc,.dcard,.pc,.nt){ani
 html body[data-paper-style=students] #main>.chips{grid-auto-columns:unset;grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
 html body[data-paper-style=students] #main>.chips button{white-space:normal;text-overflow:clip;font-size:11px;line-height:1.25;padding-inline:3px}
 html body[data-paper-style=students] #main .srow .badge.rd{font-family:PreviewCairo,Tahoma,sans-serif}
+@media(max-width:1023px){html body[data-paper-style=today] #main .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" data-hq-nav aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
