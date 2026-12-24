@@ -1445,14 +1445,8 @@ html body[data-paper-style=reports] #main .dkt.on{border-color:#d8a68f;backgroun
 @media(max-width:359px){.paper-hero{padding-inline:10px}.paper-hero .paper-sub{font-size:10px}.paper-count strong{font-size:13px}.paper-week-label small{font-size:9px}}
 @media(min-width:768px){.paper-hero{min-height:107px;padding-inline:20px}.paper-hero .paper-art{inline-size:176px;inset-inline-end:12px;inset-block-end:-57px}}
 @media(prefers-reduced-motion:reduce){body[data-paper-style] #app :is(.paper-hero,.today-week button,.fchip,.tbar .seg button){transition:none!important;animation:none!important}}
-/* Original decorative Arabic letterforms, never layered on body copy. */
-html body[data-paper-style]::before,html body[data-paper-style]::after{content:'ح';position:fixed;inset-inline-start:-.08em;inset-block-start:22vh;z-index:0;pointer-events:none;color:#1E6277;opacity:.115;font:700 clamp(125px,36vw,346px)/.85 PreviewAmiri,serif;transform:rotate(-15deg);user-select:none}
-html body[data-paper-style]::after{content:'ق';inset-inline-start:auto;inset-inline-end:-.1em;inset-block-start:auto;inset-block-end:10vh;color:#A94D24;opacity:.105;transform:rotate(13deg)}
 html body[data-paper-style] #app{z-index:1}
-.paper-hero::before{content:'ح';position:absolute;pointer-events:none;inset-inline-end:42px;inset-block-start:-22px;font:700 148px/.84 PreviewAmiri,serif;color:#c8e1e7;opacity:.17;transform:rotate(-12deg);z-index:-1}
 .paper-hero .paper-art{opacity:.64}
-@media(max-width:400px){.paper-hero::before{inset-inline-end:30px;font-size:126px;inset-block-start:-12px}body[data-paper-style=today] .paper-hero::before{inset-inline-end:53px}}
-@media(min-width:900px){.paper-hero::before{inset-inline-end:146px;font-size:170px;inset-block-start:-29px}}
 /* Keep working controls close on Today. No controls are moved or removed in the DOM. */
 html:root body[data-paper-style=today] #app #main>.card.hero.today-head.today-compact.today-compact{display:grid;column-gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center}
 body[data-paper-style=today] #main .today-compact>:is(.paper-hero,.paper-week-label,.today-week){grid-column:1/-1}
