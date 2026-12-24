@@ -2861,9 +2861,10 @@ function excCertPaint(canvas,m,art,watermark=false){
  const range=!m.from?[s('قد أتم حفظ جزء '),tag('('+m.part+')'),s(' من القرآن الكريم')]:m.from===m.to?[s('قد أتم حفظ الجزء '),tag('('+m.from+')'),s(' من القرآن الكريم')]:[s('قد أتم حفظ الأجزاء من '),tag('('+m.from),[' إلى ',blue,500],tag(m.to+')'),s(' من القرآن الكريم')];
  band(range,582*k,411*k,640*k,31*k);
  band([s('بمعدل '),grade('('+m.score+')'),s(' وبتقدير '),grade('('+m.level+')'),s('، في تاريخ: '),[m.date,'#000000',800]],582*k,470*k,640*k,31*k);
+ // Always cover the old teacher names, including when the field is blank.
+ const u=w/2000;
+ x.drawImage(art.patch,1350*u,h*1110/1414,276*u,h*136/1414);
  if(m.teacher){
-  const u=w/2000;
-  x.drawImage(art.patch,1350*u,h*1110/1414,276*u,h*136/1414);
   // Calibrated against the printed signer row. Keep the baseline and use the full safe column width.
   const signerInk='#2C567D',signerWidth=294*u,signerBaseline=h*1227/1414;
   x.save();x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic';
