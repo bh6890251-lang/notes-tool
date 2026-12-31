@@ -1089,30 +1089,95 @@ function wrp(m,s,w){s=String(s||"");const o=[];let c="";for(const q of s.split(/
 function rrect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 async function loadFonts(){try{await document.fonts.load("700 30px "+MCF.split(",")[0]);await document.fonts.ready}catch(e){}}
 const MRH=["م","اسم الطالب","مقدار الحفظ","المراجعات","الاختبارات فقط","أيام الغياب","التقييم (آلي)","ملاحظات المعلم"],MRW=[60,220,220,260,240,110,330,234];
-function mrLay(rows){const c=document.createElement("canvas").getContext("2d");c.font="24px "+MCF;return rows.map(r=>{const cells=[String(r.n),r.name,r.tot+" صفحة"+(r.tot>0?"\n(جديد "+r.h+" + مراجعة "+r.r+")":""),r.rv,r.ex,r.a>0?String(r.a):"لا يوجد",r.ev,r.nt||""];const L=cells.map((t,i)=>t.split("\n").flatMap(p=>wrp(c,p,MRW[i]-24)));return{cells,L,h:Math.max(72,Math.max.apply(null,L.map(l=>l.length))*36+24)}})}
-async function mrDraw(mk,rows,o){await loadFonts();const lay=mrLay(rows),W=1754,M=40,bn=o.first?170:0,hh=72,ft=o.pg?44:0,tot=M+bn+hh+lay.reduce((a,l)=>a+l.h,0)+M+ft,H=o.H||tot,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.direction="rtl";x.textBaseline="middle";
- x.fillStyle="#fffdf6";x.fillRect(0,0,W,H);let y=M;
- if(o.first){const g=x.createLinearGradient(M,0,W-M,0);g.addColorStop(0,"#1F6B4F");g.addColorStop(1,"#0F4C3A");x.fillStyle=g;rrect(x,M,y,W-2*M,140,22);x.fill();x.textAlign="center";x.fillStyle="#FFF8E1";x.font="700 50px "+MCF;x.fillText("تقرير المتابعة الشهري للحلقة",W/2,y+48);x.fillStyle="#F6DD8F";x.font="700 28px "+MCF;x.fillText("مركز تحفيظ سيدنا إبراهيم"+" · "+mrMname(mk),W/2,y+104);y+=bn}
- const hx=[];let xr=W-M;MRW.forEach(w=>{hx.push(xr);xr-=w});
- x.fillStyle="#0f4d35";x.fillRect(M,y,W-2*M,hh);x.fillStyle="#fff";x.font="700 26px "+MCF;x.textAlign="center";MRH.forEach((t,i)=>x.fillText(t,hx[i]-MRW[i]/2,y+hh/2));y+=hh;
- lay.forEach((l,ri)=>{if(ri%2){x.fillStyle="#eef5f0";x.fillRect(M,y,W-2*M,l.h)}x.fillStyle="#d8d2bf";x.fillRect(M,y+l.h-1,W-2*M,1);
-  l.L.forEach((ln,i)=>{const al=(i==1||i==3||i==4||i==6||i==7)?"right":"center",px=al=="right"?hx[i]-14:hx[i]-MRW[i]/2;x.textAlign=al;const sy=y+(l.h-ln.length*36)/2+18;
-   ln.forEach((t,k)=>{let f="24px ",col="#1d2b24";if(i==0){f="700 24px ";col="#d9731a"}else if(i==1){f="700 27px "}else if(i==2){if(k==0){f="700 30px ";col="#1f6b4a"}else{f="20px ";col="#55655c"}}else if(i==5){if(rows[ri].a>0){f="700 26px ";col="#b3261e"}else col="#55655c"}else if(i==6){f="22px "}else if(i==7){f="23px "}if(t=="لا يوجد"&&(i==3||i==4))col="#55655c";x.font=f+MCF;x.fillStyle=col;x.fillText(t,px,sy+k*36)})});
-  y+=l.h});
- if(!rows.length){x.textAlign="center";x.fillStyle="#55655c";x.font="26px "+MCF;x.fillText("لا توجد سجلات في هذا الشهر",W/2,y+36)}
- if(o.pg){x.textAlign="center";x.fillStyle="#55655c";x.font="20px "+MCF;x.fillText(o.pg,W/2,H-M+4)}
+function mrWrp(m,s,w){s=String(s||'');const o=[];let c='';for(const q of s.split(' ')){const t=c?c+' '+q:q;if(c&&m.measureText(t).width>w){o.push(c);c=q}else c=t}if(c)o.push(c);return o}
+const MRC={navy:'#1E324B',gold:'#C89D28',bg:'#F4F1EA',card:'#FFFFFF',note:'#FAF3DC',noteBd:'#D8BE6A',ink:'#2B2F36',sub:'#5C6470',ok:'#2E7D32',bad:'#C62828',band:'#FAF7F0'};
+const MRT=[{t:'م',w:40},{t:'اسم الطالب',w:176},{t:'إجمالي الحفظ',w:130},{t:'المراجعات',w:240},{t:'الاختبارات',w:240},{t:'أيام الغياب',w:78},{t:'ملاحظات المعلم',w:192}];
+const MRPG={W:1240,H:1754,M:72,HEAD1:144,HEAD2:96,FOOT:86};
+function lbd(t){return String(t).replace(/(\d+(?:[.,]\d+)?\s*%)/g,'\u2066$1\u2069')}
+function parRows(rows){return (rows||[]).map(r=>{const rv=String(r.rv||'').trim(),ex=String(r.ex||'').trim();
+ return {n:r.n,name:String(r.name||''),tot:+r.tot||0,h:+r.h||0,r:+r.r||0,a:+r.a||0,nt:String(r.nt||'').trim(),
+  rvl:rv?rv.split(/[،,]\s*/).filter(Boolean):[],exl:ex?ex.split(/\s*\+\s*/).filter(Boolean):[]}})}
+function mrTable(rows){const c=document.createElement('canvas').getContext('2d');
+ const hl=MRT.map(col=>{c.font='700 20px '+MCF;return wrp(c,col.t,col.w-14)});
+ const headH=Math.max.apply(null,hl.map(l=>l.length))*26+22;
+ const out=rows.map(r=>{
+  c.font='700 26px '+MCF;const nameL=mrWrp(c,r.name,MRT[1].w-20);
+  c.font='19px '+MCF;
+  const rvSrc=(r.rvl&&r.rvl.length?r.rvl:['لا يوجد']);const bullet=rvSrc.length>1;const rvL=[];
+  rvSrc.forEach(t=>{const ls=mrWrp(c,lbd(t),MRT[3].w-(bullet?34:20));ls.forEach((l,k)=>rvL.push((k===0&&bullet?'• ':'')+l))});
+  const exSrc=(r.exl&&r.exl.length?r.exl:[]);const exBul=exSrc.length>1;
+  const exs=exSrc.map(t=>{const st=String(t);const m=st.match(/(\d+(?:[.,]\d+)?)\s*%/);const pc=m?Math.min(100,parseFloat(m[1].replace(',','.'))):null;const g=st.match(/جزء\s*(\d+)/);let lab=g?('جزء '+g[1]):(st.length>26?st.slice(0,26)+'…':st);if(exBul)lab='• '+lab;return{lab,pc,pct:m?('\u2066'+m[1].replace(',','.')+'%\u2069'):''}});
+  if(!exs.length)exs.push({lab:'لا يوجد',pc:null,pct:''});
+  const ntL=mrWrp(c,lbd(r.nt||'لا يوجد'),MRT[6].w-20);
+  const nameH=nameL.length*29,totH=30+2*23;
+  const bodyH=Math.max(nameH,totH,rvL.length*23,exs.length*23,ntL.length*23,36);
+  return{r,nameL,rvL,exs,ntL,h:Math.round(14+bodyH+14)}});
+ return{headH,headLines:hl,rows:out}}
+async function mrDraw(mk,rows,o){await loadFonts();const C=MRC,W=MRPG.W,M=MRPG.M,CW=W-2*M,tb=o.table;
+ const hh=o.first?MRPG.HEAD1:MRPG.HEAD2;let H=MRPG.H;
+ if(o.img){let t=hh+26+tb.headH+5;tb.rows.forEach(it=>t+=it.h);H=t+MRPG.FOOT+44}
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.direction='rtl';x.textBaseline='middle';
+ x.fillStyle=C.bg;x.fillRect(0,0,W,H);
+ x.fillStyle=C.navy;x.fillRect(0,0,W,hh);x.fillStyle=C.gold;x.fillRect(0,hh-7,W,7);
+ x.textAlign='center';
+ if(o.first){x.fillStyle='#FFFFFF';x.font='700 44px '+MCF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,52);
+  x.fillStyle='#F2D98B';x.font='700 26px '+MCF;x.fillText('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk),W/2,94);
+  x.fillStyle='#C9D3DF';x.font='18px '+MCF;x.fillText('أُنشئ في '+new Date().toLocaleString('ar-EG-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · عدد الطلاب في الجدول: '+(o.tot||tb.rows.length),W/2,124)}
+ else{x.fillStyle='#FFFFFF';x.font='700 30px '+MCF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,40);
+  x.fillStyle='#C9D3DF';x.font='18px '+MCF;x.fillText('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk),W/2,72)}
+ let y=hh+26;
+ const colRight=i=>{let p=0;for(let k=0;k<i;k++)p+=MRT[k].w;return W-M-p};
+ x.fillStyle=C.navy;x.fillRect(M,y,CW,tb.headH);
+ MRT.forEach((col,i)=>{const rx=colRight(i),cx=rx-col.w,ls=tb.headLines[i];
+  ls.forEach((l,k)=>{x.textAlign='center';x.fillStyle='#FFFFFF';x.font='700 20px '+MCF;x.fillText(l,cx+col.w/2,y+tb.headH/2-(ls.length-1)*13+k*26)})});
+ x.fillStyle=C.gold;x.fillRect(M,y+tb.headH,CW,5);
+ let ry=y+tb.headH+5;
+ tb.rows.forEach((it,ri)=>{
+  x.fillStyle=(ri%2?C.band:'#FFFFFF');x.fillRect(M,ry,CW,it.h);
+  x.strokeStyle='#E7E2D6';x.lineWidth=1;x.beginPath();x.moveTo(M,ry+it.h);x.lineTo(M+CW,ry+it.h);x.stroke();
+  const r=it.r,mid=ry+it.h/2;
+  const cellNum=(i,txt,color,font)=>{const rx=colRight(i),cx=rx-MRT[i].w;x.textAlign='center';x.fillStyle=color;x.font=font;x.fillText(txt,cx+MRT[i].w/2,mid)};
+  cellNum(0,String(r.n),C.sub,'700 21px '+MCF);
+  cellNum(5,(r.a>0?String(r.a):'0'),(r.a>0?C.bad:C.sub),'700 25px '+MCF);
+  const rx1=colRight(1);let ny=mid-((it.nameL.length-1)*29)/2;
+  it.nameL.forEach(l=>{x.textAlign='right';x.fillStyle=C.ink;x.font='700 26px '+MCF;x.fillText(l,rx1-10,ny);ny+=29});
+  {const rx=colRight(2);let ty=mid-((30+2*23)-30)/2;
+   x.textAlign='right';x.fillStyle=C.navy;x.font='700 30px '+MCF;x.fillText(String(r.tot),rx-12,ty);ty+=30;
+   x.fillStyle=C.ok;x.font='700 19px '+MCF;x.fillText('جديد '+r.h,rx-12,ty);ty+=23;
+   x.fillStyle=C.gold;x.font='700 19px '+MCF;x.fillText('مراجعة '+r.r,rx-12,ty)}
+  {const rx=colRight(3);let cy=mid-((it.rvL.length-1)*23)/2;
+   it.rvL.forEach(l=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='19px '+MCF;x.fillText(l,rx-12,cy);cy+=23})}
+  {const rx=colRight(4);let cy=mid-((it.exs.length-1)*23)/2;
+   it.exs.forEach(o2=>{x.textAlign='right';x.fillStyle=(o2.lab==='لا يوجد')?C.sub:C.ink;x.font='19px '+MCF;x.fillText(o2.lab,rx-12,cy);
+    if(o2.pct){const lw=x.measureText(o2.lab).width;x.textAlign='right';x.fillStyle=(o2.pc!=null?(o2.pc>=80?C.ok:(o2.pc>=60?C.gold:C.bad)):C.sub);x.font='700 19px '+MCF;x.fillText(o2.pct,rx-12-lw-8,cy)}cy+=23})}
+  {const rx=colRight(6);let cy=mid-((it.ntL.length-1)*23)/2;
+   it.ntL.forEach(l=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='19px '+MCF;x.fillText(l,rx-10,cy);cy+=23})}
+  x.strokeStyle='#EFEBE0';x.lineWidth=1;
+  for(let i=1;i<MRT.length;i++){const cx=colRight(i);x.beginPath();x.moveTo(cx,ry+6);x.lineTo(cx,ry+it.h-6);x.stroke()}
+  ry+=it.h});
+ if(!tb.rows.length){x.textAlign='center';x.fillStyle=C.sub;x.font='26px '+MCF;x.fillText('لا توجد سجلات في هذا الشهر',W/2,ry+60)}
+ x.strokeStyle=C.gold;x.lineWidth=2;x.beginPath();x.moveTo(M,H-MRPG.FOOT);x.lineTo(W-M,H-MRPG.FOOT);x.stroke();
+ x.textAlign='right';x.fillStyle=C.sub;x.font='18px '+MCF;x.fillText('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk),W-M,H-MRPG.FOOT+32);
+ x.textAlign='left';x.fillText('صفحة '+(o.pn||1)+' من '+(o.pc||1),M,H-MRPG.FOOT+32);
  return c}
-function mrPages(rows){const H=1240,lay=mrLay(rows),pg=[[]];let cur=0,cap=H-40-170-72-40-44;lay.forEach((l,i)=>{if(cur+l.h>cap&&pg[pg.length-1].length){pg.push([]);cur=0;cap=H-40-72-40-44}pg[pg.length-1].push(rows[i]);cur+=l.h});return pg}
+async function mrPages(rows){await loadFonts();const tb=mrTable(rows),H=MRPG.H;
+ const cap1=H-(MRPG.HEAD1+26)-tb.headH-5-(MRPG.FOOT+44),capN=H-(MRPG.HEAD2+26)-tb.headH-5-(MRPG.FOOT+44);
+ let pages=[],cur=[],use=0,cap=cap1;
+ tb.rows.forEach(it=>{if(use+it.h>cap&&cur.length){pages.push({rows:cur,cap});cur=[];use=0;cap=capN}cur.push(it);use+=it.h});
+ if(cur.length)pages.push({rows:cur,cap});
+ let g=0;while(pages.length>1&&g++<40){const last=pages[pages.length-1],prev=pages[pages.length-2];if(last.rows.length<=1&&prev.rows.length>2){const mv=prev.rows[prev.rows.length-1];if(last.rows.reduce((a,b)=>a+b.h,0)+mv.h<=last.cap){prev.rows.pop();last.rows.unshift(mv);continue}}break}
+ const total=pages.length;
+ return pages.map((p,i)=>({table:{headH:tb.headH,headLines:tb.headLines,rows:p.rows},first:i===0,pn:i+1,pc:total,tot:rows.length,all:rows}))}
 function mkPdf(P){const enc=new TextEncoder(),parts=[],off=[];let len=0;const add=b=>{if(typeof b=="string")b=enc.encode(b);parts.push(b);len+=b.length};const n=P.length,obj=(i,f)=>{off[i]=len;add(i+" 0 obj\n");f();add("\nendobj\n")};
  add("%PDF-1.4\n");obj(1,()=>add("<< /Type /Catalog /Pages 2 0 R >>"));obj(2,()=>add("<< /Type /Pages /Count "+n+" /Kids ["+P.map((p,i)=>(3+i*3)+" 0 R").join(" ")+"] >>"));
- P.forEach((p,i)=>{const a=3+i*3,cs="q 842 0 0 595 0 0 cm /Im0 Do Q";obj(a,()=>add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 "+(a+2)+" 0 R >> >> /Contents "+(a+1)+" 0 R >>"));obj(a+1,()=>add("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream"));obj(a+2,()=>{add("<< /Type /XObject /Subtype /Image /Width "+p.w+" /Height "+p.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+p.b.length+" >>\nstream\n");add(p.b);add("\nendstream")})});
+ P.forEach((p,i)=>{const PW=(p.h>p.w?595:842),PH=(p.h>p.w?842:595),a=3+i*3,cs="q "+PW+" 0 0 "+PH+" 0 0 cm /Im0 Do Q";obj(a,()=>add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+PW+" "+PH+"] /Resources << /XObject << /Im0 "+(a+2)+" 0 R >> >> /Contents "+(a+1)+" 0 R >>"));obj(a+1,()=>add("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream"));obj(a+2,()=>{add("<< /Type /XObject /Subtype /Image /Width "+p.w+" /Height "+p.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+p.b.length+" >>\nstream\n");add(p.b);add("\nendstream")})});
  const T=3+n*3,xr=len;add("xref\n0 "+T+"\n0000000000 65535 f \n");for(let i=1;i<T;i++)add(String(off[i]).padStart(10,"0")+" 00000 n \n");add("trailer\n<< /Size "+T+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})}
 
 /* rows come from the server snapshot: [{n,name,tot,h,r,rv,ex,a,ev,nt}] */
 async function grRun(f){const mk=ST.mon,T=(GT[mk]||{}).rows||[];if(!T.length)return;if(ST.dlb)return;ST.dlb=true;draw();try{await f(mk,T)}catch(e){toast("تعذّر إنشاء الملف")}ST.dlb=false;draw()}
-function grXl(){grRun((mk,rows)=>{const R=[MRH.slice()];rows.forEach(r=>R.push([r.n,r.name,r.tot,r.rv,r.ex,r.a,r.ev,r.nt]));saveBlob(XL.xlsx([{name:"التقرير الشهري",rows:R,w:[5,24,14,28,28,12,44,34]}]),"halaqa-monthly-"+mk+".xlsx")})}
-function grImg(){grRun(async(mk,rows)=>{const c=await mrDraw(mk,rows,{first:true});saveBlob(await blobOf(c),"halaqa-monthly-"+mk+".png")})}
-function grPdf(){grRun(async(mk,rows)=>{const pg=mrPages(rows),P=[];for(let i=0;i<pg.length;i++){const c=await mrDraw(mk,pg[i],{first:i==0,H:1240,pg:"صفحة "+(i+1)+" من "+pg.length}),b=await new Promise((r,j)=>c.toBlob(q=>q?r(q):j(new Error("jpg")),"image/jpeg",.92));P.push({b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}saveBlob(mkPdf(P),"halaqa-monthly-"+mk+".pdf")})}
+function grXl(){grRun((mk,rows)=>{const T=parRows(rows);const HX=["م","اسم الطالب","إجمالي الحفظ","جديد","مراجعة","المراجعات","الاختبارات","أيام الغياب","ملاحظات المعلم"];const R=[["تقرير المتابعة الشهري للحلقة"],["مركز تحفيظ سيدنا إبراهيم · "+mrMname(mk)],["أُنشئ في "+new Date().toLocaleString("ar-EG-u-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})+" · عدد الطلاب في الجدول: "+T.length],HX];T.forEach(r=>R.push([r.n,r.name,r.tot,r.h,r.r,(r.rvl.length?r.rvl.join("، "):"لا يوجد"),(r.exl.length?r.exl.join(" · "):"لا يوجد"),r.a,(r.nt||"لا يوجد")]));saveBlob(XL.xlsx([{name:"التقرير الشهري",rows:R,w:[6,26,17,10,10,46,44,13,34],head:3}]),"halaqa-monthly-"+mk+".xlsx")})}
+function grImg(){grRun(async(mk,rows)=>{const T=parRows(rows),tb=mrTable(T);const c=await mrDraw(mk,T,{first:true,img:true,tot:T.length,pn:1,pc:1,table:{headH:tb.headH,headLines:tb.headLines,rows:tb.rows}});saveBlob(await blobOf(c),"halaqa-monthly-"+mk+".png")})}
+function grPdf(){grRun(async(mk,rows)=>{const T=parRows(rows),pg=await mrPages(T),P=[];for(let i=0;i<pg.length;i++){const c=await mrDraw(mk,T,pg[i]),b=await new Promise((r,j)=>c.toBlob(q=>q?r(q):j(new Error("jpg")),"image/jpeg",.92));P.push({b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}saveBlob(mkPdf(P),"halaqa-monthly-"+mk+".pdf")})}
 
 function hqTimeFlow(x){return '\u2066'+nm(x)+'\u2069';}
 function hqPhoneReport(rows,period){const full='hq-report-table-'+period;return '<section class="hq-mobile-report" aria-label="ملخّص الهاتف"><h3>ملخّص سريع</h3><p class="mu">من نفس بيانات التقرير المنشور.</p><ul>'+rows.map(r=>'<li><b>'+esc(r.name||'')+'</b><dl class="hq-mobile-metrics"><div><dt>الصفحات</dt><dd>'+nm(+r.tot||0)+'</dd></div><div><dt>تفاصيل الصفحات</dt><dd>حفظ '+nm(+r.h||0)+'، مراجعة '+nm(+r.r||0)+'</dd></div></dl></li>').join('')+'</ul><a class="hq-full-fallback" href="#'+full+'" data-a="hqFullReport" data-id="'+full+'">انتقل إلى الجدول الكامل</a></section>';}
