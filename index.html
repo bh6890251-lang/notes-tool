@@ -2467,7 +2467,7 @@ function vMonthly(){const mk=S.mo||S.dt.slice(0,7),keys=moKeys(mk),R=roster(keys
 const MRH=["م","اسم الطالب","مقدار الحفظ","المراجعات","الاختبارات فقط","أيام الغياب","التقييم (آلي)","ملاحظات المعلم"],MRW=[56,200,190,340,330,96,240,222];
 function mrModel(mk){const keys=moKeys(mk);return roster(keys).map(s=>({s,...mst(s.id,mk)})).sort((x,y)=>((y.h+y.r)-(x.h+x.r))||x.s.name.localeCompare(y.s.name,"ar")).map((r,i)=>({n:i+1,name:r.s.name,tot:+(r.h+r.r).toFixed(2),h:+r.h.toFixed(2),r:+r.r.toFixed(2),rv:mrv(r.s.id,mk).join("، ")||"لا يوجد",rvl:mrv(r.s.id,mk),ex:r.ex.map(x=>x.replace(/^قدّم اختبار\s*/,"")).join(" + ")||"لا يوجد",exl:r.ex.map(x=>x.replace(/^قدّم اختبار\s*/,"")),a:r.a,ev:mev(r,mk),nt:String((((S.mn||{})[mk]||{})[r.s.id])||"").trim()}))}
 const MRC={navy:'#1E324B',gold:'#C89D28',bg:'#F4F1EA',card:'#FFFFFF',note:'#FAF3DC',noteBd:'#D8BE6A',ink:'#2B2F36',sub:'#5C6470',ok:'#2E7D32',bad:'#C62828',band:'#FAF7F0'};
-const MRPG={W:1754,H:1240,M:72,HEAD1:156,HEAD2:104,FOOT:80};
+const MRPG={W:1754,H:1240,M:72,HEAD1:132,HEAD2:104,FOOT:80};
 function lbd(t){return String(t).replace(/(\d+(?:[.,]\d+)?\s*%)/g,"\u2066$1\u2069")}
 function mrPct(t){const m=String(t).match(/(\d+(?:[.,]\d+)?)\s*%/);return m?Math.min(100,parseFloat(m[1].replace(',','.'))):null}
 function mrPill(t){t=String(t||'').trim();if(!t)return null;if(/ملتزم/.test(t))return{t:'ملتزم',c:MRC.ok,bg:'#EAF1EA'};if(/متوسط/.test(t))return{t:'متوسط',c:'#8A6A12',bg:'#FBF3D9'};if(/ضعيف|متعثر|غير/.test(t))return{t:'يحتاج متابعة',c:MRC.bad,bg:'#FBEAEA'};const q=t.split('،')[0].trim();return{t:q.length>18?q.slice(0,18)+'…':q,c:MRC.sub,bg:'#EEF1F4'}}
@@ -2529,7 +2529,7 @@ async function mrDraw(mk,rows,o){await loadFonts();const C=MRC,W=MRPG.W,M=MRPG.M
  x.textAlign='center';
  if(o.first){x.fillStyle='#FFFFFF';x.font='700 52px '+CF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,60);
   x.fillStyle='#F2D98B';x.font='700 31px '+CF;x.fillText(((S.center||S.hl||'')+' · '+mname(mk)),W/2,106);
-  x.fillStyle='#C9D3DF';x.font='22px '+CF;x.fillText('أُنشئ في '+new Date().toLocaleString('ar-EG-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · عدد الطلاب في الجدول: '+(o.tot||tb.rows.length),W/2,140)}
+  }
  else{x.fillStyle='#FFFFFF';x.font='700 36px '+CF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,46);
   x.fillStyle='#C9D3DF';x.font='22px '+CF;x.fillText(((S.center||S.hl||'')+' · '+mname(mk)),W/2,88)}
  let y=hh+26;
@@ -2581,7 +2581,7 @@ function mkPdf(P){const enc=new TextEncoder(),parts=[],off=[];let len=0;const ad
  const T=3+n*3,xr=len;add("xref\n0 "+T+"\n0000000000 65535 f \n");for(let i=1;i<T;i++)add(String(off[i]).padStart(10,"0")+" 00000 n \n");add("trailer\n<< /Size "+T+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})}
 const mrKey=()=>S.mo||S.dt.slice(0,7);
 async function mrRun(el,f){const mk=mrKey(),rows=mrModel(mk);if(!rows.length){toast("لا توجد سجلات في هذا الشهر");return}if(el)el.disabled=true;try{await f(mk,rows)}catch(e){toast("تعذّر إنشاء الملف")}if(el)el.disabled=false}
-A.mrXl=el=>mrRun(el,(mk,rows)=>{const HX=["م","اسم الطالب","إجمالي الحفظ","جديد","مراجعة","المراجعات","الاختبارات","أيام الغياب","ملاحظات المعلم"];const R=[["تقرير المتابعة الشهري للحلقة"],[(S.center||S.hl||"")+" · "+mname(mk)],["أُنشئ في "+new Date().toLocaleString("ar-EG-u-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})+" · عدد الطلاب في الجدول: "+rows.length],HX];rows.forEach(r=>R.push([r.n,r.name,r.tot,r.h,r.r,(r.rvl&&r.rvl.length?r.rvl.join("، "):"لا يوجد"),(r.exl&&r.exl.length?mrExTxt(r.exl):"لا يوجد"),r.a,(r.nt||"لا يوجد")]));saveBlob(XL.xlsx([{name:"التقرير الشهري",rows:R,w:[6,26,17,10,10,46,44,13,34],head:3}]),"halaqa-monthly-"+mk+".xlsx");toast("تم إنشاء ملف Excel ✅")});
+A.mrXl=el=>mrRun(el,(mk,rows)=>{const HX=["م","اسم الطالب","إجمالي الحفظ","جديد","مراجعة","المراجعات","الاختبارات","أيام الغياب","ملاحظات المعلم"];const R=[["تقرير المتابعة الشهري للحلقة"],[(S.center||S.hl||"")+" · "+mname(mk)],HX];rows.forEach(r=>R.push([r.n,r.name,r.tot,r.h,r.r,(r.rvl&&r.rvl.length?r.rvl.join("، "):"لا يوجد"),(r.exl&&r.exl.length?mrExTxt(r.exl):"لا يوجد"),r.a,(r.nt||"لا يوجد")]));saveBlob(XL.xlsx([{name:"التقرير الشهري",rows:R,w:[6,26,17,10,10,46,44,13,34],head:2}]),"halaqa-monthly-"+mk+".xlsx");toast("تم إنشاء ملف Excel ✅")});
 A.mrImg=el=>mrRun(el,async(mk,rows)=>{await loadFonts();const tb=mrTable(rows);const c=await mrDraw(mk,rows,{first:true,img:true,tot:rows.length,all:rows,pn:1,pc:1,table:{headH:tb.headH,headLines:tb.headLines,rows:tb.rows}});saveBlob(await blobOf(c),"halaqa-monthly-"+mk+".png");toast("تم إنشاء الصورة ✅")});
 A.mrPdf=el=>mrRun(el,async(mk,rows)=>{const pg=await mrPages(rows),P=[];for(let i=0;i<pg.length;i++){const c=await mrDraw(mk,rows,pg[i]),b=await new Promise((r,j)=>c.toBlob(q=>q?r(q):j(new Error("jpg")),"image/jpeg",.92));P.push({b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}saveBlob(mkPdf(P),"halaqa-monthly-"+mk+".pdf");toast("تم إنشاء ملف PDF ✅")});
 const APK="hq_autopub",AP_GAP=3e5;
