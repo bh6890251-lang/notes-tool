@@ -1098,27 +1098,48 @@ function parRows(rows){return (rows||[]).map(r=>{const rv=String(r.rv||'').trim(
  return {n:r.n,name:String(r.name||''),tot:+r.tot||0,h:+r.h||0,r:+r.r||0,a:+r.a||0,nt:String(r.nt||'').trim(),
   rvl:rv?rv.split(/[،,]\s*/).filter(Boolean):[],exl:ex?ex.split(/\s*\+\s*/).filter(Boolean):[]}})}
 function mrExTxt(list){return (list||[]).map(t=>String(t).replace(/^\s*[•·]\s*/,'').trim()).filter(Boolean).map(t=>{const m=t.match(/(\d+(?:[.,]\d+)?)\s*%/);let lab=t.replace(/و?علامته[\s\S]*$/,'').trim();if(!lab)lab=t.replace(/\s*\d+(?:[.,]\d+)?\s*%[\s\S]*$/,'').trim();if(!lab)lab=t;return m?(lab+' '+m[1].replace(',','.')+'%'):lab}).join(' · ')}
+function mrOrn(x,cx,y0,h,pad,head){const st=(typeof window!=='undefined'&&window.__ORN)||2;const gold='#C89D28';const soft=(head?'#E6C86E':'#D9BE74');
+ const my=y0+h/2;
+ if(st===1){
+  x.strokeStyle=head?'rgba(230,200,110,.9)':'#E4D2A0';x.lineWidth=1.6;x.beginPath();x.moveTo(cx,y0+9);x.lineTo(cx,y0+h-9);x.stroke();
+  for(let yy=y0+18;yy<y0+h-12;yy+=24){const k=Math.round((yy-y0)/24)%2;x.save();x.translate(cx,yy);x.rotate(Math.PI/4);
+   if(k){x.fillStyle=head?soft:gold;x.fillRect(-3.4,-3.4,6.8,6.8)}else{x.strokeStyle=head?soft:gold;x.lineWidth=1.6;x.strokeRect(-3.4,-3.4,6.8,6.8)}x.restore()}
+ } else if(st===2){
+  x.strokeStyle=soft;x.lineWidth=2;x.beginPath();x.moveTo(cx-3,y0+9);x.lineTo(cx-3,my-15);x.moveTo(cx-3,my+15);x.lineTo(cx-3,y0+h-9);x.stroke();
+  x.strokeStyle=head?'rgba(230,200,110,.55)':'#EBDCBB';x.lineWidth=1.5;x.beginPath();x.moveTo(cx+3,y0+9);x.lineTo(cx+3,my-15);x.moveTo(cx+3,my+15);x.lineTo(cx+3,y0+h-9);x.stroke();
+  x.fillStyle=head?soft:gold;x.save();x.translate(cx,my);x.rotate(Math.PI/4);x.fillRect(-5.2,-5.2,10.4,10.4);x.rotate(Math.PI/4);x.fillRect(-5.2,-5.2,10.4,10.4);x.restore();
+ } else {
+  x.strokeStyle=soft;x.lineWidth=1.9;x.beginPath();let dir=1;x.moveTo(cx,y0+11);
+  for(let yy=y0+11;yy<y0+h-13;yy+=11){x.lineTo(cx+dir*5.5,Math.min(yy+5.5,y0+h-11));x.lineTo(cx,Math.min(yy+11,y0+h-11));dir*=-1}
+  x.stroke();
+  x.fillStyle=head?soft:gold;x.beginPath();x.arc(cx,y0+9,2.6,0,7);x.fill();x.beginPath();x.arc(cx,y0+h-9,2.6,0,7);x.fill();
+ }
+}
 function mrTable(rows){const c=document.createElement('canvas').getContext('2d');
- const hl=MRT.map(col=>{c.font='700 20px '+MCF;return wrp(c,col.t,col.w-14)});
- const headH=Math.max.apply(null,hl.map(l=>l.length))*26+22;
+ const hl=MRT.map(col=>{c.font='700 22px '+MCF;return wrp(c,col.t,col.w-14)});
+ const headH=Math.max.apply(null,hl.map(l=>l.length))*28+24;
  const out=rows.map(r=>{
-  c.font='700 26px '+MCF;const nameL=mrWrp(c,r.name,MRT[1].w-20);
-  c.font='19px '+MCF;
+  c.font='700 29px '+MCF;const nameL=mrWrp(c,r.name,MRT[1].w-20);
+  c.font='23px '+MCF;
   const rvSrc=(r.rvl&&r.rvl.length?r.rvl:['لا يوجد']);const bullet=rvSrc.length>1;const rvL=[];
-  rvSrc.forEach(t=>{const ls=mrWrp(c,lbd(t),MRT[3].w-(bullet?34:20));ls.forEach((l,k)=>rvL.push((k===0&&bullet?'• ':'')+l))});
+  for(let i=0;i<rvSrc.length;){
+   const one=(bullet?'• ':'')+lbd(rvSrc[i]);
+   if(bullet&&i+1<rvSrc.length){const two=one+'    • '+lbd(rvSrc[i+1]);
+    if(c.measureText(two).width<=MRT[3].w-26){rvL.push(two);i+=2;continue}}
+   mrWrp(c,one,MRT[3].w-20).forEach(l=>rvL.push(l));i+=1}
   const exSrc=(r.exl&&r.exl.length?r.exl:[]).map(t=>String(t).replace(/^\s*[•·]\s*/,'').trim()).filter(Boolean);
   const exBul=exSrc.length>1;
   const exs=exSrc.map(t=>{const m=t.match(/(\d+(?:[.,]\d+)?)\s*%/);const pc=m?Math.min(100,parseFloat(m[1].replace(',','.'))):null;
    let lab=t.replace(/و?علامته[\s\S]*$/,'').trim();if(!lab)lab=t.replace(/\s*\d+(?:[.,]\d+)?\s*%[\s\S]*$/,'').trim();if(!lab)lab=t;
    return{lab,pc,raw:m?m[1].replace(',','.')+'%':'',pct:m?('\u2066'+m[1].replace(',','.')+'%\u2069'):''}});
   if(!exs.length)exs.push({lab:'لا يوجد',pc:null,raw:'',pct:''});
-  c.font='19px '+MCF;let exN=0;
-  exs.forEach(o=>{const mw=o.pct?Math.ceil(c.measureText(o.raw).width)+12:0;const avail=Math.max(56,MRT[4].w-24-mw);
+  c.font='23px '+MCF;let exN=0;
+  exs.forEach(o=>{const mw=o.pct?Math.ceil(c.measureText(o.raw).width)+14:0;const avail=Math.max(64,MRT[4].w-24-mw);
    o.lines=mrWrp(c,o.lab,avail).map((l,k)=>((k===0&&exBul)?'• ':'')+l);exN+=o.lines.length});
   const ntL=mrWrp(c,lbd(r.nt||'لا يوجد'),MRT[6].w-20);
-  const nameH=nameL.length*29,totH=30+2*23;
-  const bodyH=Math.max(nameH,totH,rvL.length*23,exN*23,ntL.length*23,36);
-  return{r,nameL,rvL,exs,exN,ntL,h:Math.round(14+bodyH+14)}});
+  const nameH=nameL.length*33,totH=34+2*26;
+  const bodyH=Math.max(nameH,totH,rvL.length*28,exN*28,ntL.length*28,40);
+  return{r,nameL,rvL,exs,exN,ntL,h:Math.round(16+bodyH+16)}});
  return{headH,headLines:hl,rows:out}}
 async function mrDraw(mk,rows,o){await loadFonts();const C=MRC,W=MRPG.W,M=MRPG.M,CW=W-2*M,tb=o.table;
  const hh=o.first?MRPG.HEAD1:MRPG.HEAD2;let H=MRPG.H;
@@ -1128,15 +1149,16 @@ async function mrDraw(mk,rows,o){await loadFonts();const C=MRC,W=MRPG.W,M=MRPG.M
  x.fillStyle=C.navy;x.fillRect(0,0,W,hh);x.fillStyle=C.gold;x.fillRect(0,hh-7,W,7);
  x.textAlign='center';
  if(o.first){x.fillStyle='#FFFFFF';x.font='700 52px '+MCF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,60);
-  x.fillStyle='#F2D98B';x.font='700 31px '+MCF;x.fillText('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk),W/2,106);
-  x.fillStyle='#C9D3DF';x.font='20px '+MCF;x.fillText('أُنشئ في '+new Date().toLocaleString('ar-EG-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · عدد الطلاب في الجدول: '+(o.tot||tb.rows.length),W/2,138)}
+  x.fillStyle='#F2D98B';x.font='700 31px '+MCF;x.fillText(('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk)),W/2,106);
+  x.fillStyle='#C9D3DF';x.font='22px '+MCF;x.fillText('أُنشئ في '+new Date().toLocaleString('ar-EG-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · عدد الطلاب في الجدول: '+(o.tot||tb.rows.length),W/2,140)}
  else{x.fillStyle='#FFFFFF';x.font='700 36px '+MCF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,46);
-  x.fillStyle='#C9D3DF';x.font='18px '+MCF;x.fillText('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk),W/2,86)}
+  x.fillStyle='#C9D3DF';x.font='22px '+MCF;x.fillText(('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk)),W/2,88)}
  let y=hh+26;
  const colRight=i=>{let p=0;for(let k=0;k<i;k++)p+=MRT[k].w;return W-M-p};
  x.fillStyle=C.navy;x.fillRect(M,y,CW,tb.headH);
  MRT.forEach((col,i)=>{const rx=colRight(i),cx=rx-col.w,ls=tb.headLines[i];
-  ls.forEach((l,k)=>{x.textAlign='center';x.fillStyle='#FFFFFF';x.font='700 20px '+MCF;x.fillText(l,cx+col.w/2,y+tb.headH/2-(ls.length-1)*13+k*26)})});
+  ls.forEach((l,k)=>{x.textAlign='center';x.fillStyle='#FFFFFF';x.font='700 22px '+MCF;x.fillText(l,cx+col.w/2,y+tb.headH/2-(ls.length-1)*14+k*28)});
+  if(i>0){mrOrn(x,rx,y,tb.headH,1,true)}});
  x.fillStyle=C.gold;x.fillRect(M,y+tb.headH,CW,5);
  let ry=y+tb.headH+5;
  tb.rows.forEach((it,ri)=>{
@@ -1144,28 +1166,27 @@ async function mrDraw(mk,rows,o){await loadFonts();const C=MRC,W=MRPG.W,M=MRPG.M
   x.strokeStyle='#E7E2D6';x.lineWidth=1;x.beginPath();x.moveTo(M,ry+it.h);x.lineTo(M+CW,ry+it.h);x.stroke();
   const r=it.r,mid=ry+it.h/2;
   const cellNum=(i,txt,color,font)=>{const rx=colRight(i),cx=rx-MRT[i].w;x.textAlign='center';x.fillStyle=color;x.font=font;x.fillText(txt,cx+MRT[i].w/2,mid)};
-  cellNum(0,String(r.n),C.sub,'700 21px '+MCF);
-  cellNum(5,(r.a>0?String(r.a):'0'),(r.a>0?C.bad:C.sub),'700 25px '+MCF);
-  const rx1=colRight(1);let ny=mid-((it.nameL.length-1)*29)/2;
-  it.nameL.forEach(l=>{x.textAlign='right';x.fillStyle=C.ink;x.font='700 26px '+MCF;x.fillText(l,rx1-10,ny);ny+=29});
-  {const rx=colRight(2);let ty=mid-((30+2*23)-30)/2;
-   x.textAlign='right';x.fillStyle=C.navy;x.font='700 30px '+MCF;x.fillText(String(r.tot),rx-12,ty);ty+=30;
-   x.fillStyle=C.ok;x.font='700 19px '+MCF;x.fillText('جديد '+r.h,rx-12,ty);ty+=23;
-   x.fillStyle=C.gold;x.font='700 19px '+MCF;x.fillText('مراجعة '+r.r,rx-12,ty)}
-  {const rx=colRight(3);let cy=mid-((it.rvL.length-1)*23)/2;
-   it.rvL.forEach(l=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='19px '+MCF;x.fillText(l,rx-12,cy);cy+=23})}
-  {const rx=colRight(4);let cy=mid-((it.exN-1)*23)/2;
-   it.exs.forEach(o=>{o.lines.forEach((l,k)=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='19px '+MCF;x.fillText(l,rx-12,cy);
-     if(k===0&&o.pct){const lw=x.measureText(l).width;x.font='700 19px '+MCF;x.fillStyle=(o.pc!=null?(o.pc>=80?C.ok:(o.pc>=60?C.gold:C.bad)):C.sub);x.fillText(o.pct,rx-12-lw-8,cy)}cy+=23})})}
-  {const rx=colRight(6);let cy=mid-((it.ntL.length-1)*23)/2;
-   it.ntL.forEach(l=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='19px '+MCF;x.fillText(l,rx-10,cy);cy+=23})}
-  x.strokeStyle='#EFEBE0';x.lineWidth=1;
-  for(let i=1;i<MRT.length;i++){const cx=colRight(i);x.beginPath();x.moveTo(cx,ry+6);x.lineTo(cx,ry+it.h-6);x.stroke()}
+  cellNum(0,String(r.n),C.sub,'700 23px '+MCF);
+  cellNum(5,(r.a>0?String(r.a):'0'),(r.a>0?C.bad:C.sub),'700 28px '+MCF);
+  const rx1=colRight(1);let ny=mid-((it.nameL.length-1)*33)/2;
+  it.nameL.forEach(l=>{x.textAlign='right';x.fillStyle=C.ink;x.font='700 29px '+MCF;x.fillText(l,rx1-10,ny);ny+=33});
+  {const rx=colRight(2);let ty=mid-((34+2*26)-34)/2;
+   x.textAlign='right';x.fillStyle=C.navy;x.font='700 34px '+MCF;x.fillText(String(r.tot),rx-12,ty);ty+=34;
+   x.fillStyle=C.ok;x.font='700 22px '+MCF;x.fillText('جديد '+r.h,rx-12,ty);ty+=26;
+   x.fillStyle=C.gold;x.font='700 22px '+MCF;x.fillText('مراجعة '+r.r,rx-12,ty)}
+  {const rx=colRight(3);let cy=mid-((it.rvL.length-1)*28)/2;
+   it.rvL.forEach(l=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='23px '+MCF;x.fillText(l,rx-12,cy);cy+=28})}
+  {const rx=colRight(4);let cy=mid-((it.exN-1)*28)/2;
+   it.exs.forEach(o2=>{o2.lines.forEach((l,k)=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='23px '+MCF;x.fillText(l,rx-12,cy);
+     if(k===0&&o2.pct){const lw=x.measureText(l).width;x.font='700 23px '+MCF;x.fillStyle=(o2.pc!=null?(o2.pc>=80?C.ok:(o2.pc>=60?C.gold:C.bad)):C.sub);x.fillText(o2.pct,rx-12-lw-10,cy)}cy+=28})})}
+  {const rx=colRight(6);let cy=mid-((it.ntL.length-1)*28)/2;
+   it.ntL.forEach(l=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='23px '+MCF;x.fillText(l,rx-10,cy);cy+=28})}
+  for(let i=1;i<MRT.length;i++){mrOrn(x,colRight(i),ry,it.h,1)}
   ry+=it.h});
- if(!tb.rows.length){x.textAlign='center';x.fillStyle=C.sub;x.font='26px '+MCF;x.fillText('لا توجد سجلات في هذا الشهر',W/2,ry+60)}
+ if(!tb.rows.length){x.textAlign='center';x.fillStyle=C.sub;x.font='28px '+MCF;x.fillText('لا توجد سجلات في هذا الشهر',W/2,ry+60)}
  x.strokeStyle=C.gold;x.lineWidth=2;x.beginPath();x.moveTo(M,H-MRPG.FOOT);x.lineTo(W-M,H-MRPG.FOOT);x.stroke();
- x.textAlign='right';x.fillStyle=C.sub;x.font='18px '+MCF;x.fillText('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk),W-M,H-MRPG.FOOT+32);
- x.textAlign='left';x.fillText('صفحة '+(o.pn||1)+' من '+(o.pc||1),M,H-MRPG.FOOT+32);
+ x.textAlign='right';x.fillStyle=C.sub;x.font='22px '+MCF;x.fillText(('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk)),W-M,H-MRPG.FOOT+34);
+ x.textAlign='left';x.fillText('صفحة '+(o.pn||1)+' من '+(o.pc||1),M,H-MRPG.FOOT+34);
  return c}
 async function mrPages(rows){await loadFonts();const tb=mrTable(rows),H=MRPG.H;
  const cap1=H-(MRPG.HEAD1+26)-tb.headH-5-(MRPG.FOOT+44),capN=H-(MRPG.HEAD2+26)-tb.headH-5-(MRPG.FOOT+44);
