@@ -1092,7 +1092,7 @@ const MRH=["م","اسم الطالب","مقدار الحفظ","المراجعا�
 function mrWrp(m,s,w){s=String(s||'');const o=[];let c='';for(const q of s.split(' ')){const t=c?c+' '+q:q;if(c&&m.measureText(t).width>w){o.push(c);c=q}else c=t}if(c)o.push(c);return o}
 const MRC={navy:'#1E324B',gold:'#C89D28',bg:'#F4F1EA',card:'#FFFFFF',note:'#FAF3DC',noteBd:'#D8BE6A',ink:'#2B2F36',sub:'#5C6470',ok:'#2E7D32',bad:'#C62828',band:'#FAF7F0'};
 const MRT=[{t:'م',w:60},{t:'اسم الطالب',w:240},{t:'إجمالي الحفظ',w:190},{t:'المراجعات',w:400},{t:'الاختبارات',w:400},{t:'أيام الغياب',w:110},{t:'ملاحظات المعلم',w:210}];
-const MRPG={W:1754,H:1240,M:72,HEAD1:156,HEAD2:104,FOOT:80};
+const MRPG={W:1754,H:1240,M:72,HEAD1:132,HEAD2:104,FOOT:80};
 function lbd(t){return String(t).replace(/(\d+(?:[.,]\d+)?\s*%)/g,'\u2066$1\u2069')}
 function parRows(rows){return (rows||[]).map(r=>{const rv=String(r.rv||'').trim(),ex=String(r.ex||'').trim();
  return {n:r.n,name:String(r.name||''),tot:+r.tot||0,h:+r.h||0,r:+r.r||0,a:+r.a||0,nt:String(r.nt||'').trim(),
@@ -1150,7 +1150,7 @@ async function mrDraw(mk,rows,o){await loadFonts();const C=MRC,W=MRPG.W,M=MRPG.M
  x.textAlign='center';
  if(o.first){x.fillStyle='#FFFFFF';x.font='700 52px '+MCF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,60);
   x.fillStyle='#F2D98B';x.font='700 31px '+MCF;x.fillText(('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk)),W/2,106);
-  x.fillStyle='#C9D3DF';x.font='22px '+MCF;x.fillText('أُنشئ في '+new Date().toLocaleString('ar-EG-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · عدد الطلاب في الجدول: '+(o.tot||tb.rows.length),W/2,140)}
+  }
  else{x.fillStyle='#FFFFFF';x.font='700 36px '+MCF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,46);
   x.fillStyle='#C9D3DF';x.font='22px '+MCF;x.fillText(('مركز تحفيظ سيدنا إبراهيم · '+mrMname(mk)),W/2,88)}
  let y=hh+26;
@@ -1203,7 +1203,7 @@ function mkPdf(P){const enc=new TextEncoder(),parts=[],off=[];let len=0;const ad
 
 /* rows come from the server snapshot: [{n,name,tot,h,r,rv,ex,a,ev,nt}] */
 async function grRun(f){const mk=ST.mon,T=(GT[mk]||{}).rows||[];if(!T.length)return;if(ST.dlb)return;ST.dlb=true;draw();try{await f(mk,T)}catch(e){toast("تعذّر إنشاء الملف")}ST.dlb=false;draw()}
-function grXl(){grRun((mk,rows)=>{const T=parRows(rows);const HX=["م","اسم الطالب","إجمالي الحفظ","جديد","مراجعة","المراجعات","الاختبارات","أيام الغياب","ملاحظات المعلم"];const R=[["تقرير المتابعة الشهري للحلقة"],["مركز تحفيظ سيدنا إبراهيم · "+mrMname(mk)],["أُنشئ في "+new Date().toLocaleString("ar-EG-u-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})+" · عدد الطلاب في الجدول: "+T.length],HX];T.forEach(r=>R.push([r.n,r.name,r.tot,r.h,r.r,(r.rvl.length?r.rvl.join("، "):"لا يوجد"),(r.exl.length?mrExTxt(r.exl):"لا يوجد"),r.a,(r.nt||"لا يوجد")]));saveBlob(XL.xlsx([{name:"التقرير الشهري",rows:R,w:[6,26,17,10,10,46,44,13,34],head:3}]),"halaqa-monthly-"+mk+".xlsx")})}
+function grXl(){grRun((mk,rows)=>{const T=parRows(rows);const HX=["م","اسم الطالب","إجمالي الحفظ","جديد","مراجعة","المراجعات","الاختبارات","أيام الغياب","ملاحظات المعلم"];const R=[["تقرير المتابعة الشهري للحلقة"],["مركز تحفيظ سيدنا إبراهيم · "+mrMname(mk)],HX];T.forEach(r=>R.push([r.n,r.name,r.tot,r.h,r.r,(r.rvl.length?r.rvl.join("، "):"لا يوجد"),(r.exl.length?mrExTxt(r.exl):"لا يوجد"),r.a,(r.nt||"لا يوجد")]));saveBlob(XL.xlsx([{name:"التقرير الشهري",rows:R,w:[6,26,17,10,10,46,44,13,34],head:2}]),"halaqa-monthly-"+mk+".xlsx")})}
 function grImg(){grRun(async(mk,rows)=>{const T=parRows(rows),tb=mrTable(T);const c=await mrDraw(mk,T,{first:true,img:true,tot:T.length,pn:1,pc:1,table:{headH:tb.headH,headLines:tb.headLines,rows:tb.rows}});saveBlob(await blobOf(c),"halaqa-monthly-"+mk+".png")})}
 function grPdf(){grRun(async(mk,rows)=>{const T=parRows(rows),pg=await mrPages(T),P=[];for(let i=0;i<pg.length;i++){const c=await mrDraw(mk,T,pg[i]),b=await new Promise((r,j)=>c.toBlob(q=>q?r(q):j(new Error("jpg")),"image/jpeg",.92));P.push({b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}saveBlob(mkPdf(P),"halaqa-monthly-"+mk+".pdf")})}
 
