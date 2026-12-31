@@ -2467,12 +2467,13 @@ function vMonthly(){const mk=S.mo||S.dt.slice(0,7),keys=moKeys(mk),R=roster(keys
 const MRH=["م","اسم الطالب","مقدار الحفظ","المراجعات","الاختبارات فقط","أيام الغياب","التقييم (آلي)","ملاحظات المعلم"],MRW=[56,200,190,340,330,96,240,222];
 function mrModel(mk){const keys=moKeys(mk);return roster(keys).map(s=>({s,...mst(s.id,mk)})).sort((x,y)=>((y.h+y.r)-(x.h+x.r))||x.s.name.localeCompare(y.s.name,"ar")).map((r,i)=>({n:i+1,name:r.s.name,tot:+(r.h+r.r).toFixed(2),h:+r.h.toFixed(2),r:+r.r.toFixed(2),rv:mrv(r.s.id,mk).join("، ")||"لا يوجد",rvl:mrv(r.s.id,mk),ex:r.ex.map(x=>x.replace(/^قدّم اختبار\s*/,"")).join(" + ")||"لا يوجد",exl:r.ex.map(x=>x.replace(/^قدّم اختبار\s*/,"")),a:r.a,ev:mev(r,mk),nt:String((((S.mn||{})[mk]||{})[r.s.id])||"").trim()}))}
 const MRC={navy:'#1E324B',gold:'#C89D28',bg:'#F4F1EA',card:'#FFFFFF',note:'#FAF3DC',noteBd:'#D8BE6A',ink:'#2B2F36',sub:'#5C6470',ok:'#2E7D32',bad:'#C62828',band:'#FAF7F0'};
-const MRPG={W:1240,H:1754,M:72,HEAD1:144,HEAD2:96,FOOT:86};
+const MRPG={W:1754,H:1240,M:72,HEAD1:156,HEAD2:104,FOOT:80};
 function lbd(t){return String(t).replace(/(\d+(?:[.,]\d+)?\s*%)/g,"\u2066$1\u2069")}
 function mrPct(t){const m=String(t).match(/(\d+(?:[.,]\d+)?)\s*%/);return m?Math.min(100,parseFloat(m[1].replace(',','.'))):null}
 function mrPill(t){t=String(t||'').trim();if(!t)return null;if(/ملتزم/.test(t))return{t:'ملتزم',c:MRC.ok,bg:'#EAF1EA'};if(/متوسط/.test(t))return{t:'متوسط',c:'#8A6A12',bg:'#FBF3D9'};if(/ضعيف|متعثر|غير/.test(t))return{t:'يحتاج متابعة',c:MRC.bad,bg:'#FBEAEA'};const q=t.split('،')[0].trim();return{t:q.length>18?q.slice(0,18)+'…':q,c:MRC.sub,bg:'#EEF1F4'}}
-const MRT=[{t:'م',w:40},{t:'اسم الطالب',w:176},{t:'إجمالي الحفظ',w:130},{t:'المراجعات',w:240},{t:'الاختبارات',w:240},{t:'أيام الغياب',w:78},{t:'ملاحظات المعلم',w:192}];
+const MRT=[{t:'م',w:60},{t:'اسم الطالب',w:240},{t:'إجمالي الحفظ',w:190},{t:'المراجعات',w:400},{t:'الاختبارات',w:400},{t:'أيام الغياب',w:110},{t:'ملاحظات المعلم',w:210}];
 function mrWrp(m,s,w){s=String(s||'');const o=[];let c='';for(const q of s.split(' ')){const t=c?c+' '+q:q;if(c&&m.measureText(t).width>w){o.push(c);c=q}else c=t}if(c)o.push(c);return o}
+function mrExTxt(list){return (list||[]).map(t=>String(t).replace(/^\s*[•·]\s*/,'').trim()).filter(Boolean).map(t=>{const m=t.match(/(\d+(?:[.,]\d+)?)\s*%/);let lab=t.replace(/و?علامته[\s\S]*$/,'').trim();if(!lab)lab=t.replace(/\s*\d+(?:[.,]\d+)?\s*%[\s\S]*$/,'').trim();if(!lab)lab=t;return m?(lab+' '+m[1].replace(',','.')+'%'):lab}).join(' · ')}
 function mrTable(rows){const c=document.createElement('canvas').getContext('2d');
  const hl=MRT.map(col=>{c.font='700 20px '+CF;return wrp(c,col.t,col.w-14)});
  const headH=Math.max.apply(null,hl.map(l=>l.length))*26+22;
@@ -2481,13 +2482,19 @@ function mrTable(rows){const c=document.createElement('canvas').getContext('2d')
   c.font='19px '+CF;
   const rvSrc=(r.rvl&&r.rvl.length?r.rvl:['لا يوجد']);const bullet=rvSrc.length>1;const rvL=[];
   rvSrc.forEach(t=>{const ls=mrWrp(c,lbd(t),MRT[3].w-(bullet?34:20));ls.forEach((l,k)=>rvL.push((k===0&&bullet?'• ':'')+l))});
-  const exSrc=(r.exl&&r.exl.length?r.exl:[]);const exBul=exSrc.length>1;
-  const exs=exSrc.map(t=>{const st=String(t);const m=st.match(/(\d+(?:[.,]\d+)?)\s*%/);const pc=m?Math.min(100,parseFloat(m[1].replace(',','.'))):null;const g=st.match(/جزء\s*(\d+)/);let lab=g?('جزء '+g[1]):(st.length>26?st.slice(0,26)+'…':st);if(exBul)lab='• '+lab;return{lab,pc,pct:m?('\u2066'+m[1].replace(',','.')+'%\u2069'):''}});
-  if(!exs.length)exs.push({lab:'لا يوجد',pc:null,pct:''});
+  const exSrc=(r.exl&&r.exl.length?r.exl:[]).map(t=>String(t).replace(/^\s*[•·]\s*/,'').trim()).filter(Boolean);
+  const exBul=exSrc.length>1;
+  const exs=exSrc.map(t=>{const m=t.match(/(\d+(?:[.,]\d+)?)\s*%/);const pc=m?Math.min(100,parseFloat(m[1].replace(',','.'))):null;
+   let lab=t.replace(/و?علامته[\s\S]*$/,'').trim();if(!lab)lab=t.replace(/\s*\d+(?:[.,]\d+)?\s*%[\s\S]*$/,'').trim();if(!lab)lab=t;
+   return{lab,pc,raw:m?m[1].replace(',','.')+'%':'',pct:m?('\u2066'+m[1].replace(',','.')+'%\u2069'):''}});
+  if(!exs.length)exs.push({lab:'لا يوجد',pc:null,raw:'',pct:''});
+  c.font='19px '+CF;let exN=0;
+  exs.forEach(o=>{const mw=o.pct?Math.ceil(c.measureText(o.raw).width)+12:0;const avail=Math.max(56,MRT[4].w-24-mw);
+   o.lines=mrWrp(c,o.lab,avail).map((l,k)=>((k===0&&exBul)?'• ':'')+l);exN+=o.lines.length});
   const ntL=mrWrp(c,lbd(r.nt||'لا يوجد'),MRT[6].w-20);
   const nameH=nameL.length*29,totH=30+2*23;
-  const bodyH=Math.max(nameH,totH,rvL.length*23,exs.length*23,ntL.length*23,36);
-  return{r,nameL,rvL,exs,ntL,p,h:Math.round(14+bodyH+14)}});
+  const bodyH=Math.max(nameH,totH,rvL.length*23,exN*23,ntL.length*23,36);
+  return{r,nameL,rvL,exs,exN,ntL,p,h:Math.round(14+bodyH+14)}});
  return{headH,headLines:hl,rows:out}}
 function mrRound(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
 function mrKpi(rows){const n=rows.length;const att=rows.filter(r=>!(r.a>0)).length;const avg=n?(rows.reduce((a,r)=>a+(+r.tot||0),0)/n):0;const ex=rows.reduce((a,r)=>a+((r.exl||[]).length),0);
@@ -2499,11 +2506,11 @@ async function mrDraw(mk,rows,o){await loadFonts();const C=MRC,W=MRPG.W,M=MRPG.M
  x.fillStyle=C.bg;x.fillRect(0,0,W,H);
  x.fillStyle=C.navy;x.fillRect(0,0,W,hh);x.fillStyle=C.gold;x.fillRect(0,hh-7,W,7);
  x.textAlign='center';
- if(o.first){x.fillStyle='#FFFFFF';x.font='700 44px '+CF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,52);
-  x.fillStyle='#F2D98B';x.font='700 26px '+CF;x.fillText(((S.center||S.hl||'')+' · '+mname(mk)),W/2,94);
-  x.fillStyle='#C9D3DF';x.font='18px '+CF;x.fillText('أُنشئ في '+new Date().toLocaleString('ar-EG-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · عدد الطلاب في الجدول: '+(o.tot||tb.rows.length),W/2,124)}
- else{x.fillStyle='#FFFFFF';x.font='700 30px '+CF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,40);
-  x.fillStyle='#C9D3DF';x.font='18px '+CF;x.fillText(((S.center||S.hl||'')+' · '+mname(mk)),W/2,72)}
+ if(o.first){x.fillStyle='#FFFFFF';x.font='700 52px '+CF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,60);
+  x.fillStyle='#F2D98B';x.font='700 31px '+CF;x.fillText(((S.center||S.hl||'')+' · '+mname(mk)),W/2,106);
+  x.fillStyle='#C9D3DF';x.font='20px '+CF;x.fillText('أُنشئ في '+new Date().toLocaleString('ar-EG-u-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+' · عدد الطلاب في الجدول: '+(o.tot||tb.rows.length),W/2,138)}
+ else{x.fillStyle='#FFFFFF';x.font='700 36px '+CF;x.fillText('تقرير المتابعة الشهري للحلقة',W/2,46);
+  x.fillStyle='#C9D3DF';x.font='20px '+CF;x.fillText(((S.center||S.hl||'')+' · '+mname(mk)),W/2,86)}
  let y=hh+26;
 
  const colRight=i=>{let p=0;for(let k=0;k<i;k++)p+=MRT[k].w;return W-M-p};
@@ -2527,9 +2534,9 @@ async function mrDraw(mk,rows,o){await loadFonts();const C=MRC,W=MRPG.W,M=MRPG.M
    x.fillStyle=C.gold;x.font='700 19px '+CF;x.fillText('مراجعة '+r.r,rx-12,ty)}
   {const rx=colRight(3);let cy=mid-((it.rvL.length-1)*23)/2;
    it.rvL.forEach(l=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='19px '+CF;x.fillText(l,rx-12,cy);cy+=23})}
-  {const rx=colRight(4);let cy=mid-((it.exs.length-1)*23)/2;
-   it.exs.forEach(o=>{x.textAlign='right';x.fillStyle=(o.lab==='لا يوجد')?C.sub:C.ink;x.font='19px '+CF;x.fillText(o.lab,rx-12,cy);
-    if(o.pct){const lw=x.measureText(o.lab).width;x.textAlign='right';x.fillStyle=(o.pc!=null?(o.pc>=80?C.ok:(o.pc>=60?C.gold:C.bad)):C.sub);x.font='700 19px '+CF;x.fillText(o.pct,rx-12-lw-8,cy)}cy+=23})}
+  {const rx=colRight(4);let cy=mid-((it.exN-1)*23)/2;
+   it.exs.forEach(o=>{o.lines.forEach((l,k)=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='19px '+CF;x.fillText(l,rx-12,cy);
+     if(k===0&&o.pct){const lw=x.measureText(l).width;x.font='700 19px '+CF;x.fillStyle=(o.pc!=null?(o.pc>=80?C.ok:(o.pc>=60?C.gold:C.bad)):C.sub);x.fillText(o.pct,rx-12-lw-8,cy)}cy+=23})})}
   {const rx=colRight(6);let cy=mid-((it.ntL.length-1)*23)/2;
    it.ntL.forEach(l=>{x.textAlign='right';x.fillStyle=(l==='لا يوجد')?C.sub:C.ink;x.font='19px '+CF;x.fillText(l,rx-10,cy);cy+=23})}
   x.strokeStyle='#EFEBE0';x.lineWidth=1;
@@ -2554,7 +2561,7 @@ function mkPdf(P){const enc=new TextEncoder(),parts=[],off=[];let len=0;const ad
  const T=3+n*3,xr=len;add("xref\n0 "+T+"\n0000000000 65535 f \n");for(let i=1;i<T;i++)add(String(off[i]).padStart(10,"0")+" 00000 n \n");add("trailer\n<< /Size "+T+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})}
 const mrKey=()=>S.mo||S.dt.slice(0,7);
 async function mrRun(el,f){const mk=mrKey(),rows=mrModel(mk);if(!rows.length){toast("لا توجد سجلات في هذا الشهر");return}if(el)el.disabled=true;try{await f(mk,rows)}catch(e){toast("تعذّر إنشاء الملف")}if(el)el.disabled=false}
-A.mrXl=el=>mrRun(el,(mk,rows)=>{const HX=["م","اسم الطالب","إجمالي الحفظ","جديد","مراجعة","المراجعات","الاختبارات","أيام الغياب","ملاحظات المعلم"];const R=[["تقرير المتابعة الشهري للحلقة"],[(S.center||S.hl||"")+" · "+mname(mk)],["أُنشئ في "+new Date().toLocaleString("ar-EG-u-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})+" · عدد الطلاب في الجدول: "+rows.length],HX];rows.forEach(r=>R.push([r.n,r.name,r.tot,r.h,r.r,(r.rvl&&r.rvl.length?r.rvl.join("، "):"لا يوجد"),(r.exl&&r.exl.length?r.exl.join(" · "):"لا يوجد"),r.a,(r.nt||"لا يوجد")]));saveBlob(XL.xlsx([{name:"التقرير الشهري",rows:R,w:[6,26,17,10,10,46,44,13,34],head:3}]),"halaqa-monthly-"+mk+".xlsx");toast("تم إنشاء ملف Excel ✅")});
+A.mrXl=el=>mrRun(el,(mk,rows)=>{const HX=["م","اسم الطالب","إجمالي الحفظ","جديد","مراجعة","المراجعات","الاختبارات","أيام الغياب","ملاحظات المعلم"];const R=[["تقرير المتابعة الشهري للحلقة"],[(S.center||S.hl||"")+" · "+mname(mk)],["أُنشئ في "+new Date().toLocaleString("ar-EG-u-nu-latn",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})+" · عدد الطلاب في الجدول: "+rows.length],HX];rows.forEach(r=>R.push([r.n,r.name,r.tot,r.h,r.r,(r.rvl&&r.rvl.length?r.rvl.join("، "):"لا يوجد"),(r.exl&&r.exl.length?mrExTxt(r.exl):"لا يوجد"),r.a,(r.nt||"لا يوجد")]));saveBlob(XL.xlsx([{name:"التقرير الشهري",rows:R,w:[6,26,17,10,10,46,44,13,34],head:3}]),"halaqa-monthly-"+mk+".xlsx");toast("تم إنشاء ملف Excel ✅")});
 A.mrImg=el=>mrRun(el,async(mk,rows)=>{await loadFonts();const tb=mrTable(rows);const c=await mrDraw(mk,rows,{first:true,img:true,tot:rows.length,all:rows,pn:1,pc:1,table:{headH:tb.headH,headLines:tb.headLines,rows:tb.rows}});saveBlob(await blobOf(c),"halaqa-monthly-"+mk+".png");toast("تم إنشاء الصورة ✅")});
 A.mrPdf=el=>mrRun(el,async(mk,rows)=>{const pg=await mrPages(rows),P=[];for(let i=0;i<pg.length;i++){const c=await mrDraw(mk,rows,pg[i]),b=await new Promise((r,j)=>c.toBlob(q=>q?r(q):j(new Error("jpg")),"image/jpeg",.92));P.push({b:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height})}saveBlob(mkPdf(P),"halaqa-monthly-"+mk+".pdf");toast("تم إنشاء ملف PDF ✅")});
 const APK="hq_autopub",AP_GAP=3e5;
