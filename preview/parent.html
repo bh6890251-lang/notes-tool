@@ -18,7 +18,7 @@
 --sp:8px;--r:16px;--sh:0 1px 2px var(--shade),0 2px 8px var(--shade);
 --t1:20px;--t2:16px;--t3:14px;
 --ft:Cairo,Tajawal,Tahoma,"Segoe UI",system-ui,-apple-system,"Noto Sans Arabic",Arial,sans-serif;
---ease:cubic-bezier(.25,1,.5,1);--dur:200ms}
+--ease:cubic-bezier(.25,1,.5,1);--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--dur:200ms}
 @media(prefers-color-scheme:dark){:root{
 --bg:#0E1713;--bg-mint:#0B1410;--card:#16241E;--card-soft:#1B2C24;--border:#2C4338;
 --primary:#203953;--primary-dark:#172B45;--primary-soft:#1D3A2E;
@@ -74,7 +74,6 @@ details.sc>summary{font-weight:800;font-size:var(--t1);cursor:pointer;min-height
 /* buttons: primary emerald/white, secondary white with emerald border */
 .btn{min-height:48px;min-width:48px;padding:var(--sp) calc(var(--sp)*2);border:1px solid var(--primary);border-radius:12px;background:var(--primary);color:var(--white);font-size:var(--t2);font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp);transition:transform var(--dur) var(--ease),filter var(--dur),background var(--dur)}
 .btn:active{transform:scale(.97)}
-.btn:hover{filter:brightness(1.06)}
 .btn.s{background:var(--card);color:var(--ptx);border:1px solid var(--primary)}
 .btn[disabled]{opacity:.45;cursor:default}
 .nav{display:flex;align-items:center;gap:var(--sp);margin:calc(var(--sp)*2) 0 0}
@@ -83,7 +82,7 @@ details.sc>summary{font-weight:800;font-size:var(--t1);cursor:pointer;min-height
 .nav .mid small{display:block;color:var(--text-soft);font-weight:400;font-size:var(--t3)}
 /* progress: soft track, emerald fill, gold when plan complete */
 .bar{height:16px;border-radius:8px;background:var(--primary-soft);overflow:hidden;margin:var(--sp) 0;border:1px solid var(--border)}
-.bar i{display:block;height:100%;border-radius:8px;background:var(--primary);transition:width 250ms ease}
+.bar i{display:block;height:100%;border-radius:8px;background:var(--primary);transform-origin:right;transition:transform 250ms var(--ease)}
 .bar i.hi{background:var(--gold)}
 .ovx{margin-top:var(--sp);font-weight:700;color:var(--text);background:var(--gold-soft);border:1px solid var(--gold);border-radius:8px;padding:var(--sp)}
 /* big numbers in small emerald squares */
@@ -200,7 +199,7 @@ details.pbar summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 .chb.th{align-self:flex-end;background:var(--card-soft);color:var(--text);border:1px solid var(--border);border-end-start-radius:4px}
 #kb .chips[data-hq-hnav]:last-of-type{gap:6px}
 #kb .chips[data-hq-hnav]:last-of-type .chip{min-width:0;font-size:var(--t3)!important;padding:var(--sp) 4px!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-property:opacity,color,background-color,border-color,box-shadow!important;transition-duration:.15s!important;scroll-behavior:auto!important}}
 .wvp{display:flex;align-items:center;gap:8px;min-width:230px}.wvb{min-width:44px;min-height:44px;flex:none}.wvm{flex:1;min-width:0;display:flex;flex-direction:column}.wvc{width:100%;height:44px;display:block;touch-action:none}.wvt{font-size:12px;opacity:.8;margin-top:2px}.rwc{width:100%;height:64px;display:block;background:rgba(31,107,79,.06);border-radius:10px}
 .wvk{display:flex;gap:6px;margin-top:4px}.wvs{background:rgba(255,255,255,.14);border:1px solid rgba(31,107,79,.35);border-radius:10px;font:inherit;font-size:12px;min-height:32px;padding:0 10px;color:inherit;cursor:pointer}
 </style><style id="sz-layer">
@@ -375,7 +374,7 @@ html .qc .ac button{min-height:36px}
 }
 :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2.5px solid var(--gold,#C2953F);outline-offset:2px}
 @keyframes tasteIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-#app{animation:tasteIn .42s ease both}
+#app{animation:tasteIn .2s var(--ease) both}
 @media(prefers-reduced-motion:reduce){#app{animation:none}}
 </style>
 <style>
@@ -392,6 +391,10 @@ html .qc .ac button{min-height:36px}
 .hq-arrow{color:var(--ptx);flex:none;font-size:18px}
 #hq-chooser{position:fixed;width:min(calc(100% - 24px),430px);max-height:85vh;max-height:85dvh;margin:auto;padding:12px;border:1px solid var(--border);border-radius:21px;background:var(--card);color:var(--text);box-shadow:0 12px 36px #162b2450;overflow:auto}
 #hq-chooser:not([open]){display:none}
+#hq-chooser[open]{animation:mrSheet .28s var(--ease-drawer)}
+#hq-chooser[open]::backdrop{animation:mrFade .2s var(--ease)}
+@keyframes mrFade{from{opacity:0}to{opacity:1}}
+@keyframes mrSheet{from{transform:translateY(26px)}to{transform:none}}
 #hq-chooser::backdrop{background:#142b245c}
 .hq-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 6px}.hq-picker-head h2{font-size:18px;margin:0;color:var(--ptx)}
 .hq-close,.hq-option{font:inherit;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:pointer}
@@ -925,7 +928,7 @@ function hnSet(){
 function parentPlans(r){const p=r.plan_targets;if(p&&typeof p==='object'&&!Array.isArray(p))return [['hifz','حفظ جديد',r.hifz_pages],['review','مراجعة',r.review_pages]].filter(([t])=>Number.isFinite(+p[t])&&+p[t]>0).map(([t,n,a])=>({t,n,g:+p[t],a:Math.max(0,+a||0),modern:true}));
  const g=+r.goal_pages||0;if(!(g>0))return[];const t=r.goal_type;return [{t:t==='hifz'||t==='review'?t:'legacy',n:t==='hifz'?'حفظ':t==='review'?'مراجعة':String(t||''),g,a:r.achieved_pages==null?null:(+r.achieved_pages||0),modern:false}]}
 function parentPlanBar(x){const {g,a}=x,raw=a==null?null:Math.round(a/g*100),pct=raw==null?null:(x.modern&&a+1e-9<g?Math.min(99,raw):x.modern&&a+1e-9>=g?100:Math.min(100,raw));const title=x.modern?'هدف '+x.n:'الخطة'+(x.n?' ('+x.n+')':'');const width=Math.max(0,pct||0);
- return '<div class="plan" data-plan-type="'+x.t+'"><b>'+esc(title)+': '+nm(g)+' صفحة</b> · <b>المنجز: '+nm(a??0)+'</b>'+(raw>100?'':pct!=null? ' (<bdi dir="ltr">'+nm(pct)+'%</bdi>)' :'')+'<div class="bar" role="progressbar" aria-label="'+esc(title)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+width+'"><i class="'+(width<100?'lo':'hi')+'" style="width:'+width+'%"></i></div>'+(raw>100?ovB(ovS(g,a)):'')+'</div>'}
+ return '<div class="plan" data-plan-type="'+x.t+'"><b>'+esc(title)+': '+nm(g)+' صفحة</b> · <b>المنجز: '+nm(a??0)+'</b>'+(raw>100?'':pct!=null? ' (<bdi dir="ltr">'+nm(pct)+'%</bdi>)' :'')+'<div class="bar" role="progressbar" aria-label="'+esc(title)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+width+'"><i class="'+(width<100?'lo':'hi')+'" style="width:100%;transform:scaleX('+(width/100)+')"></i></div>'+(raw>100?ovB(ovS(g,a)):'')+'</div>'}
 
 /* The parent may get a dated assignment or a remaining target. These are not interchangeable. */
 let weekHomework=null;
@@ -1317,7 +1320,7 @@ async function loadAl(force=false){const token=TOKEN;if(!token)return;if(hqAlert
 
 function monNav(){const cm=curMon();return'<div class="nav"><button class="btn s" data-a="mprev" aria-label="الشهر السابق">السابق ›</button><div class="mid">'+mName(ST.mon)+(ST.mon==cm?'<small>الشهر الحالي</small>':"")+'</div><button class="btn s" data-a="mnext"'+(ST.mon>=cm?" disabled":"")+' aria-label="الشهر التالي">‹ التالي</button></div>'}
 function st4(a){return'<div class="st4">'+a.map(x=>'<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("")+'</div>'}
-function planBlock(S,lab){if(!(S.g>0))return"";const p=Math.min(100,S.pct||0);return'<div class="plan"><b>الخطة: '+nm(S.g)+' صفحة</b> · <b>المنجز: '+nm(S.a)+'</b>'+(S.pct>100?"": ' (<bdi dir="ltr">'+nm(S.pct)+'%</bdi>)' )+'<div class="bar"><i class="'+(p<100?"lo":"hi")+'" style="width:'+p+'%"></i></div>'+(S.pct>100?ovB(ovS(S.g,S.a,1)):"")+'</div>'}
+function planBlock(S,lab){if(!(S.g>0))return"";const p=Math.min(100,S.pct||0);return'<div class="plan"><b>الخطة: '+nm(S.g)+' صفحة</b> · <b>المنجز: '+nm(S.a)+'</b>'+(S.pct>100?"": ' (<bdi dir="ltr">'+nm(S.pct)+'%</bdi>)' )+'<div class="bar"><i class="'+(p<100?"lo":"hi")+'" style="width:100%;transform:scaleX('+(p/100)+')"></i></div>'+(S.pct>100?ovB(ovS(S.g,S.a,1)):"")+'</div>'}
 function moHtml(){const kid=ST.kids.find(k=>k.student_id==ST.sid)||{};let h="";
  const D=MD[ST.sid+":"+ST.mon];
  if(!D||!moStats(D).has){return h+'<div class="sc empty"><div class="nm">'+esc(kid.first_name||"")+'</div><div class="mu">لا توجد تقارير منشورة لهذا الشهر بعد.</div></div>'}
@@ -1793,11 +1796,10 @@ last="";onChange([{target:root}]);
   settle();skipResetUntil=performance.now()+120;
   bounce?.cancel();
   bounce=icon.animate([
-   {transform:'translateY(0) scale(1)',offset:0,easing:'cubic-bezier(.2,.85,.35,1)'},
-   {transform:'translateY(-4px) scale(1.10)',offset:.34,easing:'ease-in-out'},
-   {transform:'translateY(1px) scale(.98)',offset:.72,easing:'ease-out'},
+   {transform:'translateY(0) scale(1)',offset:0},
+   {transform:'translateY(-2px) scale(1.04)',offset:.4,easing:'cubic-bezier(.23,1,.32,1)'},
    {transform:'translateY(0) scale(1)',offset:1}
-  ],{duration:480});
+  ],{duration:180});
  });
  window.addEventListener('scroll',()=>{
   const y=window.scrollY,changed=y!==lastY;lastY=y;
