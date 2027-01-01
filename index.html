@@ -1260,6 +1260,36 @@ html.v2 nav.bot button.on{background:rgba(200,157,40,.16)!important;border-radiu
 html.v2 nav.bot button.on::after{background:#C89D28}
 </style>
 
+<style id="dayui-hero">
+/* بطاقة التاريخ: سطر واحد مضغوط زي الموك أب */
+html:root body #app #main .today-head.today-compact{padding:11px 12px 12px}
+html:root body #app #main .today-head .dcard{border:0;background:transparent;margin:0;padding:0}
+html:root body #app #main .today-head .dcrow{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+html:root body #app #main .today-head .dcrow::-webkit-details-marker{display:none}
+html:root body #app #main .today-head .dcrow::marker{content:""}
+html:root body #app #main .today-head .dccal{display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:9px;background:#FBF3DC;color:#8A6A16;flex:none}
+html:root body #app #main .today-head .dccal svg{inline-size:16px;block-size:16px}
+html:root body #app #main .today-head .dcdate{font-size:14.5px;font-weight:800;white-space:nowrap;color:var(--tx)}
+html:root body #app #main .today-head .dcdate b{font-weight:800}
+html:root body #app #main .today-head .dcchev{inline-size:13px;block-size:13px;color:var(--mu);flex:none;transition:transform .18s}
+html:root body #app #main .today-head .dcard[open] .dcchev{transform:rotate(180deg)}
+html:root body #app #main .today-head .tcompact-count{margin-inline-start:auto;font-size:11.5px;font-weight:700;color:var(--mu);white-space:nowrap}
+html:root body #app #main .today-head .tcompact-count bdi{color:var(--tx);font-size:13px;font-weight:800}
+html:root body #app #main .today-head .dcbar{block-size:5px;border-radius:5px;background:rgba(29,39,57,.10);margin-top:9px;overflow:hidden}
+html:root body #app #main .today-head .dcbar i{display:block;block-size:100%;border-radius:5px;background:linear-gradient(90deg,#22396B,#101F3A)}
+html:root body #app #main .today-head .dcweek{display:none}
+html:root body #app #main .today-head .dcard[open] .dcweek{display:block;margin-top:9px}
+html:root body #app #main .today-head .dcopts{display:none}
+html:root body #app #main .today-head .dcard[open] .dcopts{display:block;margin-top:9px}
+html:root body #app #main .today-head .dcfoot{display:flex;align-items:center;gap:8px;margin-top:10px}
+html:root body #app #main .today-head .dchint{flex:1;min-width:0;font-size:10.5px;color:var(--mu);opacity:.9}
+html:root body #app #main .today-head .dcacts{display:flex;gap:7px;flex:none}
+html:root body #app #main .today-head .dcacts button{min-block-size:34px;padding:0 12px;border-radius:11px;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;cursor:pointer}
+html:root body #app #main .today-head .dcacts button[data-a="allp"]{background:var(--g);color:#fff}
+html:root body #app #main .today-head .dcacts button[data-a="rpt"]{background:var(--gl);color:var(--g);border-color:var(--bd)}
+html:root body #app #main .today-head .dcacts button svg{inline-size:15px;block-size:15px}
+</style>
+
 <style id="dayui-gear">
 #gearx{
   position:fixed;z-index:85;
@@ -1889,14 +1919,15 @@ function todayWeek(L,tk){const a=kf(wkStartOf(dOf(S.dt))),short=['أحد','إث�
 }
 function vToday(){const m=dmk(),L=act(),tk=todayK(),d0=dOf(S.dt),n0=L.length;
  const showActions=!ui.flt&&n0&&m.t!=1;
- let h='<div class="card hero today-head today-compact"><small class="tcompact-label">'+(S.dt===tk?'اليوم':'التاريخ المفتوح')+'</small><div class="tcompact-heading"><h1>'+WDN[d0.getDay()]+'</h1>'+
- (showActions?'<span class="tcompact-count">سجّلت <bdi>'+todayRecordedCount(L)+'</bdi> من <bdi>'+n0+'</bdi></span>':'')+
- '</div><div class="tcompact-meta"><b><bdi>'+d0.getDate()+'</bdi> '+MN[d0.getMonth()]+' <bdi>'+d0.getFullYear()+'</bdi></b> · '+esc(DT[m.t||0])+'</div>'+
- '<svg class="tcompact-wave" viewBox="0 0 300 15" aria-hidden="true"><path class="rule" d="M2 8 H184" stroke-width="2.6" stroke-linecap="round"/><circle class="dot" cx="2.2" cy="8" r="1.65"/><path class="wave" d="M190 9.4 C196 12 201 11.4 208 7.5 S219 3 225 6.3 S237 12.7 245 7.6 S257 3.4 264 7.2 S275 12.4 283 7.6 S294 4 298 7" fill="none" stroke-width="2.8" stroke-linecap="round"/></svg>'+todayWeek(L,tk)+
- (showActions?'<div class="tcompact-actions"><button type="button" data-a="allp"'+bulkPresentAttrs(L)+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> '+bulkPresentLabel()+'</button><button type="button" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>':'')+
- '<details class="dayopt tcompact-options"><summary><strong>خيارات اليوم والتاريخ</strong><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 6 7.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="dayhead" style="margin-top:8px"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" lang="ar-u-nu-latn" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
+ const recN=todayRecordedCount(L),pctN=n0?Math.round(recN*100/n0):0;
+ let h='<div class="card hero today-head today-compact"><details class="dcard"><summary class="dcrow"><span class="dccal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><span class="dcdate"><b>'+WDN[d0.getDay()]+'</b> <bdi>'+d0.getDate()+'</bdi> '+MN[d0.getMonth()]+' <bdi>'+d0.getFullYear()+'</bdi></span><svg class="dcchev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.25 6 7.75l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'+
+ (showActions?'<span class="tcompact-count">سجّلت <bdi>'+recN+'</bdi> من <bdi>'+n0+'</bdi></span>':'')+
+ '</summary><div class="dcweek">'+todayWeek(L,tk)+'</div><div class="dcopts"><div class="dayhead"><button type="button" class="btn s ic" data-a="dnav" data-v="1" aria-label="اليوم التالي">›</button><input type="date" lang="ar-u-nu-latn" id="dt" data-c="dt" value="'+S.dt+'" aria-label="التاريخ"><button type="button" class="btn s ic" data-a="dnav" data-v="-1" aria-label="اليوم السابق">‹</button></div>'+
  (S.dt!==tk?'<button type="button" class="btn s" data-a="dtoday" style="margin-top:8px">فتح اليوم</button>':'')+
- '<div class="dtrow"><label for="dtp">نوع اليوم</label><select id="dtp" data-c="dtype">'+optL(DT,m.t||0)+'</select></div>'+(m.t===4?parentTitleInput(m):'')+(m.t?'<label>الموضوع / الملاحظة</label><input data-c="dtn" data-on="input" value="'+esc(m.n||"")+'" aria-label="الموضوع">':"")+'</details></div>';
+ '<div class="dtrow"><label for="dtp">نوع اليوم</label><select id="dtp" data-c="dtype">'+optL(DT,m.t||0)+'</select></div>'+(m.t===4?parentTitleInput(m):'')+(m.t?'<label>الموضوع / الملاحظة</label><input data-c="dtn" data-on="input" value="'+esc(m.n||"")+'" aria-label="الموضوع">':"")+'</div></details><div class="dcbar"><i style="width:'+pctN+'%"></i></div>'+
+ '<div class="dcfoot"><span class="dchint">اضغط التاريخ لإظهار شريط الأيام</span>'+
+ (showActions?'<div class="dcacts"><button type="button" data-a="allp"'+bulkPresentAttrs(L)+'><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg> '+bulkPresentLabel()+'</button><button type="button" data-a="rpt" data-v="daily"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تقرير اليوم</button></div>':'')+
+ '</div></div>';
  if(ui.flt){h+='<div class="bar"><span class="sp">يعرض طالباً واحداً: <b>'+esc(sname(ui.flt))+'</b></span><button type="button" class="btn s" data-a="unflt">كل الطلاب</button></div>'}
  if(!L.length){return h+'<div class="card empty est"><b>ابدأ هنا</b><div class="estp"><div><i>1</i>أضف طلاب الحلقة من الزر أدناه.</div><div><i>2</i>سجّل الحالة بالسحب على صف الطالب، أو اضغط اسمه للتفاصيل.</div><div><i>3</i>شارك الملخص من زر «تقرير اليوم».</div></div><button type="button" class="btn" style="margin-top:10px" data-a="addStu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> إضافة طالب</button></div>'}
  if(m.t==1)return h+'<div class="card">🚫 لا دوام في هذا اليوم'+(m.n?" — "+esc(m.n):"")+". لن يُحسب غياباً على أحد.</div>";
