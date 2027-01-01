@@ -1471,6 +1471,65 @@ html body[data-paper-style=students] #main .srow .badge.rd{font-family:PreviewCa
 @media(max-width:1023px){html body[data-paper-style=today] #main .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 </style>
 
+<style id="dayui-gold">
+/* ===== اليوم: إطارات ذهبية، بطاقات أضيق، سطر الخطة بزر تسجيل ===== */
+html:root body #app #main .card.hero.today-head{
+  border:1.5px solid rgba(200,157,40,.45);
+  box-shadow:0 6px 18px rgba(200,157,40,.10);
+}
+html:root body #app #main .stulist .card.sc,
+html:root body #app #main .stulist .card.sc.done,
+html:root body #app #main .stulist .card.sc.ab,
+html:root body #app #main .stulist .card.sc.wr{
+  border:1.5px solid rgba(200,157,40,.42)!important;
+  border-inline-start:1.5px solid rgba(200,157,40,.42)!important;
+  border-radius:16px;
+  box-shadow:0 4px 12px rgba(200,157,40,.09);
+  margin:0 0 7px;
+}
+/* صف الطالب أضيق */
+html:root body #app #main .today-student .today-student-toggle{min-height:46px!important;padding:4px 10px;gap:7px}
+html:root body #app #main .today-student .today-student-name{font-size:15px}
+html:root body #app #main .today-student .today-student-summary{font-size:10px}
+html:root body #app #main .today-student .today-student-avatar{width:22px;height:22px;font-size:12px}
+html:root body #app #main .today-student .today-student-chip{padding:4px 8px;font-size:11px;border-radius:8px}
+/* سطر الخطة: بعرض البطاقة مع زر تسجيل */
+html:root body #app #main .today-student .today-student-plan{
+  display:flex;align-items:center;gap:7px;
+  width:calc(100% - 20px);max-width:calc(100% - 20px);
+  margin:0 10px 8px;padding:5px 6px 5px 8px;min-height:38px;
+  border-radius:10px;border:1px solid rgba(46,92,138,.18);
+  background:rgba(46,92,138,.06);
+}
+html:root body #app #main .today-student .today-student-plan span:first-of-type{flex:1;font-size:11.5px}
+html:root body #app #main .today-student .today-student-plan .tp-go{
+  margin-inline-start:auto;flex:none;
+  background:#1B2E52;color:#fff;font-size:11.5px;font-weight:700;
+  padding:5px 11px;border-radius:8px;white-space:nowrap;
+}
+html.dk body #app #main .today-student .today-student-plan .tp-go{background:#93AEDA;color:#0B1424}
+@media(prefers-color-scheme:dark){html.auto body #app #main .today-student .today-student-plan .tp-go{background:#93AEDA;color:#0B1424}}
+html:root body #app #main .today-student .today-student-plan svg{color:#2E5C8A}
+html.dk body #app #main .today-student .today-student-plan svg,
+html.auto body #app #main .today-student .today-student-plan svg{color:#9DC4E6}
+/* ترويسة القسم: أيقونة نعناعية وعدّاد أزرق */
+html:root body #app #main .sech{align-items:center}
+html:root body #app #main .sech .sech-ic{
+  display:grid;place-items:center;width:26px;height:26px;border-radius:9px;
+  background:rgba(44,122,87,.12);color:#2C7A57;flex:none;
+}
+html.dk body #app #main .sech .sech-ic,html.auto body #app #main .sech .sech-ic{color:#7f97c8}
+html:root body #app #main .sech .sech-ic svg{width:16px;height:16px}
+html:root body #app #main .sech small.sech-n{
+  background:rgba(46,92,138,.12);color:#2E5C8A;font-weight:700;font-size:11px;
+  padding:4px 10px;border-radius:999px;
+}
+html.dk body #app #main .sech small.sech-n,html.auto body #app #main .sech small.sech-n{color:#9DC4E6}
+/* التبويب النشط في الشريط السفلي: ذهبي فاتح */
+html.v2 nav.bot button.on{background:rgba(200,157,40,.16)!important;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(200,157,40,.28)}
+html.v2 nav.bot button.on::after{background:#C89D28}
+</style>
+
 <style id="dayui-gear">
 #gearx{
   position:fixed;z-index:85;
@@ -1487,6 +1546,56 @@ html body[data-paper-style=students] #main .srow .badge.rd{font-family:PreviewCa
 #gearx:active{transform:scale(.94)}
 #gs:focus-within ~ #gearx{opacity:0;pointer-events:none}
 @media(min-width:900px){#gearx{inset-inline-end:auto;inset-inline-start:70px}}
+</style>
+
+<style id="dayui-open">
+/* بطاقة الطالب المفتوحة: إطار ذهبي أوضح، زر الخطة ذهبي فاتح، واعتماد بإطار ذهبي */
+html:root body #app #main .card.sc.open,
+html:root body #app #main .card.sc.open.done{
+  border:1.5px solid rgba(200,157,40,.55)!important;
+  box-shadow:0 6px 18px rgba(200,157,40,.13)!important;
+}
+html:root body #app #main .card.sc.open .sugg,
+html:root body #app #main .card.sc.open .today-suggestion{
+  background:#F7F7F9;border:1px solid #EDEDF0;border-radius:12px;
+}
+html:root body #app #main .card.sc.open .sugg .sp,
+html:root body #app #main .card.sc.open .today-suggestion .sp{color:#8A6A16;font-weight:750}
+html:root body #app #main .card.sc.open .btn.day-qplan,
+html:root body #app #main .card.sc.open .btn.today-qplan{
+  background:linear-gradient(90deg,#FAF1D8,#F2E3B4);
+  border:1px solid #E7D29E;color:#14243F;
+  box-shadow:0 3px 8px rgba(200,157,40,.14);
+}
+html:root body #app #main .card.sc.open .btn.day-qplan small,
+html:root body #app #main .card.sc.open .btn.today-qplan small{color:#5C4A1C}
+html:root body #app #main .card.sc.open .btn[data-a="accept"]{
+  background:#fff;border:1px solid #EBDCB6;color:#101F3A;box-shadow:none;
+}
+html.dk body #app #main .card.sc.open .sugg,
+html.dk body #app #main .card.sc.open .today-suggestion{background:#1B2431;border-color:#2A3850}
+html.dk body #app #main .card.sc.open .sugg .sp,
+html.dk body #app #main .card.sc.open .today-suggestion .sp{color:#E8C766}
+html.dk body #app #main .card.sc.open .btn.day-qplan,
+html.dk body #app #main .card.sc.open .btn.today-qplan{
+  background:linear-gradient(90deg,#F3E4BB,#E4CD8E);border-color:#C7A96A;color:#101F3A;
+}
+html.dk body #app #main .card.sc.open .btn[data-a="accept"]{
+  background:#1E2A44;border-color:#4A5B7A;color:#E5EBF4;
+}
+@media(prefers-color-scheme:dark){
+ html.auto body #app #main .card.sc.open .sugg,
+ html.auto body #app #main .card.sc.open .today-suggestion{background:#1B2431;border-color:#2A3850}
+ html.auto body #app #main .card.sc.open .sugg .sp,
+ html.auto body #app #main .card.sc.open .today-suggestion .sp{color:#E8C766}
+ html.auto body #app #main .card.sc.open .btn.day-qplan,
+ html.auto body #app #main .card.sc.open .btn.today-qplan{
+  background:linear-gradient(90deg,#F3E4BB,#E4CD8E);border-color:#C7A96A;color:#101F3A;
+ }
+ html.auto body #app #main .card.sc.open .btn[data-a="accept"]{
+  background:#1E2A44;border-color:#4A5B7A;color:#E5EBF4;
+ }
+}
 </style>
 </head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><button type="button" id="gearx" data-a="nav" data-t="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" data-hq-nav aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
@@ -2024,7 +2133,7 @@ function todayPlanChip(s,d){
  if(dmk().t||d.att==3)return '';
  const p=planFor(s.id);if(!p)return '';
  const text='سمّع حسب الخطة: '+planTxt(p),range=p.whole?'':' <bdi dir="rtl" class="today-plan-range"><span>'+p.fa+'</span><span>←</span><span>'+p.ta+'</span></bdi>';
- return '<button type="button" class="today-student-plan" data-a="qplan" data-id="'+esc(s.id)+'" aria-label="'+esc(text+'، '+s.name)+'" title="'+esc(text)+'">'+todayPlanIcon+'<span>سمّع حسب الخطة: '+esc(SUR[p.sur])+range+' · '+esc(pgf(p.pg))+'</span></button>';
+ return '<button type="button" class="today-student-plan" data-a="qplan" data-id="'+esc(s.id)+'" aria-label="'+esc(text+'، '+s.name)+'" title="'+esc(text)+'">'+todayPlanIcon+'<span>سمّع حسب الخطة: '+esc(SUR[p.sur])+range+' · '+esc(pgf(p.pg))+'</span><span class="tp-go">تسجيل</span></button>';
 }
 function todayStudentSummary(id,status){
  const d=rd(S.dt,id);if(!rec(S.dt,id))return '';
@@ -2115,7 +2224,7 @@ function vToday(){const m=dmk(),L=act(),tk=todayK(),d0=dOf(S.dt),n0=L.length;
  const list0=ui.flt?L.filter(s=>s.id===ui.flt):L;const list=fltList(list0);
  if(!ui.flt)h+=t2bar(list0);
 
- if(!ui.flt&&m.t!=1)h+='<div class="sech"><h2>طلاب الحلقة</h2><small>'+L.length+' طالباً</small><span class="ln"></span></div>';if(fmOn()&&!ui.flt){h+=fmCard(list)}else{h+='<div class="stulist">';list.forEach(s=>{h+=stCard(s,L.indexOf(s))});h+='</div>';}
+ if(!ui.flt&&m.t!=1)h+='<div class="sech"><span class="sech-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 11a3 3 0 100-6"/><path d="M18 20c0-2.6-1-4.4-2.6-5.3"/></svg></span><h2>طلاب الحلقة</h2><small class="sech-n">'+L.length+' طالباً</small><span class="ln"></span></div>';if(fmOn()&&!ui.flt){h+=fmCard(list)}else{h+='<div class="stulist">';list.forEach(s=>{h+=stCard(s,L.indexOf(s))});h+='</div>';}
  if(!ui.flt&&m.t!=1)h+='<button type="button" class="fab" data-a="qrec"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5L5 13.5h5.5L10.5 21.5 19 10.5h-5.5L13 2.5z"/></svg> تسجيل سريع</button>';
  if(!ui.flt)h+='<div class="mu">اسحب صف الطالب: <b>يميناً = لم يسمّع</b> · <b>يساراً = غائب</b> · اضغط الاسم للتفاصيل.</div>';
  return h}
