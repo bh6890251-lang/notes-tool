@@ -1358,6 +1358,20 @@ html.dk body #app #main .card.sc.open .btn[data-a="accept"]{
 }
 </style>
 
+<style id="dayui-ui2">
+/* البانر: سطر واحد */
+#bars .bar.bar1{flex-wrap:nowrap!important;gap:8px;align-items:center}
+#bars .bar.bar1 .sp{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0!important;font-size:12.5px;flex:1 1 auto}
+#bars .bar.bar1 .btn{flex:none;min-height:34px;padding:0 12px;font-size:12.5px}
+/* الهيدر: أصغر ومتوازن */
+#hdr.top{padding:9px 2px 8px!important;gap:8px!important}
+#hdr img{inline-size:36px!important;block-size:36px!important;border-radius:12px!important}
+#hdr .t b{font-size:16.5px!important;line-height:1.25!important;font-weight:800}
+#hdr .t small{font-size:10.5px!important;line-height:1.2!important;font-weight:600}
+/* أيقونة الإعدادات: مسافة عن البحث */
+#gearx{inset-inline-end:60px!important;top:10px}
+</style>
+
 <style id="dayui-settings">
 .shead{display:flex;align-items:center;gap:10px;margin:2px 2px 10px}
 .shead .stx b{font-size:19px;font-weight:800;line-height:1.2}
@@ -1828,15 +1842,15 @@ A.sub=el=>{if(el.dataset.tab==="portal"){const o=SUBS_PT.map(x=>x[0]);ui.ptfx=o.
 A.tgl=el=>{const k=el.dataset.k;ui.exp[k]=!ui.exp[k];const c=el.closest(".cc");if(c)c.classList.toggle("open",!!ui.exp[k])};
 
 /* ---- bars (backup reminder, storage error, first run) ---- */
-function lastBackupDays(){if(!S.lbk)return null;return Math.floor((Date.now()-S.lbk)/864e5)}
+function bkQuiet(){if(!S.bks)return true;const t=Date.parse(S.bks+"T12:00:00");return !(t>0)||(Date.now()-t)>=345600000}function bkDue(){const d=lastBackupDays();if(!S.students.length||!(d===null||d>=7))return false;if(!bkQuiet())return false;S.bks=todayK();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return true}function lastBackupDays(){if(!S.lbk)return null;return Math.floor((Date.now()-S.lbk)/864e5)}
 function renderBars(){const b=$("#bars");if(!b)return;let h="";h+=syncBar();
  if(updAvail)h+='<div class="bar" role="status"><span class="sp">🔄 يتوفر تحديث جديد للتطبيق.</span><button class="btn au" data-a="updGo" type="button">تحديث الآن</button></div>';
- if(S.dt&&S.dt!==todayK())h+='<div class="bar" role="status"><span class="sp">📅 التاريخ المفتوح ليس اليوم: <b>'+fdm(S.dt)+'</b>. التسجيل والتقارير اليومية تتبع هذا التاريخ.</span><button class="btn s" data-a="dtoday" type="button">فتح اليوم</button></div>';
+ if(S.dt&&S.dt!==todayK())h+='<div class="bar bar1" role="status"><span class="sp">📅 التاريخ المفتوح <b>'+fdm(S.dt)+'</b></span><button class="btn s" data-a="dtoday" type="button">فتح اليوم</button></div>';
  {let x="";if(saveFail){x='<div class="bar err" role="alert"><span class="sp">⚠️ التخزين ممتلئ أو غير متاح: تعديلاتك الأخيرة غير محفوظة. احفظ نسخة احتياطية الآن.</span><button class="btn au" data-a="bkShare" type="button">حفظ نسخة</button></div>'}else if(S.firstRun&&S.mig){const r=S.mig.rep;x='<div class="bar"><span class="sp">✅ تم ترحيل بياناتك القديمة: '+r.students+' طالب، '+r.records+' سجل يومي'+(r.orphans?'، و'+r.orphans+' طالب محذوف قديماً تم حفظ سجلاتهم في الأرشيف':'')+'. نسخة خام من القديم محفوظة. (الإعدادات ← النسخ الاحتياطي)</span><button class="btn s" data-a="dismiss" data-k="firstRun" type="button">حسناً</button></div>';}
- const d0=lastBackupDays(),due0=S.students.length&&(d0===null||d0>=7)&&S.bks!==todayK();
+ const d0=lastBackupDays(),due0=!!(S.students.length&&(d0===null||d0>=7)&&bkQuiet());
  if(!x&&!due0&&!S.seen.warn){x='<div class="bar" style="font-size:13px;padding:5px 10px"><span class="sp">🔒 بياناتك على هذا الجهاز فقط. احفظ نسخة احتياطية من وقت لآخر.</span><button class="btn s" data-a="dismiss" data-k="warn" type="button">فهمت</button></div>'}
  const d=lastBackupDays();
- if(!x&&S.students.length&&(d===null||d>=7)&&S.bks!==todayK())x='<div class="bar"><span class="sp">💾 '+(d===null?"لم تحفظ نسخة احتياطية بعد.":"آخر نسخة احتياطية قبل "+d+" أيام.")+'</span><button class="btn au" data-a="bkShare" type="button">حفظ نسخة الآن</button><button class="btn s" data-a="bkLater" type="button">لاحقاً</button></div>';h+=x}
+ if(!x&&bkDue())x='<div class="bar"><span class="sp">💾 '+(d===null?"لم تحفظ نسخة احتياطية بعد.":"آخر نسخة احتياطية قبل "+d+" أيام.")+'</span><button class="btn au" data-a="bkShare" type="button">حفظ نسخة الآن</button><button class="btn s" data-a="bkLater" type="button">لاحقاً</button></div>';h+=x}
  b.innerHTML=h}
 A.dismiss=el=>{if(el.dataset.k==="firstRun"){S.firstRun=false}else S.seen[el.dataset.k]=1;sv();renderBars()};
 A.bkLater=()=>{S.bks=todayK();sv();renderBars()};
