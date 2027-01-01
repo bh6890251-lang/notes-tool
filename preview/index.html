@@ -1787,7 +1787,7 @@ html:root body #app #main .today-head .dcbar{background:rgba(200,157,40,.16)!imp
 </style>
 
 <style id="dayui-wave">
-/* شريط التقدّم: موجة ذهبية للمكتمل + خط مستوي فاتح للباقي */
+/* شريط التقدّم: مسار موجي فاتح كامل + تعبئة ذهبية تتقدّم من اليمين لليسار */
 html:root body #app #main .today-head .dcbar{
   block-size:20px!important;height:20px!important;border-radius:0!important;
   background:none!important;margin-top:7px!important;overflow:visible!important;position:relative!important;
@@ -1798,11 +1798,6 @@ html:root body #app #main .paper-count>progress{display:none!important}
 html:root body #app #main .dwave{
   position:relative!important;display:block!important;width:100%!important;height:20px!important;
   margin-top:3px!important;overflow:visible!important;
-}
-html:root body #app #main .dwave .dfl{
-  position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
-  block-size:2.6px!important;height:2.6px!important;border-radius:2px!important;background:#E9DCB8!important;
-  max-width:100%!important;
 }
 html:root body #app #main .dwave svg{
   position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;
@@ -4596,11 +4591,10 @@ async function bxAskPw(title,twice){const r=await modal({title,html:'<input id="
 
 <script id="dayui-wave-js">
 (function(){
-  var GOLD='#C89D28', AMP=7, H=20;
+  var GOLD='#C89D28', FAINT='#E9DCB8', AMP=7, H=20;
   function hostOf(el){
     if(el.classList.contains('dcbar')) return el;
-    var pc=el.closest('.paper-count')||el.parentNode;
-    return pc;
+    return el.closest('.paper-count')||el.parentNode;
   }
   function pctOf(el){
     if(el.classList.contains('dcbar')){
@@ -4616,10 +4610,27 @@ async function bxAskPw(title,twice){const r=await modal({title,html:'<input id="
     if(!box){
       box=document.createElement('div');
       box.className='dwave';
-      var fl=document.createElement('span');
-      fl.className='dfl';
-      box.appendChild(fl);
       host.appendChild(box);
+    }
+    var svg=box.querySelector('svg');
+    if(!svg){
+      svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      var tr=document.createElementNS('http://www.w3.org/2000/svg','path');
+      tr.setAttribute('fill','none');
+      tr.setAttribute('stroke',FAINT);
+      tr.setAttribute('stroke-width','2.4');
+      tr.setAttribute('stroke-linecap','round');
+      tr.setAttribute('stroke-linejoin','round');
+      tr.setAttribute('class','dwt');
+      var fl=document.createElementNS('http://www.w3.org/2000/svg','path');
+      fl.setAttribute('fill','none');
+      fl.setAttribute('stroke',GOLD);
+      fl.setAttribute('stroke-width','3');
+      fl.setAttribute('stroke-linecap','round');
+      fl.setAttribute('stroke-linejoin','round');
+      fl.setAttribute('class','dwf');
+      svg.appendChild(tr); svg.appendChild(fl);
+      box.appendChild(svg);
     }
     return box;
   }
@@ -4627,32 +4638,21 @@ async function bxAskPw(title,twice){const r=await modal({title,html:'<input id="
     var box=ensure(host);
     var w=Math.round(box.clientWidth||host.clientWidth||0);
     if(!w) return;
-    var cut=w*pct/100;
-    var fl=box.querySelector('.dfl');
-    fl.style.left=cut.toFixed(1)+'px';
-    fl.style.width=Math.max(0,w-cut).toFixed(1)+'px';
     var svg=box.querySelector('svg');
-    if(!svg){
-      svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      box.appendChild(svg);
-    }
     if(svg.getAttribute('width')!==String(w)){svg.setAttribute('width',w);svg.setAttribute('height',H);}
-    var path=svg.querySelector('path');
-    if(cut<1.5){ if(path) path.parentNode.removeChild(path); return; }
-    var LAM=Math.max(30,Math.min(200,cut/2));
-    var d='', first=true, x=0;
-    while(x<cut){ d+=(first?'M':'L')+x.toFixed(1)+' '+(H/2+AMP*Math.sin(2*Math.PI*x/LAM)).toFixed(1); first=false; x+=2; }
-    d+='L'+cut.toFixed(1)+' '+(H/2+AMP*Math.sin(2*Math.PI*cut/LAM)).toFixed(1);
-    if(!path){
-      path=document.createElementNS('http://www.w3.org/2000/svg','path');
-      path.setAttribute('fill','none');
-      path.setAttribute('stroke',GOLD);
-      path.setAttribute('stroke-width','3');
-      path.setAttribute('stroke-linecap','round');
-      path.setAttribute('stroke-linejoin','round');
-      svg.appendChild(path);
-    }
-    path.setAttribute('d',d);
+    var LAM=Math.max(30,Math.min(400,w/2));
+    function y(x){ return H/2+AMP*Math.sin(2*Math.PI*x/LAM); }
+    var tr=svg.querySelector('.dwt'), fl=svg.querySelector('.dwf');
+    var d='', x=0;
+    while(x<w){ d+=(x?'L':'M')+x.toFixed(1)+' '+y(x).toFixed(1); x+=2; }
+    d+='L'+w.toFixed(1)+' '+y(w).toFixed(1);
+    tr.setAttribute('d',d);
+    var cut=w*pct/100;
+    if(cut<1.5){ fl.removeAttribute('d'); return; }
+    var start=w-cut, f='', xx=w;
+    while(xx>start){ f+=(xx===w?'M':'L')+xx.toFixed(1)+' '+y(xx).toFixed(1); xx-=2; }
+    f+='L'+start.toFixed(1)+' '+y(start).toFixed(1);
+    fl.setAttribute('d',f);
   }
   function tick(){
     var els=document.querySelectorAll('#main .today-head .dcbar, #main .paper-count > progress');
