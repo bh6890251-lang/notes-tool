@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar-u-nu-latn" dir="rtl"><head><script>try{window.UIV2=localStorage.getItem("halaqa3_ui")!=="classic"}catch(e){window.UIV2=true}if(window.UIV2)document.documentElement.classList.add("v2")</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>إدارة الحلقة</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1B2E52"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="إدارة الحلقة"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<html lang="ar-u-nu-latn" dir="rtl"><head><script>try{window.UIV2=true}catch(e){window.UIV2=true}if(window.UIV2)document.documentElement.classList.add("v2")</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>إدارة الحلقة</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1B2E52"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="إدارة الحلقة"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 /* AYAH-CARD variables (2026-11-30): change the card colours here */
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--ayah-bg-start:#142547;--ayah-bg-end:#1f386b;--ayah-text:#FFF8E1;--ayah-accent:#E6C36A;--ayah-pattern:#E6C36A;--ayah-pattern-op:.10;--ayah-btn-bg:rgba(255,255,255,.12);--ayah-btn-border:rgba(230,195,106,.55);--ayah-btn-text:#FFF8E1;--ayah-active-bg:#F6DD8F;--ayah-active-text:#142547;--ayah-frame:rgba(230,195,106,.5)}
@@ -1625,6 +1625,21 @@ input,select,textarea,.en,.tst,.ac,.sugg,.text-out,.rwc,.wvs,.swr,.surbtn,.surit
 button,.btn,.ac button{border-radius:10px!important}
 .chip,.badge,#gs input,#gsb,.ptchips .chip,.chip.q{border-radius:999px!important}
 header.top img,.imgprev{border-radius:12px!important}
+</style>
+
+<style id="dayui-u3">
+/* 3) البحث الموسّع يحل مكان العنوان والأيقونات بدل ما يتداخل معها */
+#gs:not(.c){z-index:120!important}
+#gs:not(.c) ~ header.top,html.u3gs header.top{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#gs:not(.c) ~ #gearx,html.u3gs #gearx{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#gs:not(.c) #gsb,html.u3gs #gsb{display:none!important}
+html:root body #app #gs:not(.c){margin-left:0!important;margin-right:0!important;inset-inline-start:12px!important;inset-inline-end:12px!important;width:auto!important}
+/* 4) التبويب النشط: شعار ذهبي خفيف فقط — بلا إطار ولا خط */
+html.v2 nav.bot button.on,html:root body nav.bot button.on{background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+nav.bot button.on::after{display:none!important;content:none!important;background:transparent!important;border:0!important}
+nav.bot button[data-t].on::before{opacity:0!important;background:transparent!important;box-shadow:none!important}
+nav.bot button.on svg{filter:drop-shadow(0 0 9px rgba(200,157,40,.55)) drop-shadow(0 0 2px rgba(200,157,40,.45))!important}
+nav.bot button.on{color:var(--g)!important}
 </style>
 </head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><button type="button" id="gearx" data-a="nav" data-t="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" data-hq-nav aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
@@ -5273,10 +5288,10 @@ A.dashRef=async()=>{await parLoad();await intLoad()};
 A.dashDone=el=>{const d=dashDone();d[el.dataset.id]=Date.now();try{localStorage.setItem(DONEKEY,JSON.stringify(d))}catch(e){toast("تعذّر الحفظ على هذا الجهاز");return}toast("تم");render(true)};
 A.dashInbox=()=>{const e=$("#intcard");if(e&&e.scrollIntoView)e.scrollIntoView({behavior:"smooth",block:"start"})};
 A.dashCopy=async el=>{const p=(ui.par.list||[]).find(x=>x.id==el.dataset.id);if(!p)return;const m=dashMsg(p);try{await navigator.clipboard.writeText(m);toast("تم نسخ الرسالة")}catch(e){const t=document.createElement("textarea");t.value=m;document.body.appendChild(t);t.select();try{document.execCommand("copy");toast("تم نسخ الرسالة")}catch(e2){toast("تعذّر النسخ")}t.remove()}};
-const SUBS_PT=[["pub",'<span class="pti">📤</span>النشر'],["par",'<span class="pti">👨‍👩‍👧</span>الأولياء'],["act",'<span class="pti">💬</span>المتابعة'],["chat",'<span class="pti">✉️</span>المحادثات'],["acc",'<span class="pti">⚙️</span>الحساب']];
-function ptCur(){const c=ui.sub.portal;if(c&&SUBS_PT.some(x=>x[0]===c))return c;return pubReady(pubCfg())?"par":"acc"}
+const SUBS_PT=[["pub",'<span class="pti">📤</span>النشر'],["par",'<span class="pti">👨‍👩‍👧</span>الأولياء'],["act",'<span class="pti">💬</span>المتابعة'],["chat",'<span class="pti">✉️</span>المحادثات']];
+function ptCur(){const c=ui.sub.portal;if(c&&SUBS_PT.some(x=>x[0]===c))return c;return pubReady(pubCfg())?"par":"pub"}
 function vPortal(){if(!S.students.length)return'<div class="card empty">أضف الطلاب أولاً.</div>'+pubSetCard();const ok=pubReady(pubCfg()),c=ptCur();
- let b;if(c==="acc")b=pubSetCard();else if(!ok)b='<div class="card"><b>⚙️ أكمل إعداد الحساب أولاً</b><div class="mu">لتفعيل النشر والروابط والمتابعة، سجّل حسابك من تبويب «الحساب».</div><button type="button" class="btn w" style="margin-top:8px" data-a="sub" data-tab="portal" data-v="acc">فتح تبويب الحساب</button></div>';
+ let b;if(false)b=pubSetCard();else if(!ok)b='<div class="card"><b>⚙️ أكمل إعداد الحساب أولاً</b><div class="mu">لتفعيل النشر والروابط والمتابعة، سجّل حسابك من الإعدادات ← «تسجيل الدخول والحساب».</div><button type="button" class="btn w" style="margin-top:8px" data-a="nav" data-t="settings">فتح الإعدادات</button></div>';
  else if(c==="pub")b=weekNav()+pubCard()+mpCard();else if(c==="par")b=parCard();else if(c==="chat")b=chCard();else b=fuWeek()+fuCard();
  const fx=ui.ptfx;if(fx)setTimeout(()=>{ui.ptfx=0},500);
  return'<div class="ptchips">'+chipsH("portal",SUBS_PT,c)+'</div><div class="ptpane'+(fx?" ptin-"+fx:"")+'">'+b+'</div>'}
@@ -5653,12 +5668,11 @@ function vSettings(){const d=lastBackupDays(),inSw=location.protocol.startsWith(
  h+='<div class="sech s2">الأمان والمظهر</div><div class="scard">';
  h+=plain({icon:IC.lock,tone:'rose',title:'الرقم السري',desc:(S.pin?'مفعّل ('+S.pin.len+' أرقام). يُطلب عند فتح التطبيق وبعد 5 دقائق من الغياب.':"غير مفعّل. اختياري، من 4 إلى 6 أرقام. القفل يمنع العبث العادي، وليس حماية كاملة."),ctl:(S.pin?'<button type="button" class="schip" data-a="pinSet">تغيير</button>':'')+tgl('pinTgl',!!S.pin)});
  h+=segWrap('السمة',seg('setTheme',S.theme,[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].concat(S.theme==='sn'?[['sn','سنام']]:[])));
- if(true)h+=segWrap('نمط الواجهة',seg('setUi',window.UIV2?'v2':'classic',[['classic','الكلاسيكية'],['v2','الجديدة']]));
  h+='</div>';
- /* التقارير والرسائل */
- h+='<div class="sech s2">التقارير والرسائل</div>';
- h+=open2("tp","<svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+IC.msg+"</svg> قالب نص الواتساب الأسبوعي",tplCard());
- h+=open2("t","<svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+IC.doc+"</svg> نصوص التقارير",textsCard().replace(/^<div class="card"><b>[^<]*<\/b>/,"").replace(/<\/div>$/,""));
+ /* التقارير والرسائل مخفية بطلب المستخدم (الدوال باقية) */
+  /* تسجيل الدخول والحساب — منقول من تبويب الحساب */
+ h+='<div class="sech s2">تسجيل الدخول والحساب</div>';
+ h+=open2("acc","<svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+IC.cloud+"</svg> تسجيل الدخول والحساب",pubSetCard()+'<div class="mu" style="margin-top:10px">حالة المزامنة: <b>'+((typeof SYNC!=="undefined"&&SYNC.started)?"متصلة":"غير متصلة")+'</b></div>');
  /* متقدم */
  const dr=(k,l,o)=>'<label>'+l+'</label><select data-c="dir" data-k="'+k+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(((S.dir||{})[k]||"d")===x[0]?" selected":"")+">"+x[1]+"</option>"}).join("")+"</select>";
  h+='<div class="sech s2">متقدم</div>';
@@ -12436,6 +12450,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     try{ new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(err){}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+
+<script id="dayui-u3-js">
+/* 3) البحث: لما يكون موسّع نخفي العنوان وأيقونة الإعدادات */
+(function(){
+  function boot(){
+    var g=document.getElementById('gs');if(!g)return;
+    var r=document.documentElement;
+    function sync(){r.classList.toggle('u3gs',!g.classList.contains('c'));}
+    var i=g.querySelector('input');
+    if(i){i.addEventListener('focus',sync);i.addEventListener('blur',function(){setTimeout(sync,150);});}
+    try{new MutationObserver(sync).observe(g,{attributes:true,attributeFilter:['class']});}catch(e){}
+    sync();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
 </body></html>
