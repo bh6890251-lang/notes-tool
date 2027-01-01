@@ -1686,6 +1686,16 @@ html.dk body #app #main .card.sc.open .btn[data-a="accept"]{
     border:1px solid var(--bd)!important;box-shadow:0 2px 8px rgba(16,31,58,.08);
   }
   #gsb .ic{width:20px!important;height:20px!important}
+  /* المعاينة: زر النسخة الاحتياطية بالهيدر (hbk) كان تحت أيقونة البحث؛ صار له مكان حر بين البحث والعنوان */
+  #hdr .hbk{
+    position:fixed!important;z-index:84;
+    inset-inline-end:104px!important;top:calc(13px + env(safe-area-inset-top))!important;
+    width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+    border-radius:10px!important;font-size:15px!important;margin:0!important;
+  }
+  body:has(#hdr .hbk) #gearx{inset-inline-end:12px!important}
+  body:has(#hdr .hbk) #gs.c{inset-inline-end:60px!important}
+  body:has(#hdr .hbk) #hdr .t b{font-size:15px!important}
 }
 /* زرّا بطاقة اليوم: أصغر */
 html:root body #app #main .today-head .dcacts{gap:9px}
