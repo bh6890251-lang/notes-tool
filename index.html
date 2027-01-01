@@ -1358,18 +1358,51 @@ html.dk body #app #main .card.sc.open .btn[data-a="accept"]{
 }
 </style>
 
-<style id="dayui-ui2">
-/* البانر: سطر واحد */
-#bars .bar.bar1{flex-wrap:nowrap!important;gap:8px;align-items:center}
-#bars .bar.bar1 .sp{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0!important;font-size:12.5px;flex:1 1 auto}
-#bars .bar.bar1 .btn{flex:none;min-height:34px;padding:0 12px;font-size:12.5px}
-/* الهيدر: أصغر ومتوازن */
-#hdr.top{padding:9px 2px 8px!important;gap:8px!important}
-#hdr img{inline-size:36px!important;block-size:36px!important;border-radius:12px!important}
-#hdr .t b{font-size:16.5px!important;line-height:1.25!important;font-weight:800}
-#hdr .t small{font-size:10.5px!important;line-height:1.2!important;font-weight:600}
-/* أيقونة الإعدادات: مسافة عن البحث */
-#gearx{inset-inline-end:60px!important;top:10px}
+<style id="dayui-settings">
+.shead{display:flex;align-items:center;gap:10px;margin:2px 2px 10px}
+.shead .stx b{font-size:19px;font-weight:800;line-height:1.2}
+.shead .stx small{font-size:11px}
+.sgear{width:34px;height:34px;border-radius:50%;background:var(--gl);color:var(--g);display:grid;place-items:center;flex:none;margin-inline-start:auto}
+.sgear svg{width:17px;height:17px}
+.shero{display:flex;align-items:center;gap:12px;background:var(--g);color:#fff;border-radius:16px;padding:13px 14px;margin:0 0 12px;cursor:pointer;box-shadow:0 6px 16px rgba(16,31,58,.18)}
+.shero .stx b{color:#fff;font-size:13.5px;font-weight:800}
+.shero .stx small{color:rgba(255,255,255,.82);font-size:11.5px;line-height:1.5}
+.shic{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.shic svg{width:18px;height:18px}
+.scard{background:var(--cd);border:1px solid var(--bd);border-radius:16px;overflow:hidden;margin:0 0 4px}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--bd);min-height:56px}
+.scard .srow:first-child{border-top:0}
+.srow.tap{cursor:pointer}
+.srow.tap:active{background:var(--gl)}
+.srow.col{flex-direction:column;align-items:stretch;gap:7px}
+.sic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:rgba(27,46,82,.09);color:var(--g)}
+.sic svg{width:17px;height:17px}
+.sic.gold{background:#FBF3DC;color:#8A6A16}
+.sic.mint{background:#E7F1EA;color:#2F6B4F}
+.sic.rose{background:#FBE9E6;color:#A2412F}
+.sic.logo{padding:0;overflow:hidden;background:#fff;border:1px solid var(--bd)}
+.sic.logo img{width:100%;height:100%;object-fit:cover}
+.stx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.stx b{font-size:13.5px;font-weight:800;color:var(--tx);line-height:1.35}
+.stx small{font-size:11.5px;color:var(--mu);line-height:1.45}
+.slab{font-size:11.5px;font-weight:700;color:var(--mu)}
+.sin{width:100%;border:0;background:transparent;font:inherit;font-size:12px;color:var(--mu);padding:0;min-height:20px;text-align:start;outline:none;border-bottom:1px dashed transparent}
+.sin:focus{border-bottom-color:var(--bd);color:var(--tx)}
+.scv{width:13px;height:13px;color:var(--mu);flex:none;opacity:.75}
+.ssw{width:42px;height:25px;border-radius:99px;background:rgba(29,39,57,.18);position:relative;flex:none;cursor:pointer;transition:background .18s}
+.ssw i{position:absolute;top:2.5px;inset-inline-start:2.5px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .18s}
+.ssw.on{background:var(--g)}
+.ssw.on i{transform:translateX(-17px)}
+.schip{border:0;background:var(--gl);color:var(--g);font:inherit;font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:9px;cursor:pointer;flex:none}
+.schip.q{background:transparent;color:var(--mu);border:1px solid var(--bd)}
+.sseg{display:flex;gap:6px;background:rgba(29,39,57,.06);border-radius:12px;padding:4px}
+.sseg button{flex:1;min-height:34px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:12.5px;font-weight:700;color:var(--mu);cursor:pointer}
+.sseg button.on{background:var(--g);color:#fff}
+.syncbox{padding:0 12px;margin-top:8px}
+.syncbox .card{border:0;background:transparent;box-shadow:none;margin:0;padding:10px 0}
+.sech.s2{border-inline-start:0!important;padding-inline-start:0!important;font-size:12.5px;font-weight:800;color:var(--mu);margin:16px 6px 7px}
+.scard.cc{border-radius:16px;margin:0 0 4px}
+.scard.cc .chd{min-height:56px;padding:10px 12px;font-size:13.5px}
 </style>
 </head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><button type="button" id="gearx" data-a="nav" data-t="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" data-hq-nav aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
@@ -1795,15 +1828,15 @@ A.sub=el=>{if(el.dataset.tab==="portal"){const o=SUBS_PT.map(x=>x[0]);ui.ptfx=o.
 A.tgl=el=>{const k=el.dataset.k;ui.exp[k]=!ui.exp[k];const c=el.closest(".cc");if(c)c.classList.toggle("open",!!ui.exp[k])};
 
 /* ---- bars (backup reminder, storage error, first run) ---- */
-function bkQuiet(){if(!S.bks)return true;const t=Date.parse(S.bks+"T12:00:00");return !(t>0)||(Date.now()-t)>=345600000}function bkDue(){const d=lastBackupDays();if(!S.students.length||!(d===null||d>=7))return false;if(!bkQuiet())return false;S.bks=todayK();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return true}function lastBackupDays(){if(!S.lbk)return null;return Math.floor((Date.now()-S.lbk)/864e5)}
+function lastBackupDays(){if(!S.lbk)return null;return Math.floor((Date.now()-S.lbk)/864e5)}
 function renderBars(){const b=$("#bars");if(!b)return;let h="";h+=syncBar();
  if(updAvail)h+='<div class="bar" role="status"><span class="sp">🔄 يتوفر تحديث جديد للتطبيق.</span><button class="btn au" data-a="updGo" type="button">تحديث الآن</button></div>';
- if(S.dt&&S.dt!==todayK())h+='<div class="bar bar1" role="status"><span class="sp">📅 التاريخ المفتوح <b>'+fdm(S.dt)+'</b></span><button class="btn s" data-a="dtoday" type="button">فتح اليوم</button></div>';
+ if(S.dt&&S.dt!==todayK())h+='<div class="bar" role="status"><span class="sp">📅 التاريخ المفتوح ليس اليوم: <b>'+fdm(S.dt)+'</b>. التسجيل والتقارير اليومية تتبع هذا التاريخ.</span><button class="btn s" data-a="dtoday" type="button">فتح اليوم</button></div>';
  {let x="";if(saveFail){x='<div class="bar err" role="alert"><span class="sp">⚠️ التخزين ممتلئ أو غير متاح: تعديلاتك الأخيرة غير محفوظة. احفظ نسخة احتياطية الآن.</span><button class="btn au" data-a="bkShare" type="button">حفظ نسخة</button></div>'}else if(S.firstRun&&S.mig){const r=S.mig.rep;x='<div class="bar"><span class="sp">✅ تم ترحيل بياناتك القديمة: '+r.students+' طالب، '+r.records+' سجل يومي'+(r.orphans?'، و'+r.orphans+' طالب محذوف قديماً تم حفظ سجلاتهم في الأرشيف':'')+'. نسخة خام من القديم محفوظة. (الإعدادات ← النسخ الاحتياطي)</span><button class="btn s" data-a="dismiss" data-k="firstRun" type="button">حسناً</button></div>';}
- const d0=lastBackupDays(),due0=!!(S.students.length&&(d0===null||d0>=7)&&bkQuiet());
+ const d0=lastBackupDays(),due0=S.students.length&&(d0===null||d0>=7)&&S.bks!==todayK();
  if(!x&&!due0&&!S.seen.warn){x='<div class="bar" style="font-size:13px;padding:5px 10px"><span class="sp">🔒 بياناتك على هذا الجهاز فقط. احفظ نسخة احتياطية من وقت لآخر.</span><button class="btn s" data-a="dismiss" data-k="warn" type="button">فهمت</button></div>'}
  const d=lastBackupDays();
- if(!x&&bkDue())x='<div class="bar"><span class="sp">💾 '+(d===null?"لم تحفظ نسخة احتياطية بعد.":"آخر نسخة احتياطية قبل "+d+" أيام.")+'</span><button class="btn au" data-a="bkShare" type="button">حفظ نسخة الآن</button><button class="btn s" data-a="bkLater" type="button">لاحقاً</button></div>';h+=x}
+ if(!x&&S.students.length&&(d===null||d>=7)&&S.bks!==todayK())x='<div class="bar"><span class="sp">💾 '+(d===null?"لم تحفظ نسخة احتياطية بعد.":"آخر نسخة احتياطية قبل "+d+" أيام.")+'</span><button class="btn au" data-a="bkShare" type="button">حفظ نسخة الآن</button><button class="btn s" data-a="bkLater" type="button">لاحقاً</button></div>';h+=x}
  b.innerHTML=h}
 A.dismiss=el=>{if(el.dataset.k==="firstRun"){S.firstRun=false}else S.seen[el.dataset.k]=1;sv();renderBars()};
 A.bkLater=()=>{S.bks=todayK();sv();renderBars()};
@@ -5349,19 +5382,71 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SYNC.read
 /* ================= Settings: view ================= */
 const cardOpen=(k,t,body)=>'<div class="card cc'+(ui.exp["s"+k]?" open":"")+'"><button type="button" class="chd" data-a="tgl" data-k="s'+k+'" aria-expanded="'+!!ui.exp["s"+k]+'"><span>'+t+'</span><span class="cv">▾</span></button><div class="cbody">'+body+"</div></div>";
 function vSettings(){const d=lastBackupDays(),inSw=location.protocol.startsWith("http");let nomig="";try{nomig=localStorage.getItem(NOMIG)==="1"&&!!localStorage.getItem(OLDKEY)}catch(e){}
- let h='<div class="sech">الحلقة</div><div class="card"><b>🏫 هوية الحلقة</b><label>اسم الحلقة</label><input data-c="hl" data-on="input" value="'+esc(S.hl)+'"><label>اسم المركز</label><input data-c="center" data-on="input" value="'+esc(S.center||"")+'"><div class="flex" style="margin-top:8px;align-items:center"><img src="'+logoSrc()+'" alt="الشعار الحالي" width="56" height="56" style="border-radius:12px;background:#fff"><button type="button" class="btn s" data-a="logoPick">تغيير الشعار</button>'+((S.logo||hcBrandBinding())?'<button type="button" class="btn s" data-a="logoDef">الشعار الافتراضي</button>':"")+'</div>'+hcBrandHint()+'</div>';
- h+='<div class="sech">البيانات والنسخ</div><div class="card"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 016.5 3h9L19 6.5v11A1.5 1.5 0 0117.5 19h-11A1.5 1.5 0 015 17.5v-13z"/><path d="M8 3.5V8h7V3.5"/><path d="M8 19v-6.5h8V19"/></svg> النسخ الاحتياطي</b><div class="mu">'+(d===null?"لم تحفظ نسخة بعد.":"آخر نسخة قبل "+d+" يوم.")+syncBackupNote()+'</div><button type="button" class="btn au w" style="margin-top:8px" data-a="bkShare"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 016.5 3h9L19 6.5v11A1.5 1.5 0 0117.5 19h-11A1.5 1.5 0 015 17.5v-13z"/><path d="M8 3.5V8h7V3.5"/><path d="M8 19v-6.5h8V19"/></svg> حفظ / مشاركة نسخة</button><div class="bgrid" style="margin-top:6px"><button type="button" class="btn s" data-a="impFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11m0 0l4.5-4.5M12 14.5L7.5 10"/><path d="M4.5 20h15"/></svg> استيراد ملف</button><button type="button" class="btn s" data-a="snapOpen">🕘 النسخ التلقائية</button></div></div>';
- h+=syncCard();  h+='<div class="card"><b>👥 الحلقة الكاملة بين الأجهزة / المعلمين</b><div class="mu">صدّر ملف الحلقة وأرسله لمعلم آخر. عند الاستيراد تظهر خلاصة الفروق ثم يُدمج حسب هوية الطالب وآخر تعديل، دون حذف شيء.</div><div class="bgrid" style="margin-top:8px"><button type="button" class="btn" data-a="shareHalaqa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/></svg> تصدير الحلقة</button><button type="button" class="btn s" data-a="impFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11m0 0l4.5-4.5M12 14.5L7.5 10"/><path d="M4.5 20h15"/></svg> استيراد ودمج</button></div></div>';
+ const svgI=(p)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+ const IC={dl:'<path d="M12 3.5v11m0 0l4.5-4.5M12 14.5L7.5 10"/><path d="M4.5 20h15"/>',
+  up:'<path d="M12 14.5v-11m0 0L7.5 8M12 3.5L16.5 8"/><path d="M5 13.5v5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5v-5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  cloud:'<path d="M7.5 18.5h9.2a3.8 3.8 0 00.5-7.6 5.3 5.3 0 00-10.2 1.2 3.3 3.3 0 00.5 6.4z"/>',
+  users:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.5a3 3 0 010 5.8M17.5 19.5c0-2-.6-3.6-1.8-4.6"/>',
+  lock:'<rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 018 0V10"/>',
+  brush:'<path d="M4.5 19.5c3 0 4-1.5 4-3.2"/><path d="M8.5 16.3 18 6.8a1.6 1.6 0 00-2.3-2.3L6.2 14"/>',
+  msg:'<path d="M20 12.5a7.5 7.5 0 01-10.9 6.7L4.5 20.5l1.4-4.3A7.5 7.5 0 1120 12.5z"/>',
+  doc:'<path d="M6 3.5h7L18 8v12.5H6z"/><path d="M13 3.5V8h5"/><path d="M9 12.5h6M9 16h6"/>',
+  sliders:'<path d="M4 7h7M13 7h7M4 12h9M17 12h3M4 17h5M11 17h9"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="17" r="2"/>',
+  phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M10.5 18h3"/>',
+  house:'<path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M9.5 20v-5.5h5V20"/>',
+  star:'<path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8z"/>',
+  gear:'<circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>'};
+ const CV='<svg class="scv" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const row=(o)=>'<div class="srow'+(o.act?' tap':'')+'"'+(o.act?' data-a="'+o.act+'" role="button" tabindex="0"':'')+'><span class="sic '+(o.tone||'')+'">'+svgI(o.icon)+'</span><span class="stx"><b>'+o.title+'</b>'+(o.desc?'<small>'+o.desc+'</small>':'')+'</span>'+(o.ctl||'')+CV+'</div>';
+ const plain=(o)=>'<div class="srow"><span class="sic '+(o.tone||'')+'">'+svgI(o.icon)+'</span><span class="stx"><b>'+o.title+'</b>'+(o.desc?'<small>'+o.desc+'</small>':'')+'</span>'+(o.ctl||'')+'</div>';
+ const tgl=(a,on)=>'<span class="ssw'+(on?' on':'')+'" data-a="'+a+'" role="switch" aria-checked="'+(!!on)+'"><i></i></span>';
+ const seg=(a,cur,opts)=>'<div class="sseg">'+opts.map(function(x){return '<button type="button" class="'+(cur===x[0]?'on':'')+'" data-a="'+a+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+ const syncRowDesc=()=>{try{if(typeof SYNC==="undefined")return '';if(!pubReady(pubCfg()))return 'سجّل حساب المعلم من تبويب أولياء الأمور ← الحساب، ثم فعّل المزامنة هنا.';if(!SYNC.checked)return 'لم يتم الفحص بعد.';if(!SYNC.initialized)return 'السحابة فارغة لهذا الحساب. ارفع بيانات هذا الجهاز أول مرة.';if(!SYNC.owned)return 'السحابة تحتوي بيانات هذا الحساب، وهذا الجهاز غير مرتبط بعد.';return 'مفعّلة على هذا الجهاز.'+(SYNC.lastOk?' آخر مزامنة: '+new Date(SYNC.lastOk).toLocaleString("ar-u-nu-latn",{dateStyle:"short",timeStyle:"short"}):'')+(SYNC.outbox&&SYNC.outbox.length?' · '+SYNC.outbox.length+' تعديل بالانتظار':'');}catch(e){return ''}};
+ const open2=(k,t,body)=>cardOpen(k,t,body).replace('class="card cc','class="scard cc');
+ const segWrap=(label,inner)=>'<div class="srow col"><b class="slab">'+label+'</b>'+inner+'</div>';
+ let h='<div class="shead"><div class="stx"><b>الإعدادات</b><small>الحلقة والبيانات والمظهر</small></div><span class="sgear">'+svgI(IC.gear)+'</span></div>';
+ h+='<div class="shero" data-a="bkShare" role="button" tabindex="0"><span class="shic">'+svgI(IC.dl)+'</span><span class="stx"><b>حفظ / مشاركة نسخة</b><small>نسخة كاملة من بيانات الحلقة، بضغطة واحدة. تحفظ ملفاً أو ترسل.</small></span></div>';
+ /* هوية الحلقة */
+ h+='<div class="sech s2">هوية الحلقة</div><div class="scard">';
+ h+='<div class="srow"><span class="sic logo"><img src="'+logoSrc()+'" alt="الشعار الحالي"></span><span class="stx"><b>شعار الحلقة</b><small>يعرض شعارك في رأس «حلقتي»</small></span><button type="button" class="schip" data-a="logoPick">تغيير</button>'+((S.logo||hcBrandBinding())?'<button type="button" class="schip q" data-a="logoDef">افتراضي</button>':'')+'</div>';
+ h+='<div class="srow"><span class="sic">'+svgI(IC.house)+'</span><span class="stx"><b>اسم الحلقة</b><input class="sin" data-c="hl" data-on="input" value="'+esc(S.hl)+'" aria-label="اسم الحلقة"></span></div>';
+ h+='<div class="srow"><span class="sic gold">'+svgI(IC.star)+'</span><span class="stx"><b>اسم المركز</b><input class="sin" data-c="center" data-on="input" value="'+esc(S.center||"")+'" aria-label="اسم المركز"></span></div>';
+ if(false)h+='<div class="srow"><span class="sic mint">'+svgI(IC.users)+'</span><span class="stx"><b>اسم المعلم</b><small>يظهر في تقرير ولي الأمر الأسبوعي</small><input class="sin" data-c="teacher" data-on="input" value="'+esc(S.teacher||"")+'" aria-label="اسم المعلم"></span></div>';
+ h+='</div>'+hcBrandHint();
+ /* البيانات والنسخ */
+ h+='<div class="sech s2">البيانات والنسخ</div><div class="scard">';
+ h+=row({icon:IC.up,title:'استيراد ملف',desc:'من نسخة محفوظة سابقاً',act:'impFile'});
+ h+=row({icon:IC.clock,title:'النسخ التلقائية',desc:'آخر 7 نسخ، تُحفظ تلقائياً',act:'snapOpen'});
+ if(typeof SYNC!=="undefined")h+=plain({icon:IC.cloud,title:'المزامنة السحابية',desc:syncRowDesc(),ctl:tgl('syncTgl',SYNC.ready)});
+ if(false)h+=plain({icon:IC.lock,title:'تشفير ملف النسخة',desc:'بكلمة سر تُطلب عند كل تصدير',ctl:tgl('bxTgl',bxOn())});
+ h+=plain({icon:IC.users,title:'الحلقة الكاملة بين الأجهزة / المعلمين',desc:'صدّر ملف الحلقة وأرسله لمعلم آخر. عند الاستيراد تظهر خلاصة الفروق ثم يُدمج حسب هوية الطالب وآخر تعديل، دون حذف شيء.'});
+ h+=row({icon:IC.dl,title:'تصدير الحلقة',desc:'ملف واحد فيه كل الطلاب والسجلات',act:'shareHalaqa'});
+ h+=row({icon:IC.up,title:'استيراد ودمج',desc:'دمج حلقة من جهاز آخر دون حذف شيء',act:'impFile'});
+ h+='</div>';
+
  if(S.mig&&!nomig)h+='<div class="card"><b>↩️ الترحيل من النسخة القديمة</b><div class="mu">'+S.mig.rep.students+" طالب، "+S.mig.rep.records+' سجل. بياناتك القديمة (halaqa2) ما زالت محفوظة كما هي.</div><button type="button" class="btn s rd" style="margin-top:8px" data-a="undoMig">التراجع عن الترحيل</button></div>';
  if(nomig)h+='<div class="card"><b>↩️ تم التراجع عن الترحيل</b><div class="mu">بياناتك القديمة سليمة. يمكنك إعادة الترحيل متى شئت.</div><button type="button" class="btn s" style="margin-top:8px" data-a="redoMig">إعادة الترحيل</button></div>';
- h+='<div class="sech">الأمان والمظهر</div><div class="card"><b>🔐 الرقم السري</b><div class="mu">'+(S.pin?"مفعّل ("+S.pin.len+" أرقام). يُطلب عند فتح التطبيق وبعد 5 دقائق من الغياب. نسيانه يعني الاستعادة من نسخة احتياطية. القفل يمنع العبث العادي، وليس حماية كاملة.":"غير مفعّل. اختياري، من 4 إلى 6 أرقام. القفل يمنع العبث العادي، وليس حماية كاملة.")+'</div><div class="bgrid'+(S.pin?"":" one")+'" style="margin-top:8px"><button type="button" class="btn" data-a="pinSet">'+(S.pin?"تغيير الرقم":"تفعيل الرقم")+"</button>"+(S.pin?'<button type="button" class="btn s" data-a="pinOff">إيقاف</button>':"")+"</div></div>";
- h+='<div class="card"><b>🎨 المظهر</b><label>السمة</label><select data-c="theme"><option value="auto"'+(S.theme=="auto"?" selected":"")+'>تلقائي (حسب الجهاز)</option><option value="light"'+(S.theme=="light"?" selected":"")+'>فاتح</option><option value="dark"'+(S.theme=="dark"?" selected":"")+'>'+">داكن</option>"+'<option value="sn"'+(S.theme=="sn"?" selected":"")+'>سنام</option></select>'+'<label>نمط الواجهة</label><select data-c="uitheme" aria-label="نمط الواجهة"><option value="v2"'+(window.UIV2?" selected":"")+'>الجديدة</option><option value="classic"'+(window.UIV2?"":" selected")+'>الكلاسيكية (القديمة)</option></select><div class="mu" style="margin-top:4px">التبديل بين النمطين فوري ولا يمسّ أي بيانات.</div></div>';
- h+='<div class="sech">التقارير والرسائل</div>';h+=cardOpen("tp","🧩 قالب نص الواتساب الأسبوعي",tplCard());
- h+=cardOpen("t","✍️ نصوص التقارير",textsCard().replace(/^<div class="card"><b>[^<]*<\/b>/,"").replace(/<\/div>$/,""));
- const dr=(k,l,o)=>'<label>'+l+'</label><select data-c="dir" data-k="'+k+'">'+o.map(([v,t])=>'<option value="'+v+'"'+(((S.dir||{})[k]||"d")==v?" selected":"")+">"+t+"</option>").join("")+"</select>";
- h+='<div class="sech">متقدم</div>';h+=cardOpen("a","<svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h7M13 7h7M4 12h9M17 12h3M4 17h5M11 17h9'/><circle cx='11' cy='7' r='2.2'/><circle cx='15' cy='12' r='2.2'/><circle cx='9' cy='17' r='2.2'/></svg> إعدادات الحساب المتقدمة",dr("h","اتجاه اقتراح الحفظ",[["d","تنازلي (الفاتحة ثم من الناس إلى البقرة)"],["a","تصاعدي"],["n","بدون اقتراح"]])+dr("r","اتجاه اقتراح المراجعة",[["a","تصاعدي"],["d","تنازلي"],["n","بدون اقتراح"]]));
- h+=cardOpen("p","📱 التثبيت والعمل بدون إنترنت (PWA)",'<div class="mu" style="line-height:1.9">التطبيق يعمل مباشرة من الملف. لتثبيته كتطبيق والعمل بلا إنترنت يلزم ملف <b>sw.js</b> بجانب الصفحة، وهذا <b>يتطلب استضافة https</b> (مثل GitHub Pages أو Netlify مجاناً) أو localhost؛ لا يعمل service worker من file://. الخطوات: ارفع الملف باسم index.html مع sw.js في نفس المجلد.'+(inSw?"":"<br>الوضع الحالي: ملف محلي، لذلك لا يُسجَّل service worker.")+'</div><button type="button" class="btn s" style="margin-top:8px" data-a="swDl">⬇️ تنزيل sw.js</button>');
+ /* الأمان والمظهر */
+ h+='<div class="sech s2">الأمان والمظهر</div><div class="scard">';
+ h+=plain({icon:IC.lock,tone:'rose',title:'الرقم السري',desc:(S.pin?'مفعّل ('+S.pin.len+' أرقام). يُطلب عند فتح التطبيق وبعد 5 دقائق من الغياب.':"غير مفعّل. اختياري، من 4 إلى 6 أرقام. القفل يمنع العبث العادي، وليس حماية كاملة."),ctl:(S.pin?'<button type="button" class="schip" data-a="pinSet">تغيير</button>':'')+tgl('pinTgl',!!S.pin)});
+ h+=segWrap('السمة',seg('setTheme',S.theme,[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].concat(S.theme==='sn'?[['sn','سنام']]:[])));
+ if(true)h+=segWrap('نمط الواجهة',seg('setUi',window.UIV2?'v2':'classic',[['classic','الكلاسيكية'],['v2','الجديدة']]));
+ h+='</div>';
+ /* التقارير والرسائل */
+ h+='<div class="sech s2">التقارير والرسائل</div>';
+ h+=open2("tp","<svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+IC.msg+"</svg> قالب نص الواتساب الأسبوعي",tplCard());
+ h+=open2("t","<svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+IC.doc+"</svg> نصوص التقارير",textsCard().replace(/^<div class="card"><b>[^<]*<\/b>/,"").replace(/<\/div>$/,""));
+ /* متقدم */
+ const dr=(k,l,o)=>'<label>'+l+'</label><select data-c="dir" data-k="'+k+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(((S.dir||{})[k]||"d")===x[0]?" selected":"")+">"+x[1]+"</option>"}).join("")+"</select>";
+ h+='<div class="sech s2">متقدم</div>';
+ h+=open2("a","<svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+IC.sliders+"</svg> إعدادات الحساب المتقدمة",dr("h","اتجاه اقتراح الحفظ",[["d","تنازلي (الفاتحة ثم من الناس إلى البقرة)"],["a","تصاعدي"],["n","بدون اقتراح"]])+dr("r","اتجاه اقتراح المراجعة",[["a","تصاعدي"],["d","تنازلي"],["n","بدون اقتراح"]]));
+ h+=open2("p","<svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+IC.phone+"</svg> التثبيت والعمل بدون إنترنت (PWA)",'<div class="mu" style="line-height:1.9">التطبيق يعمل مباشرة من الملف. لتثبيته كتطبيق والعمل بلا إنترنت يلزم ملف <b>sw.js</b> بجانب الصفحة، وهذا <b>يتطلب استضافة https</b> (مثل GitHub Pages أو Netlify مجاناً) أو localhost؛ لا يعمل service worker من file://. الخطوات: ارفع الملف باسم index.html مع sw.js في نفس المجلد.'+(inSw?"":"<br>الوضع الحالي: ملف محلي، لذلك لا يُسجَّل service worker.")+'</div><button type="button" class="btn s" style="margin-top:8px" data-a="swDl">⬇️ تنزيل sw.js</button>');
  h+='<div class="mu" style="text-align:center;margin:10px 0">إدارة الحلقة · الإصدار 3</div>';return h}
+A.setTheme=el=>{S.theme=el.dataset.v;sv();applyTheme();render()};
+A.setUi=el=>{try{localStorage.setItem("halaqa3_ui",el.dataset.v)}catch(e){}location.reload()};
+A.pinTgl=()=>{S.pin?A.pinOff():A.pinSet()};
+A.syncTgl=()=>{if(typeof SYNC==="undefined"){toast("المزامنة السحابية غير متوفرة في هذه النسخة");return}if(!pubReady(pubCfg())){toast("سجّل حساب المعلم من تبويب أولياء الأمور ← الحساب أولاً");return}if(!SYNC.initialized)return A.syncStart();if(!SYNC.owned)return A.syncJoin();return A.syncNow()};
 C.hl=el=>{S.hl=el.value;sv();renderHeader()};C.center=el=>{S.center=el.value;sv();renderHeader()};
 C.theme=el=>{S.theme=el.value;sv();applyTheme();reelExtra()};
 C.uitheme=el=>{try{localStorage.setItem("halaqa3_ui",el.value)}catch(e){}location.reload()};
