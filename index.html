@@ -1537,7 +1537,7 @@ html:root body #app #main .today-head .dcbar{background:rgba(200,157,40,.16)!imp
 </style>
 
 <style id="dayui-wave">
-/* شريط التقدّم: خط مستوي فاتح للمكتمل + موجة ذهبية للباقي */
+/* شريط التقدّم: موجة ذهبية للمكتمل + خط مستوي فاتح للباقي */
 html:root body #app #main .today-head .dcbar{
   block-size:20px!important;height:20px!important;border-radius:0!important;
   background:none!important;margin-top:7px!important;overflow:visible!important;position:relative!important;
@@ -1550,7 +1550,7 @@ html:root body #app #main .dwave{
   margin-top:3px!important;overflow:visible!important;
 }
 html:root body #app #main .dwave .dfl{
-  position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;
+  position:absolute!important;top:50%!important;transform:translateY(-50%)!important;
   block-size:3.4px!important;height:3.4px!important;border-radius:2px!important;background:#E9DCB8!important;
   max-width:100%!important;
 }
@@ -12328,9 +12328,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     var box=ensure(host);
     var w=Math.round(box.clientWidth||host.clientWidth||0);
     if(!w) return;
-    var fl=box.querySelector('.dfl');
-    fl.style.width=(w*pct/100).toFixed(1)+'px';
     var cut=w*pct/100;
+    var fl=box.querySelector('.dfl');
+    fl.style.left=cut.toFixed(1)+'px';
+    fl.style.width=Math.max(0,w-cut).toFixed(1)+'px';
     var svg=box.querySelector('svg');
     if(!svg){
       svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -12338,11 +12339,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     if(svg.getAttribute('width')!==String(w)){svg.setAttribute('width',w);svg.setAttribute('height',H);}
     var path=svg.querySelector('path');
-    if(w-cut<1.5){ if(path) path.parentNode.removeChild(path); return; }
-    var rem=w-cut, LAM=Math.max(30,Math.min(200,rem/2));
-    var d='', first=true, x=cut;
-    while(x<w){ d+=(first?'M':'L')+x.toFixed(1)+' '+(H/2+AMP*Math.sin(2*Math.PI*(x-cut)/LAM)).toFixed(1); first=false; x+=2; }
-    d+='L'+w.toFixed(1)+' '+(H/2+AMP*Math.sin(2*Math.PI*(w-cut)/LAM)).toFixed(1);
+    if(cut<1.5){ if(path) path.parentNode.removeChild(path); return; }
+    var LAM=Math.max(30,Math.min(200,cut/2));
+    var d='', first=true, x=0;
+    while(x<cut){ d+=(first?'M':'L')+x.toFixed(1)+' '+(H/2+AMP*Math.sin(2*Math.PI*x/LAM)).toFixed(1); first=false; x+=2; }
+    d+='L'+cut.toFixed(1)+' '+(H/2+AMP*Math.sin(2*Math.PI*cut/LAM)).toFixed(1);
     if(!path){
       path=document.createElementNS('http://www.w3.org/2000/svg','path');
       path.setAttribute('fill','none');
