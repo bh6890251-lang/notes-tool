@@ -1156,7 +1156,7 @@ html.dk body #app #main .card.sc.open{--focus-gold:#c5a059;--focus-gold-soft:#70
 .std-card h2{font-size:1.24rem;margin:0 0 .35rem}.std-card p{margin:.3rem 0 .55rem}
 .std-scroll{overflow:auto;max-width:100%;border:1px solid var(--bd,#d7dbe2);border-radius:12px;scrollbar-width:thin}
 .std-scroll:focus-visible,.std-link:focus-visible{outline:2px solid #264178;outline-offset:-2px}
-.std-table{width:100%;min-width:630px;table-layout:fixed;border-collapse:separate;border-spacing:0;text-align:start}
+.std-table{width:100%;min-width:870px;table-layout:fixed;border-collapse:separate;border-spacing:0;text-align:start}
 .std-table th,.std-table td{font-size:14px;text-align:start;vertical-align:middle;padding:10px 12px;border-bottom:1px solid var(--bd,#d7dbe2);white-space:normal}
 .std-table tr:last-child td,.std-table tbody tr:last-child th{border-bottom:0}.std-table thead th{font-weight:750;background:var(--bg,#eff6f0)}
 .std-table th:first-child{position:sticky;inset-inline-start:0;z-index:1;background:var(--cd,#fff);border-inline-end:1px solid var(--bd,#d7dbe2)}
@@ -1900,6 +1900,15 @@ nav.bot button.on{color:var(--g)!important}
   overflow:visible!important;flex-wrap:nowrap!important}
 .ptchips .chips .chip{width:100%!important;min-width:0!important;flex:none!important;
   justify-self:stretch!important;padding:7px 2px!important}
+</style>
+<!--dayui-stu-->
+<style id="dayui-stue-css">
+.std-table td[data-e]{cursor:pointer}
+.std-table td[data-e]:hover{background:#f2f8f4}
+.std-table td[data-e] .std-empty{text-decoration:underline dotted;text-underline-offset:3px}
+.std-pen{background:none;border:0;color:#26785a;font-size:15px;line-height:1;padding:2px 4px;cursor:pointer;vertical-align:middle}
+.std-pen:hover{color:#1b2e52}
+.std-table td[data-e] input,.std-table th input{font:inherit;color:#173b30;background:#fff;border:1.5px solid #26785a;border-radius:8px;padding:5px 7px;box-sizing:border-box;width:100%;min-width:0}
 </style>
 </head><body><div id="app"><div id="gs" role="search"><span class="gi" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/></svg></span><input id="gsq" type="search" autocomplete="off" enterkeyhint="go" placeholder="ابحث عن طالب للانتقال إليه…" aria-label="بحث سريع عن طالب"><div id="gsr" class="hid" role="listbox"></div></div><button type="button" id="gearx" data-a="nav" data-t="settings" aria-label="الإعدادات" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button><header class="top" id="hdr"></header><div id="bars"></div><main id="main"></main></div><nav class="bot" data-hq-nav aria-label="التنقل الرئيسي"></nav><div id="toast" aria-live="polite"></div><div id="modal" class="hid"></div><div id="prt" class="hid"></div><div id="lock" class="hid"></div>
 <script>
@@ -2656,11 +2665,11 @@ const groupsList=()=>{const o={};act().forEach(s=>{if(s.grp)o[s.grp]=1});return 
 const SUBS_ST=[["list","الطلاب"],["data","البيانات"],["honor","الشرف"],["follow","المتابعة"],["archive","الأرشيف"]];
 const chipsH=(tab,subs,cur)=>'<div class="chips'+(tab==="students"?" seg5":"")+'" role="tablist">'+subs.map(([v,l])=>'<button type="button" role="tab" aria-selected="'+(v===cur)+'" class="chip'+(v===cur?" on":"")+'" data-a="sub" data-tab="'+tab+'" data-v="'+v+'">'+l+(v==="follow"&&tab==="students"&&alertList().length?' <span class="badge rd">'+alertList().length+"</span>":"")+"</button>").join("")+"</div>";
 /* Private roster: position comes from the existing index, never a second progress calculation. */
-const STD_HEAD=['اسم الطالب','رقم الهوية','تاريخ الميلاد','رقم ولي الأمر','آخر موضع حفظ'];
+const STD_HEAD=['اسم الطالب','رقم الهوية','تاريخ الميلاد','رقم ولي الأمر','رقم هوية ولي الأمر','آخر موضع حفظ','موضع الحفظ'];
 function stdField(v){return typeof v==='string'||typeof v==='number'?String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').trim():''}
 function stdRows(){
  const L=act(),keys=allKeys();const primary=phGet().p;
- return L.map(s=>{const id=String(s.id),marker=ixPos(id,keys).h,pos=marker&&IXH[marker.sur]?marker:null;const label=pos?'سورة '+SUR[pos.sur]+(pos.ay?' · حتى الآية '+pos.ay:'')+' · '+(pos.fin?'أتم الحفظ':'قيد الحفظ')+(pos.base?' · نقطة البداية':''):'';return{id,cells:[stdField(s.name),stdField(s.nid),stdField(s.dob),stdField(primary[id]?.[0]),label],when:pos?.k||''}});
+ return L.map(s=>{const id=String(s.id),marker=ixPos(id,keys).h,pos=marker&&IXH[marker.sur]?marker:null;const label=pos?'سورة '+SUR[pos.sur]+(pos.ay?' · حتى الآية '+pos.ay:'')+' · '+(pos.fin?'أتم الحفظ':'قيد الحفظ')+(pos.base?' · نقطة البداية':''):'';return{id,cells:[stdField(s.name),stdField(s.nid),stdField(s.dob),stdField(primary[id]?.[0]),stdField(s.gnid),label,pos?SUR[pos.sur]:''],when:pos?.k||''}});
 }
 function stdWrap(ctx,s,w){const lines=[];for(const p of String(s).split('\n')){
  let a='';for(const word of p.trim().split(/\s+/).filter(Boolean)){
@@ -2672,8 +2681,8 @@ function stdWrap(ctx,s,w){const lines=[];for(const p of String(s).split('\n')){
  }return lines;
 }
 function stdPages(rows){
- const x=document.createElement('canvas').getContext('2d'),columns=[375,258,235,304,392],cap=25;let used=0;const pages=[[]];
- rows.forEach(r=>{const n=r.cells.map((t,i)=>{x.font=(i===0?'700 ':'')+'26px '+CF;x.direction=i>0&&i<4?'ltr':'rtl';return stdWrap(x,i===4&&r.when?t+'\n'+r.when:t,columns[i]-26)});const m=Math.max(1,...n.map(a=>a.length));
+ const x=document.createElement('canvas').getContext('2d'),columns=[280,200,185,225,225,309,140],cap=25;let used=0;const pages=[[]];
+ rows.forEach(r=>{const n=r.cells.map((t,i)=>{x.font=(i===0?'700 ':'')+'26px '+CF;x.direction=i>0&&i<5?'ltr':'rtl';return stdWrap(x,i===5&&r.when?t+'\n'+r.when:t,columns[i]-26)});const m=Math.max(1,...n.map(a=>a.length));
   if(m<=cap&&used&&m>cap-used){pages.push([]);used=0}
   for(let offset=0;offset<m;){const room=cap-used;if(room<1){pages.push([]);used=0;continue}const take=Math.min(m-offset,room);pages[pages.length-1].push({cols:n.map(lines=>lines.slice(offset,offset+take)),count:take});used+=take;offset+=take;}
  });return{columns,pages};
@@ -2687,7 +2696,7 @@ function stdPdfCanvas(items,cols,number,n){
  STD_HEAD.forEach((h,i)=>txt(h,X[i]-13,207,24,true));
  let y=233;items.forEach((r,i)=>{
   const h=r.count*32+3;if(i%2){x.fillStyle='#f5f8f6';x.fillRect(60,y,W-120,h)}
-  r.cols.forEach((lines,j)=>{const ltr=j>0&&j<4;lines.forEach((s,jj)=>{const date=j===4&&/^\d{4}-\d{2}-\d{2}$/.test(s);txt(s,ltr?X[j]-cols[j]/2:X[j]-13,y+17+jj*32,26,j===0,!ltr&&!date,ltr?'center':'right')})});
+  r.cols.forEach((lines,j)=>{const ltr=j>0&&j<5;lines.forEach((s,jj)=>{const date=j===2&&/^\d{4}-\d{2}-\d{2}$/.test(s);txt(s,ltr?X[j]-cols[j]/2:X[j]-13,y+17+jj*32,26,j===0,!ltr&&!date,ltr?'center':'right')})});
   x.fillStyle='#d9dde6';x.fillRect(60,y+h-1,W-120,1);y+=h;
  });
  txt('صفحة '+number+' من '+n,R,1142,21);return c;
@@ -2702,9 +2711,9 @@ async function stdExport(kind){
  if(stdBusy||!stdExportActive())return;const original=S;stdBusy=true;
  try{
   const format=kind==='pdf'?'PDF':'Excel';
-  if(!await confirmReal('تنزيل بيانات الطلاب', 'يتضمّن الملف بيانات خاصة مثل الهوية وتاريخ الميلاد ورقم ولي الأمر. يُنشأ على هذا الجهاز ولا يُرسل لأحد. احفظه في مكان آمن.', 'تنزيل '+format,false))return;
+  if(!await confirmReal('تنزيل بيانات الطلاب', 'يتضمّن الملف بيانات خاصة مثل الهوية وتاريخ الميلاد ورقم ولي الأمر ورقم هويته. يُنشأ على هذا الجهاز ولا يُرسل لأحد. احفظه في مكان آمن.', 'تنزيل '+format,false))return;
   if(original!==S||!stdExportActive())return;const rows=stdRows();if(!rows.length){toast('لا توجد بيانات طلاب لتنزيلها');return}
-  const blob=kind==='pdf'?await stdPdf(rows):XL.xlsx([{name:'بيانات الطلاب',rows:[STD_HEAD,...rows.map(r=>r.cells.map((x,i)=>i===4&&r.when?x+' · '+String.fromCharCode(0x2066)+r.when+String.fromCharCode(0x2069):x))],w:[29,25,20,27,46]}]);
+  const blob=kind==='pdf'?await stdPdf(rows):XL.xlsx([{name:'بيانات الطلاب',rows:[STD_HEAD,...rows.map(r=>r.cells.map((x,i)=>i===5&&r.when?x+' · '+String.fromCharCode(0x2066)+r.when+String.fromCharCode(0x2069):x))],w:[29,25,20,27,27,46,20]}]);
   if(original!==S||!stdExportActive())return;
   saveBlob(blob,'halaqa-student-data-'+todayK()+'.'+(kind==='pdf'?'pdf':'xlsx'));toast('تم إنشاء ملف '+format);
  }catch(e){toast('تعذّر إنشاء الملف على هذا الجهاز')}
@@ -2714,10 +2723,10 @@ A.stdPdf=()=>stdExport('pdf');A.stdXlsx=()=>stdExport('xlsx');
 function vStudentData(){
  const L=stdRows();
  function privateValue(v){return v?'<bdi dir="ltr">'+esc(v)+'</bdi>':'<span class="std-empty" aria-label="غير مسجّل">—</span>'}
- const rows=L.map(r=>{const [name,nid,dob,phone,position]=r.cells,place=position?'<span>'+esc(position)+'</span>'+(r.when?'<time datetime="'+esc(r.when)+'" dir="ltr">'+esc(r.when)+'</time>':''):'<span class="std-empty" aria-label="لا يوجد موضع حفظ مسجّل">—</span>';
-  return '<tr><th scope="row"><button type="button" class="std-link" data-a="prof" data-id="'+esc(r.id)+'">'+esc(name)+'</button></th><td>'+privateValue(nid)+'</td><td>'+privateValue(dob)+'</td><td>'+privateValue(phone)+'</td><td>'+place+'</td></tr>';
+ const rows=L.map(r=>{const [name,nid,dob,phone,gnid,position,surah]=r.cells,place=position?'<span>'+esc(position)+'</span>'+(r.when?'<time datetime="'+esc(r.when)+'" dir="ltr">'+esc(r.when)+'</time>':''):'<span class="std-empty" aria-label="لا يوجد موضع حفظ مسجّل">—</span>',surahCell=surah?'<span>'+esc(surah)+'</span>':'<span class="std-empty" aria-label="لا يوجد موضع حفظ مسجّل">—</span>';
+  return '<tr><th scope="row"><button type="button" class="std-link" data-a="prof" data-id="'+esc(r.id)+'">'+esc(name)+'</button><button type="button" class="std-pen" data-e="name" data-sid="'+esc(r.id)+'" aria-label="تعديل اسم الطالب">✎</button></th><td data-e="nid" data-sid="'+esc(r.id)+'">'+privateValue(nid)+'</td><td data-e="dob" data-sid="'+esc(r.id)+'">'+privateValue(dob)+'</td><td data-e="gph" data-sid="'+esc(r.id)+'">'+privateValue(phone)+'</td><td data-e="gnid" data-sid="'+esc(r.id)+'">'+privateValue(gnid)+'</td><td>'+place+'</td><td>'+surahCell+'</td></tr>';
  }).join('');
- return '<section class="card std-card" aria-labelledby="std-title"><h2 id="std-title">بيانات الطلاب</h2><p class="mu">بيانات خاصة بالمحفّظ. لا تظهر في التقارير المنشورة أو صفحة الأهل.</p>'+(L.length?'<p class="mu std-file-note">الملفات تحتوي بيانات خاصة. احفظها في مكان آمن ولا تشاركها دون إذن.</p><div class="flex std-download"><button type="button" class="btn s" data-a="stdPdf">تنزيل PDF</button><button type="button" class="btn s" data-a="stdXlsx">تنزيل Excel</button></div><p class="mu std-hint">مرّر الجدول أفقيًا على الموبايل. اضغط اسم الطالب لفتح ملفّه.</p><div class="std-scroll" tabindex="0" role="region" aria-label="جدول بيانات الطلاب، يمكن تمريره أفقيًا"><table class="std-table" aria-label="بيانات طلاب الحلقة"><colgroup><col style="width:108px"><col style="width:122px"><col style="width:118px"><col style="width:136px"><col style="width:146px"></colgroup><thead><tr>'+STD_HEAD.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="mu">لا يوجد طلاب نشطون.</p>')+'</section>';
+ return '<section class="card std-card" aria-labelledby="std-title"><h2 id="std-title">بيانات الطلاب</h2><p class="mu">بيانات خاصة بالمحفّظ. لا تظهر في التقارير المنشورة أو صفحة الأهل.</p>'+(L.length?'<p class="mu std-file-note">الملفات تحتوي بيانات خاصة. احفظها في مكان آمن ولا تشاركها دون إذن.</p><div class="flex std-download"><button type="button" class="btn s" data-a="stdPdf">تنزيل PDF</button><button type="button" class="btn s" data-a="stdXlsx">تنزيل Excel</button></div><p class="mu std-hint">مرّر الجدول أفقيًا على الموبايل. اضغط اسم الطالب لفتح ملفّه، أو أي خانة (✎ للاسم) لتعديلها هنا — Enter للحفظ، Esc للإلغاء.</p><div class="std-scroll" tabindex="0" role="region" aria-label="جدول بيانات الطلاب، يمكن تمريره أفقيًا"><table class="std-table" aria-label="بيانات طلاب الحلقة"><colgroup><col style="width:108px"><col style="width:122px"><col style="width:118px"><col style="width:136px"><col style="width:136px"><col style="width:146px"><col style="width:104px"></colgroup><thead><tr>'+STD_HEAD.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="mu">لا يوجد طلاب نشطون.</p>')+'</section>';
 }
 function vStudents(){if(ui.prof&&stu(ui.prof))return vProfile(stu(ui.prof));const c=ui.sub.students;
  return (paperScreen("students")?paperHero("طلاب الحلقة","سجل المحفّظ","ابحث بالاسم وافتح بطاقة الطالب لمتابعة خطته."):"")+chipsH("students",SUBS_ST,c)+({list:vList,data:vStudentData,honor:vHonor,follow:vFollow,archive:vArchive}[c]||vList)()}
@@ -2764,7 +2773,7 @@ function vProfile(s){const id=s.id,wk=wkKeys(0),mk=moKeys(curMo()),w=weeklyAttSt
  const sp=(S.sp[id]||{});
  const primary=(phGet().p[id]||[])[0]||'';let h='<button type="button" class="btn s" data-a="back">→ رجوع</button><div class="card"><h3>👤 ملف الطالب</h3><label>الاسم</label><input data-c="sname" data-id="'+id+'" value="'+esc(s.name)+'" aria-label="اسم الطالب"><div class="mu">إعادة التسمية لا تمس السجلات.</div>'+
  '<div class="row"><div><label>المجموعة / المستوى</label><select data-c="sgrp" data-id="'+id+'"><option value="">— بدون —</option>'+groupsList().map(x=>'<option value="'+esc(x)+'"'+(s.grp==x?" selected":"")+">"+esc(x)+"</option>").join("")+'<option value="__new">➕ مجموعة جديدة…</option></select></div><div><label>الخطة الأسبوعية (تتكرر كل أسبوع)</label><div class="row2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)"><input type="number" lang="ar-u-nu-latn" inputmode="decimal" min="0" step="0.25" data-c="sgoal" data-on="input" data-id="'+id+'" value="'+(gDef(id).pg||"")+'" placeholder="صفحات" aria-label="عدد صفحات الهدف"><select data-c="sgtype" data-id="'+id+'" aria-label="نوع الخطة"><option value="hifz"'+(gDef(id).type=="hifz"?" selected":"")+'>حفظ جديد</option><option value="review"'+(gDef(id).type=="review"?" selected":"")+'>مراجعة</option></select></div></div></div>'+
- '<label>اختبار قادم (يظهر في التقارير)</label><input data-c="sex" data-on="input" data-id="'+id+'" value="'+esc(s.ex||"")+'"></div><details class="card"'+(ui.exp.stdPriv?" open":"")+'><summary style="font-weight:750;cursor:pointer;min-height:32px">خاص بالمحفّظ</summary><div class="mu">للمحفّظ فقط ولا تظهر في التقارير المنشورة.</div><label for="std-nid">رقم الهوية</label><input id="std-nid" data-c="stdNid" data-id="'+esc(id)+'" autocomplete="off" inputmode="numeric" maxlength="20" dir="ltr" value="'+esc(s.nid||"")+'"><label for="std-dob">تاريخ الميلاد</label><input id="std-dob" type="date" lang="ar-u-nu-latn" data-c="stdDob" data-id="'+esc(id)+'" value="'+esc(s.dob||"")+'"><label for="std-gph">هاتف ولي الأمر</label><input id="std-gph" type="tel" data-c="stdGph" data-i="0" data-id="'+esc(id)+'" autocomplete="off" inputmode="tel" dir="ltr" value="'+esc(primary)+'"></details>';
+ '<label>اختبار قادم (يظهر في التقارير)</label><input data-c="sex" data-on="input" data-id="'+id+'" value="'+esc(s.ex||"")+'"></div><details class="card"'+(ui.exp.stdPriv?" open":"")+'><summary style="font-weight:750;cursor:pointer;min-height:32px">خاص بالمحفّظ</summary><div class="mu">للمحفّظ فقط ولا تظهر في التقارير المنشورة.</div><label for="std-nid">رقم الهوية</label><input id="std-nid" data-c="stdNid" data-id="'+esc(id)+'" autocomplete="off" inputmode="numeric" maxlength="20" dir="ltr" value="'+esc(s.nid||"")+'"><label for="std-dob">تاريخ الميلاد</label><input id="std-dob" type="date" lang="ar-u-nu-latn" data-c="stdDob" data-id="'+esc(id)+'" value="'+esc(s.dob||"")+'"><label for="std-gph">هاتف ولي الأمر</label><input id="std-gph" type="tel" data-c="stdGph" data-i="0" data-id="'+esc(id)+'" autocomplete="off" inputmode="tel" dir="ltr" value="'+esc(primary)+'"><label for="std-gnid">رقم هوية ولي الأمر</label><input id="std-gnid" data-c="stdGnid" data-id="'+esc(id)+'" autocomplete="off" inputmode="numeric" maxlength="20" dir="ltr" value="'+esc(s.gnid||"")+'"></details>';
  if(al.length)h+='<div class="card al"><b>🚨 تنبيهات</b><ul>'+al.map(a=>"<li>"+esc(a)+"</li>").join("")+'</ul><button type="button" class="btn s w" data-a="copyAl" data-id="'+id+'"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 10h6M9 13.5h6"/></svg> نسخ رسالة تواصل</button></div>';
  h+=pcCard(s);h+=hwProf(s);h+=cpProf(s);h+='<div class="card"><h3>ملخص</h3><div class="kp">'+tl("حفظ هذا الأسبوع",pgf(w.h))+tl("حفظ هذا الشهر",pgf(m.h))+tl("مراجعة الأسبوع",pgf(w.r))+tl("مراجعة الشهر",pgf(m.r))+tl("الحضور هذا الأسبوع",weeklyAttHtml(w))+tl("الحضور هذا الشهر",m.rate==null?"—":m.rate+"% ("+m.pr+"/"+m.cd+")")+tl("آخر موضع حفظ",ph?esc(ph.t):"—",1)+tl("آخر موضع مراجعة",pr?esc(pr.t):"—",1)+tl("آخر تسجيل",dlab(lr))+tl("متوسط التقييم (الشهر)",m.av==null?"—":m.av+"/10")+(g?tl("الهدف الأسبوعي",pgf(g)+" ("+GTN[gt_]+") · المنجز "+pgf(gt_=="review"?w.r:w.h),1):"")+tl("مرات نجم الأسبوع",Object.values(S.stars).filter(x=>x===id).length+" ⭐")+"</div></div>";
  h+='<div class="card"><div class="flex" style="justify-content:space-between"><button type="button" class="btn s ic" data-a="pwk" data-v="1" aria-label="الأسبوع التالي">›</button><b>أسبوع '+dlab(days[0])+" – "+dlab(days[5])+'</b><button type="button" class="btn s ic" data-a="pwk" data-v="-1" aria-label="الأسبوع السابق">‹</button></div><div class="wkd" style="margin-top:8px">'+days.map(k=>{const d=rd(k,id),off=offd(k),a=weeklyAttState(d);const tx=off?"إجازة":a==="excused"?"غائب بعذر":a==="absent"?"غائب":d&&isRec(id,k)?(d.att>=1?"لم يسمّع":"مسجّل"):"—";return'<button type="button" data-a="pday" data-id="'+id+'" data-k="'+k+'" class="'+(d&&isRec(id,k)&&a!=="absent"&&a!=="excused"?"ok":"")+'">'+WDN[dOf(k).getDay()]+"<small>"+dOf(k).getDate()+"/"+(dOf(k).getMonth()+1)+" · "+tx+"</small></button>"}).join("")+'</div><div class="mu">اضغط يوماً لفتحه في «اليوم» لهذا الطالب.</div></div>';
@@ -2775,6 +2784,7 @@ function vProfile(s){const id=s.id,wk=wkKeys(0),mk=moKeys(curMo()),w=weeklyAttSt
 function stdPrivateSave(el,k,v){const s=stu(el.dataset.id);if(!s||(s[k]||"")===v)return;if(v)s[k]=v;else delete s[k];s.m=Date.now();saveNow()}
 C.stdGph=el=>{ui.exp.stdPriv=true;C.pcph(el)};
 C.stdNid=el=>{const v=el.value.replace(/[^0-9A-Za-z\u0660-\u0669 -]/g,"").trim();el.value=v;stdPrivateSave(el,"nid",v)};
+C.stdGnid=el=>{const v=el.value.replace(/[^0-9A-Za-z\u0660-\u0669 -]/g,"").trim();el.value=v;stdPrivateSave(el,"gnid",v)};
 C.stdDob=el=>{const v=el.value;if(!v){if(!el.validity.badInput)stdPrivateSave(el,"dob","");return}const d=dOf(v);if(/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(d)&&kf(d)===v)stdPrivateSave(el,"dob",v)};
 C.sname=el=>{const s=stu(el.dataset.id);const v=el.value.trim();if(!s)return;if(!v){el.value=s.name;toast("الاسم لا يمكن أن يكون فارغاً");return}s.name=v;s.m=Date.now();sv()};
 C.sgrp=async el=>{const s=stu(el.dataset.id);let v=el.value;if(v=="__new"){v=await askText("مجموعة أو مستوى جديد","اسم المجموعة أو المستوى","","مثال: المستوى الأول");if(v==null){render();return}}s.grp=v||"";s.m=Date.now();sv();render()};
@@ -4776,6 +4786,58 @@ async function bxAskPw(title,twice){const r=await modal({title,html:'<input id="
     sync();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script id="dayui-stue">
+(function(){
+ if(window.__stue)return;window.__stue=1;
+ var PRIV=(typeof privSet==='function')?privSet:(typeof stdPrivateSave==='function'?stdPrivateSave:null);
+ function gphGet(id){var o=phGet();return (o.p[id]||[])[0]||''}
+ function gphSet(id,v){var o=phGet(),a=(o.p[id]||[]).slice();a[0]=v;while(a.length&&!a[a.length-1])a.pop();if(a.length)o.p[id]=a;else delete o.p[id];phSave(o)}
+ function curVal(id,k){var s=stu(id);if(!s)return '';if(k==='gph')return gphGet(id);return s[k]||''}
+ function commit(id,k,raw){
+   var v=String(raw==null?'':raw),s;
+   if(k==='name'){v=v.trim();if(!v)return false;s=stu(id);if(!s)return false;if(s.name!==v){s.name=v;s.m=Date.now();sv()}return true}
+   if(k==='dob'){if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;PRIV({dataset:{id:id}},'dob',v);return true}
+   if(k==='nid'||k==='gnid'){v=v.replace(/[^0-9A-Za-z\u0660-\u0669 -]/g,'').trim();PRIV({dataset:{id:id}},k,v);return true}
+   if(k==='gph'){v=v.replace(/[^0-9+\u0660-\u0669 -]/g,'').trim();gphSet(id,v);return true}
+   return false;
+ }
+ function start(td){
+   if(td.querySelector('input'))return;
+   var id=td.getAttribute('data-sid'),k=td.getAttribute('data-e');
+   if(!id||!k)return;
+   var inp=document.createElement('input');
+   if(k==='dob')inp.type='date';
+   inp.value=curVal(id,k);
+   inp.dir='ltr';inp.style.textAlign='right';
+   inp.setAttribute('aria-label','تعديل القيمة');
+   if(k==='gph')inp.inputMode='tel';else if(k==='nid'||k==='gnid')inp.inputMode='numeric';
+   var old=td.innerHTML;
+   td.innerHTML='';td.appendChild(inp);
+   inp.focus();try{inp.select()}catch(e){}
+   var done=false;
+   function finish(save){
+     if(done)return;done=true;
+     var ok=save?commit(id,k,inp.value):true;
+     if(!ok){td.innerHTML=old;if(typeof toast==='function')toast('قيمة غير صالحة');return}
+     if(typeof render==='function')render(true);
+   }
+   inp.addEventListener('keydown',function(e){
+     if(e.key==='Enter'){e.preventDefault();finish(true)}
+     else if(e.key==='Escape'){e.preventDefault();finish(false)}
+   });
+   inp.addEventListener('blur',function(){finish(true)});
+ }
+ document.addEventListener('click',function(e){
+   var t=e.target&&e.target.closest?e.target.closest('[data-e]'):null;
+   if(!t)return;
+   var td=t.closest('td')||t.closest('th');
+   if(!td)return;
+   if(t.tagName==='BUTTON'&&!t.classList.contains('std-pen'))return;
+   e.preventDefault();e.stopPropagation();
+   start(td);
+ },true);
 })();
 </script>
 </body></html>
